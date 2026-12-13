@@ -130,10 +130,15 @@ def display() -> None:
     if text.startswith("I need a source"):
         st.info(text)
         return
+    example = text.startswith("Built-in bilingual example")
     article = tool == "article" and not text.startswith("Reading notes")
     with st.container(border=True):
         st.subheader("Your article · మీ వ్యాసం" if article else "Your result · మీ సమాధానం")
-        for i, block in enumerate(text.split("\n\n")):
+        display_text = text
+        if example:
+            label, _, display_text = text.partition("\n\n")
+            st.info(label)
+        for i, block in enumerate(display_text.split("\n\n")):
             if article and i == 0:
                 st.markdown("**" + re.sub(r"([\\*_\[\]<>])", r"\\\1", block) + "**")
             elif block in (

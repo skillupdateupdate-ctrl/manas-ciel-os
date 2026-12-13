@@ -63,6 +63,10 @@ def home(o: ManasOrchestrator) -> None:
         with st.expander("Latest scheduled briefing"):
             st.code(briefs[-1].read_text("utf8"), language=None, wrap_lines=True)
     guided.start(o)
+    with st.expander("Spreadsheet review · Try a client sample"):
+        from core.sheet_review import panel
+
+        panel()
     reading.custom(o)
     with st.expander("Find clients · ఎక్కడ పోస్ట్ చేయాలి?"):
         guided.clients()

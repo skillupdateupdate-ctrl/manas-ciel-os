@@ -38,23 +38,25 @@ class AgentState(BaseModel):
 class PlannerNode:
     def run(self, s: AgentState) -> None:
         g = s.goal.lower()
-        s.tool = (
-            "etl"
-            if g.startswith("csv ")
-            else "article"
-            if re.search(r"\b(?:article|blog post|essay)\b|వ్యాసం|ఆర్టికల్", g)
-            else "hooks"
-            if re.search(
-                r"\b(?:generate|create|give|write|draft|make)\b.*\bhooks?\b", g
-            )
-            else "hook"
-            if re.search(
-                r"^(?:hook\b|(?:score|grade|rate|evaluate|check)\b.*\bhook\b)", g
-            )
-            else "stats"
-            if re.search(r"mean|average|median|statistics", g) and re.search(r"\d", g)
-            else "synthesis"
+        writing = re.search(r"\b(?:generate|create|give|write|draft|make)\b", g)
+        target = re.search(
+            r"\b(?:hooks?|article|blog post|essay)\b|వ్యాసం|ఆర్టికల్",
+            g[writing.end() :] if writing else g,
         )
+        if g.startswith("csv "):
+            s.tool = "etl"
+        elif re.search(
+            r"^(?:hook\b|(?:score|grade|rate|evaluate|check)\b.*\bhook\b)", g
+        ):
+            s.tool = "hook"
+        elif target and target.group() in {"hook", "hooks"} and writing:
+            s.tool = "hooks"
+        elif re.search(r"\b(?:article|blog post|essay)\b|వ్యాసం|ఆర్టికల్", g):
+            s.tool = "article"
+        elif re.search(r"mean|average|median|statistics", g) and re.search(r"\d", g):
+            s.tool = "stats"
+        else:
+            s.tool = "synthesis"
         s.plan = [
             Task(name="search", depends=[]),
             Task(name="signals", depends=[]),
@@ -92,7 +94,9 @@ class ExecutorNode:
 
             s.hooks = bilingual_hooks(
                 re.split(
-                    r"\bhooks?\b(?: for| about| on)?", s.goal, flags=re.IGNORECASE
+                    r"\bhooks?\b(?: for| about| on)?(?: an? article about)?",
+                    s.goal,
+                    flags=re.IGNORECASE,
                 )[-1].strip()
                 or s.goal
             )

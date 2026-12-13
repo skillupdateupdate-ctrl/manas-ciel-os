@@ -71,10 +71,9 @@ async def write_article(
 ) -> str:
     topic = topic_for(goal)
     subject = topic if topic != goal.strip(" .,?!") else goal
-    if re.search(r"\bace[ -]?i(?:nhibitors?)?\b", subject, re.IGNORECASE) and re.search(
-        "cough|దగ్గు", subject, re.IGNORECASE
-    ):
-        return ace_article(hooks)
+    is_example = re.search(
+        r"\bace[ -]?i(?:nhibitors?)?\b", subject, re.IGNORECASE
+    ) and re.search("cough|దగ్గు", subject, re.IGNORECASE)
     terms = set(re.findall(r"\w{3,}", subject.casefold())) - {
         "write",
         "article",
@@ -102,6 +101,14 @@ async def write_article(
         if not c.source_id.startswith("Node ")
         and terms.intersection(re.findall(r"\w+", c.excerpt.casefold()))
     ][:4]
+    example = (
+        "Built-in bilingual example · fixed format, customized with your hooks\n\n"
+        + ace_article(hooks)
+        if is_example
+        else ""
+    )
+    if example and (not sources or not router.providers()):
+        return example
     if not sources:
         return "I need a source for this article. Add a relevant note in Knowledge vault and include the topic in your request."
     paragraphs = []
@@ -128,8 +135,10 @@ async def write_article(
         if router.providers()
         else local
     )
+    if answer == local and example:
+        return example
     body = list(answer.paragraphs)
-    if hooks and hooks[0] not in body[0]:
+    if hooks and hooks[0] not in body[0] and answer != local:
         body.insert(0, hooks[0])
     return "\n\n".join(
         [answer.title, *body, "Sources", *dict.fromkeys(c.source_id for c in sources)]

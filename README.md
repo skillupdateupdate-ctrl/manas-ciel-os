@@ -148,3 +148,9 @@ Choose a project and expand **Plan one sample** to export a Six Hats review and 
 Select the medical hooks preset, choose **Generate hooks**, then **Write article from these hooks**. Or use **Ask or write** and mention saved hooks. To reuse a previous text download, open **Use hooks from a file**. The final text stays visible in your session until cleared or replaced. Word and text exports are optional. These requests omit execution traces and provider telemetry from storage. CLI runs and scheduled tasks keep their existing behavior. If a remote provider is configured, requests can include selected hooks and retrieved source text.
 
 The ACE inhibitor cough example has a built-in bilingual article for offline use. Other topics use relevant vault evidence and a configured model for full drafting. Without a model, the app labels excerpts as reading notes and asks for a source if evidence is missing.
+
+### Spreadsheet review
+
+Open Command center → Spreadsheet review for an [eight-row fictional example](docs/sample.html). Check the results on screen or prepare a workbook with Review, Cleaned and Original tabs. CSV uploads are processed on the server. Use non-sensitive, authorized data only. Use comma-separated UTF-8 with 2–50 named columns, up to 2 MB and 50,000 data cells. The review flags exact repeated rows after whitespace trimming and blank cells. It intentionally keeps every row and exports text values to preserve identifiers. It does not merge similar names, infer missing values or verify the accuracy of supplied data.
+
+Article requests try a configured provider when relevant evidence is available. The built-in ACE inhibitor example is explicitly labeled when used as a fallback. A model response still needs review.
