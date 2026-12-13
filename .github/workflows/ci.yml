@@ -12,6 +12,6 @@ jobs:
           python-version: '3.12'
           cache: pip
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
-      - run: pip install --only-binary=:all: -r requirements.txt
+      - run: 'python -m pip install --only-binary=:all: -r requirements.txt'
       - run: python -m compileall -q app.py personal_app.py cli.py agents pipelines bot core tests
       - run: pytest -v
