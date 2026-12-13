@@ -2,15 +2,16 @@ import io
 import json
 import zipfile
 from datetime import date, timedelta
-from pathlib import Path
 
 import httpx
 import streamlit as st
+from cvss.exceptions import CVSS3Error
 
 from agents import autonomous_biostats_scientist as bio
 from agents import ops_and_defensive_swarm as ops
 from agents.viral_media_swarm import bilingual_hooks
 from core.agent_orchestrator import ManasOrchestrator
+from core.discovery import SOURCES, review_steps, topic_panel
 from core.hybrid_rag import CATALOG, DECK
 
 PRESETS = [
@@ -125,7 +126,7 @@ def start(o: ManasOrchestrator) -> None:
             if vector:
                 try:
                     score, md, page = ops.audit(flags, vector.strip())
-                except Exception:
+                except (ValueError, CVSS3Error):
                     st.warning("Enter a valid CVSS:3.1 vector.")
                     return
                 st.metric("Supplied vector · base score", score)
@@ -199,6 +200,26 @@ def sample_questions() -> str:
 
 def clients() -> None:
     st.subheader("Find clients · ఎక్కడ పోస్ట్ చేయాలి?")
+    st.caption("Start with a practice sample · ముందుగా నమూనా తయారు చేయండి")
+    st.download_button(
+        "Download practice pack · 5 MCQs + review checklist",
+        sample_questions()
+        + "\n\n"
+        + "\n".join(
+            f"{hat} — {step}"
+            for hat, step in review_steps(
+                "Check the five answers against the linked readings."
+            ).items()
+        ),
+        "practice-review.txt",
+    )
+    st.caption(
+        "Gumroad requires a legal guardian on accounts for ages 13–17. No account or payout details are collected here."
+    )
+    st.link_button(
+        "Gumroad eligibility",
+        "https://gumroad.com/help/article/260-your-payout-settings-page",
+    )
     audience = st.radio(
         "Choose your first offer", ["EdTech", "PG research"], horizontal=True
     )
@@ -231,13 +252,13 @@ def clients() -> None:
 
 def catalog() -> None:
     rows = list(CATALOG.values()) + [
-        dict(
-            id=f"MBBS-{i:02}",
-            category=c.subject,
-            title=c.question,
-            tool=c.answer,
-            use_case=c.source,
-        )
+        {
+            "id": f"MBBS-{i:02}",
+            "category": c.subject,
+            "title": c.question,
+            "tool": c.answer,
+            "use_case": c.source,
+        }
         for i, c in enumerate(DECK, 1)
     ]
     category = st.selectbox(
@@ -283,7 +304,16 @@ def version(repo: str) -> str:
 
 
 def resources() -> None:
-    sources = json.loads(Path(__file__).with_name("sources.json").read_text("utf8"))
+    group = st.radio("Browse by", ["AI topics", "All resources"], horizontal=True)
+    sources = (
+        [
+            x
+            for x in SOURCES
+            if x.get("topic") or x.get("repo") == "VoltAgent/awesome-codex-subagents"
+        ]
+        if group == "AI topics"
+        else SOURCES
+    )
     selected = st.selectbox(
         "Select a resource", sources, format_func=lambda x: x["title"]
     )
@@ -295,28 +325,20 @@ def resources() -> None:
         st.link_button("Open resource", selected["url"])
     if selected.get("repo") and st.button("Check latest main revision"):
         st.text(version(selected["repo"]))
-    if selected.get("url"):
-        with st.expander("Plan one paid sample · Six Hats"):
-            for label, step in [
-                (
-                    "White",
-                    "Read the original source. Check ownership, license and supported version.",
-                ),
-                (
-                    "Red",
-                    "What would make the client hesitate? Ask before requesting data.",
-                ),
-                (
-                    "Black",
-                    "Use synthetic examples. Stop if consent or permissions are missing.",
-                ),
-                ("Yellow", selected["use"]),
-                ("Green", "Offer a small preview and an alternative format."),
-                ("Blue", "Ask one suitable reviewer for feedback before quoting."),
-            ]:
+    project = topic_panel(selected["topic"]) if selected.get("topic") else ""
+    if selected.get("url") and not selected["title"].startswith("Gumroad"):
+        with st.expander("Plan one sample · Six Hats"):
+            steps = review_steps(selected["use"])
+            for label, step in steps.items():
                 st.text(label + " · " + step)
             st.caption("Four planning questions")
-            plan = {"Resource": selected["title"], "Offer": selected["use"]}
+            plan = {
+                "Resource": selected["title"],
+                "Source": selected["url"],
+                "Project": project,
+                "Offer": selected["use"],
+                "Review": steps,
+            }
             for question in [
                 "Who would review it?",
                 "How much time can you spend?",
@@ -324,8 +346,17 @@ def resources() -> None:
                 "What is the backup if the work is declined?",
             ]:
                 plan[question] = st.text_input(
-                    question, key=question + selected["title"]
+                    question, key=question + selected["title"] + project
                 )
+            lines = [selected["title"], project or selected["url"], "", "Six Hats"]
+            lines.extend(f"{hat} — {step}" for hat, step in steps.items())
+            lines.extend(["", "My decisions"])
+            for key, answer in plan.items():
+                if key.endswith("?"):
+                    lines.extend([key, answer or "Undecided", ""])
+            st.download_button(
+                "Download readable plan", "\n".join(lines), "review-plan.txt"
+            )
             st.download_button(
                 "Download my plan",
                 json.dumps(plan, indent=2, ensure_ascii=False),

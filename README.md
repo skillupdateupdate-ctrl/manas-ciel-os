@@ -130,3 +130,9 @@ For video assembly, extract the production pack, add broll.mp4 and a timed voice
 [Streamlit deployment](https://docs.streamlit.io/deploy/streamlit-community-cloud) · [GitHub schedules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) · [PubMed](https://www.ncbi.nlm.nih.gov/books/NBK25501/) · [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) · [FIRST CVSS](https://www.first.org/cvss/v3.1/specification-document) · [SciPy](https://docs.scipy.org/doc/scipy/reference/stats.html)
 
 [Acid-base compensation](https://www.merckmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/metabolic-acidosis) · [Albumin correction](https://www.ncbi.nlm.nih.gov/books/NBK448090/) · [Infusion arithmetic](https://www.sort.nhs.uk/Media/Guidelines/Infusion-calculations.pdf) · [India Code](https://www.indiacode.nic.in/) · [Econ Antri judgment](https://voxjuris.org/judgment/2013-insc-561/econ-antri-ltd-v-rom-industries-ltd-and-anr)
+
+### Explore automation ideas
+
+Open Command center → Tools and sources → AI topics. Choose one of the 11 GitHub topics and press **Find recent projects**. Public GitHub search returns up to five matches with push dates, cached for 15 minutes. The original topic links remain available during API outages. Sparse tags can return no results. VoltAgent is a separate role reference with a revision check. No code is installed.
+
+Choose a project and expand **Plan one sample** to export a Six Hats review and four planning answers. Under **Find clients**, download the original practice questions with a review checklist. Review your own work before using the LinkedIn link. Gumroad eligibility guidance is available there. No credentials, posts, product listings or payout connections are involved.

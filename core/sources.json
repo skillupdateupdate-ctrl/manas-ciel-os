@@ -87,5 +87,87 @@
     "title": "Jailbreak collection — excluded",
     "url": null,
     "use": "No bypass prompts or executable integrations. Review the provider failover tests for safe reliability checks."
+  },
+  {
+    "title": "GitHub · ai-agents-automation",
+    "topic": "ai-agents-automation",
+    "url": "https://github.com/topics/ai-agents-automation",
+    "use": "Build a checklist that turns five study questions into a reviewed practice sheet."
+  },
+  {
+    "title": "GitHub · multi-agent-systems",
+    "topic": "multi-agent-systems",
+    "url": "https://github.com/topics/multi-agent-systems",
+    "use": "Compare an author and an independent reviewer on the same five questions."
+  },
+  {
+    "title": "GitHub · ai-agents",
+    "topic": "ai-agents",
+    "url": "https://github.com/topics/ai-agents",
+    "use": "Prototype a study helper that cites the source for each answer."
+  },
+  {
+    "title": "GitHub · content-automation-ai",
+    "topic": "content-automation-ai",
+    "url": "https://github.com/topics/content-automation-ai",
+    "use": "Turn one reviewed question into a bilingual Short with captions."
+  },
+  {
+    "title": "GitHub · workflow-automation-ai",
+    "topic": "workflow-automation-ai",
+    "url": "https://github.com/topics/workflow-automation-ai",
+    "use": "Map a synthetic spreadsheet through cleaning, testing and Word export."
+  },
+  {
+    "title": "GitHub · ai-automation-",
+    "topic": "ai-automation-",
+    "url": "https://github.com/topics/ai-automation-",
+    "use": "Compare repetitive editing steps and measure time saved on a sample."
+  },
+  {
+    "title": "GitHub · superpowers-ai-coding",
+    "topic": "superpowers-ai-coding",
+    "url": "https://github.com/topics/superpowers-ai-coding",
+    "use": "Write acceptance checks for a sample report before changing its code."
+  },
+  {
+    "title": "GitHub · codex",
+    "topic": "codex",
+    "url": "https://github.com/topics/codex",
+    "use": "Document one reproducible fix in a public demo using sample data."
+  },
+  {
+    "title": "GitHub · autonomous-agents",
+    "topic": "autonomous-agents",
+    "url": "https://github.com/topics/autonomous-agents",
+    "use": "Design a draft queue that stops for review before publication."
+  },
+  {
+    "title": "GitHub · codex-skills",
+    "topic": "codex-skills",
+    "url": "https://github.com/topics/codex-skills",
+    "use": "Write a reusable checklist for checking MCQ distractors and citations."
+  },
+  {
+    "title": "GitHub · agent-orchestration",
+    "topic": "agent-orchestration",
+    "url": "https://github.com/topics/agent-orchestration",
+    "use": "Trace a sample through planner, writer and reviewer, recording each correction."
+  },
+  {
+    "title": "VoltAgent · Codex subagents",
+    "repo": "VoltAgent/awesome-codex-subagents",
+    "url": "https://github.com/VoltAgent/awesome-codex-subagents",
+    "use": "Compare role descriptions for research, writing and independent review. Draft a handoff checklist before using any code."
+  },
+  {
+    "title": "Gumroad · Account eligibility",
+    "url": "https://gumroad.com/help/article/260-your-payout-settings-page",
+    "use": "Read seller eligibility first. Ages 13–17 require a legal guardian on the account. Keep identity and financial information out of this app."
+  },
+  {
+    "title": "LinkedIn · Portfolio feedback",
+    "url": "https://www.linkedin.com/feed/",
+    "use": "Review your sample in Find clients. Share only your own work and request specific feedback if eligible."
   }
 ]
