@@ -118,17 +118,90 @@ PROFILES = {
 }
 
 
+def bilingual_hooks(title: str) -> list[str]:
+    t = " ".join(title.split())
+    lower = t.casefold()
+    if "stroke" in lower and ("chat" in lower or "message" in lower):
+        return [
+            "Tech support chatలో stroke అనుమానం ఎందుకు వచ్చింది?",
+            "ఒక్క messageలో ఏ clue కనిపించింది?",
+            "Typing mistake అనుకున్నారా? ఈ chat మరోసారి చదవండి.",
+            "ChatGPT ఏం గమనించింది? ఈ reportలో ఏముంది?",
+            "ఒక chatతో diagnosis సాధ్యమా? అసలు కథ చూద్దాం.",
+        ]
+    if "cough" in lower or "ace inhibitor" in lower:
+        return [
+            "BP తగ్గింది. Dry cough ఎందుకు మొదలైంది?",
+            "ఈ caseలో clue దగ్గు. మందు ఏది?",
+            "ACE inhibitor తీసుకున్నాక దగ్గు. Bradykinin పాత్ర ఏంటి?",
+            "Dry coughకి కారణం lungsలోనే ఉంటుందా?",
+            "Vivaలో ఈ side effect అడిగితే ఏం చెబుతారు?",
+        ]
+    return [
+        f"{t} — ఇందులో దాగిన clue ఏంటి?",
+        f"Case reviewలో ఈ ప్రశ్న అడగండి — {t}?",
+        f"{t} — Fact ఏది, ఊహ ఏది?",
+        f"ఒక్కసారి ఆలోచించండి. {t}కి evidence ఉందా?",
+        f"{t} గురించి ఈ detail గమనించారా?",
+    ]
+
+
+def beats_for(line: str) -> list[str]:
+    words = line.split()
+    result = []
+    while len(words) > 10:
+        stop = next(
+            (
+                n
+                for n in range(min(10, len(words) - 3), 4, -1)
+                if words[n - 1].endswith((",", "?", "!", "."))
+            ),
+            min(10, len(words) - 3),
+        )
+        result.append(" ".join(words[:stop]))
+        words = words[stop:]
+    if words:
+        result.append(" ".join(words))
+    return result
+
+
 def bilingual(title: str, profile: str, hits: list[Citation]) -> Draft:
     from core.hybrid_rag import DECK
 
-    short = " ".join(title.split()[:5])
+    short = title
+    if (
+        hits
+        and "stroke" in title.lower()
+        and "chat" in title.lower()
+        and "jumbled" in hits[0].excerpt.lower()
+    ):
+        return Draft(
+            lines=[
+                bilingual_hooks(title)[0],
+                "ఒక వ్యక్తి tech support కోసం chat చేస్తున్నాడు.",
+                "అతని messagesలో పదాలు తారుమారయ్యాయని కథనం చెబుతోంది.",
+                "ఆ మార్పు ChatGPT దృష్టికి వచ్చింది.",
+                "ఒక్క chatతో medical diagnosis నిర్ధారించలేం.",
+                "మొదటి message గుర్తుందా? అదే ఈ కథలోని clue.",
+            ]
+        )
     card = next((c for c in DECK if hits and c.question in hits[0].excerpt), None)
     if card:
         question = card.question
         reveal = card.answer
     elif hits:
         question = "ఈ ఆధారంలో ముఖ్యమైన విషయం ఏది?"
-        reveal = " ".join(hits[0].excerpt.split()[:20])
+        detail = hits[0].excerpt.removeprefix(title).strip()
+        sentences = re.split(r"(?<=[.!?])\s+", detail)
+        reveal = next(
+            (
+                sentence
+                for sentence in sentences
+                if 3 <= len(sentence.split()) <= 24
+                and sentence.endswith((".", "?", "!"))
+            ),
+            "మూల కథనం చదివి వివరాలు నిర్ధారించండి.",
+        )
     else:
         question = "Which source would you check first?"
         reveal = "ఆధారం దొరకలేదు. Check the original reference before recording."
@@ -176,7 +249,11 @@ class ViralMediaSwarm:
         if profile not in PROFILES:
             raise ValueError("Unknown voice profile")
         label, voice, lighting, shots = PROFILES[profile]
-        hits = [hit for hit, rank, _ in self.rag.ranks(title) if rank is not None][:2]
+        hits = [
+            hit
+            for hit, rank, _ in self.rag.ranks(title)
+            if rank is not None and not hit.source_id.startswith("Node ")
+        ][:2]
         short = " ".join(title.split()[:5])
         detail = hits[0].excerpt.removeprefix(title).strip() if hits else ""
         quote = (
@@ -224,14 +301,14 @@ class ViralMediaSwarm:
             re.search(p, " ".join(draft.lines)) for p in (r"[ఀ-౿]", r"[A-Za-z]")
         ):
             draft = Draft(lines=options[language])
+        if language == "te_en":
+            hooks = [(HookScorer().score(h, title), h) for h in bilingual_hooks(title)]
         lines = []
         for line in draft.lines:
             words = re.sub(
                 r"welcome back|subscribe|\[ON SCREEN:.*?\]", "", line, flags=re.I
             ).split()
-            lines.extend(
-                " ".join(words[i : i + 10]) for i in range(0, min(30, len(words)), 10)
-            )
+            lines.extend(beats_for(" ".join(words)))
         if len(lines) < 3:
             lines = options[language]
         lines[-1] = options[language][-1]
@@ -247,11 +324,11 @@ class ViralMediaSwarm:
         subs = []
         prompts = []
         for i, line in enumerate(lines):
-            cue = visuals[-1] if i == len(lines) - 1 else visuals[min(i, 2)]
+            cue = visuals[-1] if i == len(lines) - 1 else visuals[i % 3]
             beats.append(f"{4 * i:02}s [ON SCREEN: {cue}] {line}")
             subs.append(f"{i + 1}\n{clock(i * 4)} --> {clock(i * 4 + 4)}\n{line}\n")
             prompts.append(
-                f"9:16 vertical, 4 seconds, {lighting}. Camera: {shots[-1] if i == len(lines) - 1 else shots[min(i, 2)]}. Visual: {cue}. Narration context: {line}. No identifiable patients or readable records."
+                f"9:16 vertical, 4 seconds, {lighting}. Camera: {shots[-1] if i == len(lines) - 1 else shots[i % 3]}. Frame {i + 1}. Narration context: {line}. No identifiable patients or readable records."
             )
         seconds = 4 * len(lines)
         script = f"""#!/usr/bin/env bash

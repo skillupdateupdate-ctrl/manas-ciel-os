@@ -14,7 +14,7 @@ from core.lakehouse import Lakehouse
 
 def test_deck() -> None:
     db = HybridRAG()
-    assert db.count() == len(DECK) == 15
+    assert db.count() == 125 and len(DECK) == 15
     assert len({c.question for c in DECK}) == 15
     assert all(
         sum(c.subject == subject for c in DECK) == 5
@@ -25,7 +25,7 @@ def test_deck() -> None:
         assert card.answer in hit.excerpt and card.source in hit.excerpt
     db.db.close()
     db = HybridRAG()
-    assert db.count() == 15
+    assert db.count() == 125
     db.db.close()
 
 

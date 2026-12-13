@@ -6,7 +6,8 @@
 *.duckdb*
 *.wal
 *.log
-data/
+/data/*
+!/data/nodes_110_master.json
 *.parquet
 *.xlsx
 *.csv
@@ -19,3 +20,4 @@ outputs/*
 !outputs/daily/
 outputs/daily/*
 !outputs/daily/*_briefing.md
+!/data/__init__.py

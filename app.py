@@ -5,17 +5,22 @@ import zipfile
 from datetime import date, timedelta
 from pathlib import Path
 
-import httpx
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
 from agents import autonomous_biostats_scientist as bio
 from agents import ops_and_defensive_swarm as ops
-from agents.viral_media_swarm import PROFILES, HookScorer, ViralMediaSwarm
+from agents.viral_media_swarm import (
+    PROFILES,
+    HookScorer,
+    ViralMediaSwarm,
+    bilingual_hooks,
+)
+from core import guided
 from core.agent_orchestrator import HybridRAG, Lakehouse, ManasOrchestrator
 from core.config import bounded
-from pipelines.etl_intelligence import Intelligence
+from pipelines.boot import install, refresh_public_feeds
 
 
 @st.cache_resource
@@ -57,12 +62,17 @@ def home(o: ManasOrchestrator) -> None:
     if briefs:
         with st.expander("Latest scheduled briefing"):
             st.code(briefs[-1].read_text("utf8"), language=None, wrap_lines=True)
-    st.subheader("What do you want to accomplish?")
+    guided.start(o)
+    with st.expander("Find clients · ఎక్కడ పోస్ట్ చేయాలి?"):
+        guided.clients()
+    with st.expander("Tools and sources · external references"):
+        guided.resources()
+    st.subheader("Custom goal")
     with st.form("goal"):
         goal = st.text_area(
             "Objective",
             max_chars=4000,
-            placeholder="Calculate the mean and median of 12, 29, 31",
+            placeholder="Ask a question about your indexed notes",
         )
         submit = st.form_submit_button("Execute goal", type="primary")
     if submit:
@@ -79,7 +89,8 @@ def home(o: ManasOrchestrator) -> None:
 def vault(o: ManasOrchestrator) -> None:
     from core.hybrid_rag import DECK
 
-    with st.expander("MBBS · 15 active-recall cards", expanded=True):
+    guided.catalog()
+    with st.expander("MBBS · 15 active-recall cards", expanded=False):
         subject = st.radio(
             "Subject", list(dict.fromkeys(c.subject for c in DECK)), horizontal=True
         )
@@ -184,16 +195,27 @@ def lab(o: ManasOrchestrator) -> None:
         )
 
 
-async def refresh(o: ManasOrchestrator) -> dict[str, str]:
-    async with httpx.AsyncClient(timeout=18, trust_env=False) as client:
-        return await Intelligence(o.rag, o.lake, client).run()
+def feeds(o: ManasOrchestrator) -> None:
+    rows, cached, stamp = refresh_public_feeds()
+    if st.session_state.get("feed_stamp") != stamp:
+        install(o.lake, rows)
+        st.session_state.feed_stamp = stamp
+        st.session_state.public_rows = rows
+    if not rows:
+        st.caption("Public feeds unavailable. Local tools still work.")
+    else:
+        st.caption(
+            f"Public feed snapshot · {len(rows)} records · 30-minute refresh"
+            + (" · Last good data: " + ", ".join(cached) if cached else "")
+        )
 
 
 def media(o: ManasOrchestrator) -> None:
     if st.button("Refresh public feeds"):
-        st.json(asyncio.run(refresh(o)))
+        refresh_public_feeds.clear()
+        st.rerun()
     rows = o.lake.query(
-        "select title from etl_signals where created_at>=current_date order by velocity desc limit 25"
+        "select title from etl_signals order by created_at desc, velocity desc limit 60"
     )
     pick = st.selectbox("Today's signals", ["Custom topic"] + [r[0] for r in rows])
     title = st.text_input("Short topic") if pick == "Custom topic" else pick
@@ -208,8 +230,18 @@ def media(o: ManasOrchestrator) -> None:
     )
     st.caption(PROFILES[profile][1])
     if title:
-        st.dataframe(HookScorer().hooks(title))
+        if lang == "te_en":
+            for hook in bilingual_hooks(title):
+                st.write(hook)
+        else:
+            st.dataframe(HookScorer().hooks(title))
     if st.button("Build short", type="primary"):
+        if not title.strip():
+            st.warning("Enter a topic first.")
+            return
+        for kind, headline, source, body, _ in st.session_state.get("public_rows", []):
+            if title == headline:
+                o.rag.ingest(source, (headline + "\n" + body).encode(), kind)
         pack = asyncio.run(
             ViralMediaSwarm(o.rag, o.lake, o.router).build(
                 title, lang=lang, profile=profile
@@ -453,6 +485,8 @@ def main() -> None:
                     HybridRAG(":memory:"), lake, LLMRouter(lake, local)
                 )
             engine = st.session_state.demo
+        if view in ("Command center", "Shorts factory"):
+            feeds(engine)
         views[view](engine)
     except Exception as err:
         st.error(

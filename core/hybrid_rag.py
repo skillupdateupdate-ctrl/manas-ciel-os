@@ -136,6 +136,13 @@ DECK = tuple(
 )
 
 
+CATALOG = json.loads(
+    (Path(__file__).resolve().parents[1] / "data/nodes_110_master.json").read_text(
+        "utf8"
+    )
+)
+
+
 class HybridRAG:
     def __init__(
         self,
@@ -158,6 +165,9 @@ class HybridRAG:
   CREATE TABLE IF NOT EXISTS edges(a TEXT,relation TEXT,b TEXT,PRIMARY KEY(a,relation,b));""")
         self.version = -1
         if seed:
+            for key, node in CATALOG.items():
+                label = f"Node {key} · {node['title']}"
+                self.ingest(label, (" ".join(node.values())).encode(), node["category"])
             for i, card in enumerate(DECK, 1):
                 source = f"MBBS-{i:02d} · {card.subject}"
                 self.ingest(

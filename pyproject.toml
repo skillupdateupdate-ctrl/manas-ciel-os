@@ -1,12 +1,12 @@
 [project]
 name="manas-ciel-os"
-version="3.0.0"
+version="3.1.0"
 requires-python=">=3.12"
 dynamic=["dependencies"]
 [tool.setuptools.dynamic]
 dependencies={file=["requirements.txt"]}
 [tool.setuptools]
-packages=["agents","bot","core","pipelines"]
+packages=["agents","bot","core","pipelines","data"]
 [tool.pytest.ini_options]
 pythonpath=["."]
 asyncio_mode="auto"
@@ -14,3 +14,5 @@ asyncio_default_fixture_loop_scope="function"
 
 [tool.setuptools.package-data]
 agents=["portfolio.html","public.toml"]
+core=["sources.json"]
+data=["nodes_110_master.json"]

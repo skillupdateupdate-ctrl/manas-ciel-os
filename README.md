@@ -1,4 +1,4 @@
-# MANAS-CIEL OS · v3.0
+# MANAS-CIEL OS · v3.1
 
 A single-operator Python workspace for evidence search, research reports, short-form media drafts, online client operations and defensive reviews. Start with synthetic data. No cloud account, Codex subscription or paid model is needed for the local path.
 
@@ -20,6 +20,14 @@ The public demo uses isolated in-memory DuckDB and SQLite per session and disabl
 The online_revenue table stores settled receipts by unique reference. It is independent of any pre-existing personal records. Net estimates subtract percentage and fixed charges, applicable fee taxes and direct costs in the transaction currency. Enter INR per USD manually. FX deductions apply only to USD settlements. Avoid counting conversion costs twice. This is pre-income-tax planning arithmetic. Confirm actual settlement details with your processor. Editable fee presets are based on [Gumroad](https://gumroad.com/help/article/66-gumroads-fees), [Instamojo](https://www.instamojo.com/education) and [PayPal India](https://pep.paypal.com/in/business/paypal-business-fees).
 
 The Pages entry point is docs/index.html. Edit agents/public.toml for the public profile and optional inquiry address. Run python -m pipelines.build_portfolio to regenerate the static page. Only enter values intended for publication. Select main and /docs in GitHub Pages settings. Without an inquiry address, the form downloads a local brief. To route inquiries, open Online services & ops → Outreach and portfolio, supply your public business email and replace docs/index.html with the generated download. The visitor must send the email draft. Never put a private API key into HTML.
+
+## Guided launch
+
+Choose one of five tasks in Command center. Start with the synthetic dataset, five Telugu + English hooks or the INR 5,000 draft pack. The other two tasks need authorized decoded XML and a reviewer-supplied vector, or three real event dates. Custom goals remain available. The **Find clients** panel gives you draft text, a five-item sample and posting destinations. Review the answers, references and job eligibility. No outreach is automatic.
+
+Knowledge vault starts with 110 newly curated workflow guides from data/nodes_110_master.json and 15 original recall cards. Each guide lists an action and a possible deliverable. External commands require the named software and your own input files. The guides are searchable references, not shell execution privileges. Source links in core/sources.json open separately. The main-branch revision button reads public metadata only. No downloaded third-party code, model or safety bypass runs in this service.
+
+Public sources refresh on first Command center or Shorts visit, with a seven-second request budget and 30-minute process cache. Failed sources retain their last successful snapshot within the process. A first run without any network access can display zero. Public records live in DuckDB and only selected articles are added to the vault. Set MANAS_OFFLINE=1 to skip automatic fetching on startup. The published app runs app.py. The optional personal_app.py entry point refuses to open without MANAS_OWNER_PASSWORD. Use separate private hosting and a secret set by the owner. Never put that password in the repository.
 
 ## Start locally
 

@@ -13,6 +13,7 @@ def isolate(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     for key in Settings.model_fields:
         monkeypatch.delenv(key, raising=False)
     monkeypatch.delenv("MANAS_OWNER_PASSWORD", raising=False)
+    monkeypatch.setenv("MANAS_OFFLINE", "1")
     monkeypatch.chdir(tmp_path)
 
 

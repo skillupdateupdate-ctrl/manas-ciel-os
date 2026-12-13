@@ -46,7 +46,7 @@ def test_app() -> None:
     at = AppTest.from_file(str(Path(app.__file__)), default_timeout=20).run()
     assert not at.exception and not at.error
     at.text_area[0].set_value("mean 1 2")
-    at.button[0].click().run()
+    next(b for b in at.button if b.label == "Execute goal").click().run()
     assert at.code and not at.error
     for view in at.sidebar.radio[0].options[1:]:
         at.sidebar.radio[0].set_value(view).run()
