@@ -165,6 +165,7 @@ class HybridRAG:
   CREATE TABLE IF NOT EXISTS edges(a TEXT,relation TEXT,b TEXT,PRIMARY KEY(a,relation,b));""")
         self.version = -1
         if seed:
+            self._retire_previous_guides()
             for key, node in CATALOG.items():
                 label = f"Node {key} · {node['title']}"
                 self.ingest(label, (" ".join(node.values())).encode(), node["category"])
@@ -176,6 +177,30 @@ class HybridRAG:
                     card.subject,
                 )
                 self.link(source, "verified against", card.source)
+
+    def _retire_previous_guides(self) -> None:
+        previous = json.loads(
+            Path(__file__).with_name("previous_nodes.json").read_text("utf8")
+        )
+        with self.lock, self.db:
+            for i, digest in enumerate(previous, 1):
+                found = self.db.execute(
+                    "SELECT source,domain FROM docs WHERE hash=?", (digest,)
+                ).fetchone()
+                if not found or not found[0].startswith(f"Node {i:03} · "):
+                    continue
+                source, domain = found
+                self.db.execute("DELETE FROM chunks WHERE doc=?", (digest,))
+                self.db.execute("DELETE FROM docs WHERE hash=?", (digest,))
+                self.db.execute(
+                    "DELETE FROM edges WHERE a=? AND relation='contains' AND b=?",
+                    (domain, source),
+                )
+                for label in (source, domain):
+                    self.db.execute(
+                        "DELETE FROM nodes WHERE label=? AND NOT EXISTS (SELECT 1 FROM edges WHERE a=? OR b=?)",
+                        (label, label, label),
+                    )
 
     def link(self, a: str, relation: str, b: str) -> None:
         with self.lock, self.db:

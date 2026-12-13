@@ -250,7 +250,11 @@ def clients() -> None:
     )
 
 
-def catalog() -> None:
+def open_view(name: str) -> None:
+    st.session_state.workspace = name
+
+
+def catalog(o: ManasOrchestrator) -> None:
     rows = list(CATALOG.values()) + [
         {
             "id": f"MBBS-{i:02}",
@@ -278,6 +282,22 @@ def catalog() -> None:
         )
         st.text(item["tool"])
         st.write(item["use_case"])
+        if item["id"].isdigit():
+            from core.workbench import run_card
+
+            key = item["id"]
+            n = int(key)
+            view = (
+                "Shorts factory"
+                if 11 <= n <= 20 or n in (48, 66, 67)
+                else "Thesis lab"
+                if n in (37, 38, 41, 42)
+                else "Online services & ops"
+                if n in (50, 51, 72, 73, 87, 90, 103, 107)
+                else "Command center"
+            )
+            st.button("Open " + view, on_click=open_view, args=(view,))
+            run_card(o, item["title"], item["tool"], item["use_case"], key)
         st.dataframe(
             [{k: r[k] for k in ["id", "category", "title"]} for r in visible],
             hide_index=True,
@@ -303,7 +323,7 @@ def version(repo: str) -> str:
         return "Update check unavailable. Use the project link."
 
 
-def resources() -> None:
+def resources(o: ManasOrchestrator | None = None) -> None:
     group = st.radio("Browse by", ["AI topics", "All resources"], horizontal=True)
     sources = (
         [
@@ -327,6 +347,16 @@ def resources() -> None:
         st.text(version(selected["repo"]))
     project = topic_panel(selected["topic"]) if selected.get("topic") else ""
     if selected.get("url") and not selected["title"].startswith("Gumroad"):
+        if o is not None:
+            from core.workbench import run_card
+
+            run_card(
+                o,
+                selected["title"],
+                selected["use"],
+                "Example and verification log",
+                "resource",
+            )
         with st.expander("Plan one sample · Six Hats"):
             steps = review_steps(selected["use"])
             for label, step in steps.items():

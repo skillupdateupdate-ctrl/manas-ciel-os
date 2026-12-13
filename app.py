@@ -66,7 +66,11 @@ def home(o: ManasOrchestrator) -> None:
     with st.expander("Find clients · ఎక్కడ పోస్ట్ చేయాలి?"):
         guided.clients()
     with st.expander("Tools and sources · external references"):
-        guided.resources()
+        guided.resources(o)
+    with st.expander("India and the world · income and currency"):
+        from core.world import world
+
+        world()
     st.subheader("Custom goal")
     with st.form("goal"):
         goal = st.text_area(
@@ -89,7 +93,7 @@ def home(o: ManasOrchestrator) -> None:
 def vault(o: ManasOrchestrator) -> None:
     from core.hybrid_rag import DECK
 
-    guided.catalog()
+    guided.catalog(o)
     with st.expander("MBBS · 15 active-recall cards", expanded=False):
         subject = st.radio(
             "Subject", list(dict.fromkeys(c.subject for c in DECK)), horizontal=True
@@ -247,6 +251,13 @@ def media(o: ManasOrchestrator) -> None:
                 title, lang=lang, profile=profile
             )
         )
+        st.session_state.captions = "\n".join(
+            line.split("] ", 1)[-1] for line in pack["script"].splitlines()
+        )
+        st.session_state.last_pack = pack
+    if "last_pack" in st.session_state:
+        pack = st.session_state.last_pack
+        st.caption("Last built script · build again after changing the topic.")
         st.text(f"{pack['seconds']}s timeline · {pack['speech_seconds']}s at 150 WPM")
         st.code(pack["script"], wrap_lines=True)
         buf = io.BytesIO()
@@ -261,6 +272,10 @@ def media(o: ManasOrchestrator) -> None:
                 z.writestr(name, pack[key])
             z.writestr("sources.txt", "\n".join(pack["sources"]))
         st.download_button("Download production pack", buf.getvalue(), "short.zip")
+
+    from core.studio import editor
+
+    editor()
 
 
 def operations(o: ManasOrchestrator) -> None:
@@ -447,7 +462,7 @@ def main() -> None:
         "Shorts factory": media,
         "Online services & ops": operations,
     }
-    view = st.sidebar.radio("Workspace", list(views))
+    view = st.sidebar.radio("Workspace", list(views), key="workspace")
     st.sidebar.caption(
         "Owner mode uses configured providers for objectives and retrieved context. Demo sessions run without model keys."
     )

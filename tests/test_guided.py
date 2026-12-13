@@ -16,10 +16,10 @@ from tests.test_wave2_swarms import mock
 
 def test_directory(rag: HybridRAG) -> None:
     assert list(CATALOG) == [f"{n:03d}" for n in range(1, 111)]
-    assert len({e["category"] for e in CATALOG.values()}) == 9
+    assert len({e["category"] for e in CATALOG.values()}) == 10
     assert rag.count() == 125
     assert all(all(row.values()) and row["id"] == key for key, row in CATALOG.items())
-    assert rag.search("Provider availability", 1)[0].source_id.startswith("Node 001")
+    assert rag.search("Provider availability", 1)[0].source_id.startswith("Node 021")
 
 
 async def test_snapshot(lake: Lakehouse) -> None:
@@ -78,8 +78,8 @@ def test_real_presets() -> None:
             assert len(at.get("download_button")) >= 2
     at.sidebar.radio[0].set_value("Knowledge vault").run()
     assert not at.error
-    at.selectbox[0].select("Cloud/AI Engines").run()
-    assert not at.exception and len(at.dataframe[0].value) == 12
+    at.selectbox[0].select("Cloud infrastructure").run()
+    assert not at.exception and len(at.dataframe[0].value) == 10
 
 
 def test_personal_locked() -> None:

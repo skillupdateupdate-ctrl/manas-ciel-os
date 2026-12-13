@@ -1,772 +1,772 @@
 {
   "001": {
     "id": "001",
-    "category": "Cloud/AI Engines",
-    "title": "Provider availability",
-    "tool": "python cli.py doctor",
-    "use_case": "Readiness report for a client demo"
+    "category": "Cloud infrastructure",
+    "title": "Colab GPU runtime",
+    "tool": "Open colab.research.google.com and run a small CPU baseline before requesting an accelerator. Save outputs before disconnect.",
+    "use_case": "Runtime comparison"
   },
   "002": {
     "id": "002",
-    "category": "Cloud/AI Engines",
-    "title": "Offline evidence summary",
-    "tool": "Command center → Custom goal → enter a topic from your notes",
-    "use_case": "Source-linked research brief"
+    "category": "Cloud infrastructure",
+    "title": "Kaggle notebooks",
+    "tool": "Open kaggle.com/code and check the available accelerator allowance. Publish only synthetic examples.",
+    "use_case": "Reproducible notebook"
   },
   "003": {
     "id": "003",
-    "category": "Cloud/AI Engines",
-    "title": "PDF knowledge base",
-    "tool": "Knowledge vault → Index document → PDF",
-    "use_case": "Searchable training manual"
+    "category": "Cloud infrastructure",
+    "title": "Hugging Face Spaces",
+    "tool": "Choose a CPU demo at huggingface.co/spaces and check current hardware terms before enabling ZeroGPU.",
+    "use_case": "Public demo brief"
   },
   "004": {
     "id": "004",
-    "category": "Cloud/AI Engines",
-    "title": "JSON intake",
-    "tool": "Knowledge vault → Index document → JSON",
-    "use_case": "Structured FAQ import"
+    "category": "Cloud infrastructure",
+    "title": "GitHub Actions cron",
+    "tool": "Open Actions → Daily autopilot, review the workflow and inspect its most recent run.",
+    "use_case": "Daily briefing log"
   },
   "005": {
     "id": "005",
-    "category": "Cloud/AI Engines",
-    "title": "Rank comparison",
-    "tool": "Knowledge vault → Search the vault → compare BM25 and TFIDF",
-    "use_case": "Search relevance review"
+    "category": "Cloud infrastructure",
+    "title": "Streamlit Community Cloud",
+    "tool": "Check the deployed branch, dependency logs and session isolation at share.streamlit.io.",
+    "use_case": "Deployment checklist"
   },
   "006": {
     "id": "006",
-    "category": "Cloud/AI Engines",
-    "title": "Query regression",
-    "tool": "pytest -v tests/test_wave1_kernel.py",
-    "use_case": "Retrieval quality validation"
+    "category": "Cloud infrastructure",
+    "title": "GitHub Pages portfolio",
+    "tool": "Review docs/index.html and the sample downloads for private information.",
+    "use_case": "Portfolio preview"
   },
   "007": {
     "id": "007",
-    "category": "Cloud/AI Engines",
-    "title": "Provider failover",
-    "tool": "pytest -v tests/test_wave1_kernel.py -k router",
-    "use_case": "Provider reliability report"
+    "category": "Cloud infrastructure",
+    "title": "Cloudflare Workers and Pages",
+    "tool": "Preview a static page on pages.cloudflare.com and check request limits before publishing.",
+    "use_case": "Edge hosting plan"
   },
   "008": {
     "id": "008",
-    "category": "Cloud/AI Engines",
-    "title": "Static site build",
-    "tool": "python -m pipelines.build_portfolio",
-    "use_case": "Digital services landing page"
+    "category": "Cloud infrastructure",
+    "title": "Codespaces",
+    "tool": "Check included hours and storage before opening github.com/codespaces. Stop unused sessions.",
+    "use_case": "Development budget"
   },
   "009": {
     "id": "009",
-    "category": "Cloud/AI Engines",
-    "title": "Daily research digest",
-    "tool": "python cli.py autopilot --offline",
-    "use_case": "Briefing from local records"
+    "category": "Cloud infrastructure",
+    "title": "Cloudflare Tunnel",
+    "tool": "Review identity controls and access scope before sharing a private demo. Keep records private.",
+    "use_case": "Access review"
   },
   "010": {
     "id": "010",
-    "category": "Cloud/AI Engines",
-    "title": "Cloud app preview",
-    "tool": "python -m streamlit run app.py --server.headless true",
-    "use_case": "Interactive dashboard demo"
+    "category": "Cloud infrastructure",
+    "title": "Turnstile and Cap",
+    "tool": "Design a form with server verification, minimum retention and an accessible fallback.",
+    "use_case": "Form acceptance checklist"
   },
   "011": {
     "id": "011",
-    "category": "Cloud/AI Engines",
-    "title": "Dependency audit",
-    "tool": "python -m pip check",
-    "use_case": "Dependency compatibility note"
+    "category": "Media and Shorts",
+    "title": "Five-part yt-script",
+    "tool": "Draft two openings, a turn, evidence beats, a payoff and one closing question.",
+    "use_case": "Short outline"
   },
   "012": {
     "id": "012",
-    "category": "Cloud/AI Engines",
-    "title": "Local model check",
-    "tool": "ollama list",
-    "use_case": "Local inference inventory"
+    "category": "Media and Shorts",
+    "title": "21-formula HookScore",
+    "tool": "Compare five opening lines for curiosity, brevity, stakes and alignment. Scores are editorial heuristics.",
+    "use_case": "Hook shortlist"
   },
   "013": {
     "id": "013",
-    "category": "Media & Shorts Automation",
-    "title": "Thriller hook selection",
-    "tool": "Command center → option 2 → Generate hooks",
-    "use_case": "Five bilingual openers"
+    "category": "Media and Shorts",
+    "title": "ON SCREEN pacing",
+    "tool": "Check each four-second visual against the spoken line and the SRT.",
+    "use_case": "Shot list"
   },
   "014": {
     "id": "014",
-    "category": "Media & Shorts Automation",
-    "title": "Pharmacology explainer",
-    "tool": "Shorts factory → ACE inhibitors dry cough → MBBS",
-    "use_case": "Medical revision script"
+    "category": "Media and Shorts",
+    "title": "తెలుగు + English localization",
+    "tool": "Select bilingual mode and read every line aloud. Keep technical terms consistent.",
+    "use_case": "Bilingual script"
   },
   "015": {
     "id": "015",
-    "category": "Media & Shorts Automation",
-    "title": "Pathology explainer",
-    "tool": "Shorts factory → cerebral infarction → MBBS",
-    "use_case": "Mechanism recall short"
+    "category": "Media and Shorts",
+    "title": "Vertical cinematography",
+    "tool": "Review the 9:16 prompts for action, lens, light, framing and fictional subjects.",
+    "use_case": "Prompt pack"
   },
   "016": {
     "id": "016",
-    "category": "Media & Shorts Automation",
-    "title": "Immunology explainer",
-    "tool": "Shorts factory → antibody placenta → MBBS",
-    "use_case": "Exam vocabulary clip"
+    "category": "Media and Shorts",
+    "title": "Voiceover and TTS",
+    "tool": "Record your voice or use a licensed narration track. Check Telugu names before attaching audio.",
+    "use_case": "Narration review"
   },
   "017": {
     "id": "017",
-    "category": "Media & Shorts Automation",
-    "title": "Headline review",
-    "tool": "Shorts factory → Refresh public feeds → choose a headline",
-    "use_case": "Editorial shortlist"
+    "category": "Media and Shorts",
+    "title": "Timed captions",
+    "tool": "Paste one reviewed line per beat. Check the rendered timing against the voiceover.",
+    "use_case": "SRT and caption review"
   },
   "018": {
     "id": "018",
-    "category": "Media & Shorts Automation",
-    "title": "Hook grading",
-    "tool": "python cli.py hook \"Why does this clue matter?\"",
-    "use_case": "Headline feedback"
+    "category": "Media and Shorts",
+    "title": "FFmpeg vertical editing",
+    "tool": "Upload owned MP4 footage or use a title card. Choose trim, beat duration and sound. Render and preview.",
+    "use_case": "Edited MP4"
   },
   "019": {
     "id": "019",
-    "category": "Media & Shorts Automation",
-    "title": "Storyboard",
-    "tool": "Shorts factory → Build short → prompts.txt",
-    "use_case": "Vertical shot list"
+    "category": "Media and Shorts",
+    "title": "Seamless replay",
+    "tool": "Read the last line into the first and compare the opening and closing frames.",
+    "use_case": "Loop edit"
   },
   "020": {
     "id": "020",
-    "category": "Media & Shorts Automation",
-    "title": "Caption handoff",
-    "tool": "Shorts factory → Build short → captions.srt",
-    "use_case": "Timed subtitles"
+    "category": "Media and Shorts",
+    "title": "Thumbnail and metadata",
+    "tool": "Write a short accurate title, one visual focus and a question. Compare two options.",
+    "use_case": "Publishing brief"
   },
   "021": {
     "id": "021",
-    "category": "Media & Shorts Automation",
-    "title": "Narrator direction",
-    "tool": "Shorts factory → Voice profile → voice.txt",
-    "use_case": "Voice recording brief"
+    "category": "AI orchestration",
+    "title": "Provider availability and failover",
+    "tool": "Check Last route after a custom goal. Inspect retry telemetry privately.",
+    "use_case": "Routing log"
   },
   "022": {
     "id": "022",
-    "category": "Media & Shorts Automation",
-    "title": "Source review",
-    "tool": "Shorts factory → Download production pack → sources.txt",
-    "use_case": "Editorial source log"
+    "category": "AI orchestration",
+    "title": "Gemini and AI Studio",
+    "tool": "Use a public abstract for a summary and cross-check each statement against the source.",
+    "use_case": "Citation audit"
   },
   "023": {
     "id": "023",
-    "category": "Media & Shorts Automation",
-    "title": "Audio inspection",
-    "tool": "ffprobe -hide_banner voice.wav",
-    "use_case": "Voice track specifications"
+    "category": "AI orchestration",
+    "title": "Groq structured drafts",
+    "tool": "Review generated classifications against a small labeled example before reuse.",
+    "use_case": "Classification check"
   },
   "024": {
     "id": "024",
-    "category": "Media & Shorts Automation",
-    "title": "Vertical export",
-    "tool": "bash assemble.sh",
-    "use_case": "Render from supplied broll.mp4 and voice.wav"
+    "category": "AI orchestration",
+    "title": "OpenRouter fallback",
+    "tool": "Review the selected model, limits and data policy before using a hosted route.",
+    "use_case": "Provider comparison"
   },
   "025": {
     "id": "025",
-    "category": "Media & Shorts Automation",
-    "title": "Runtime check",
-    "tool": "ffprobe -v error -show_entries format=duration short.mp4",
-    "use_case": "Delivery length verification"
+    "category": "AI orchestration",
+    "title": "Pydantic validation",
+    "tool": "Compare the required schema to the actual structured response and reject missing fields.",
+    "use_case": "Validation checklist"
   },
   "026": {
     "id": "026",
-    "category": "Media & Shorts Automation",
-    "title": "Subtitle preview",
-    "tool": "ffplay -vf subtitles=captions.srt broll.mp4",
-    "use_case": "Caption readability review"
+    "category": "AI orchestration",
+    "title": "Open-weight model evaluation",
+    "tool": "Compare licensed models on a fictional writing task with the same rubric and input.",
+    "use_case": "Model comparison"
   },
   "027": {
     "id": "027",
-    "category": "Digital Assets & Gumroad Funnels",
-    "title": "Biostats quote",
-    "tool": "Command center → option 3 → Prepare documents",
-    "use_case": "INR 5000 service draft"
+    "category": "AI orchestration",
+    "title": "Cyclic agent orchestration",
+    "tool": "Run a custom goal and examine retrieval, generation, critic feedback and retries.",
+    "use_case": "Execution trace"
   },
   "028": {
     "id": "028",
-    "category": "Digital Assets & Gumroad Funnels",
-    "title": "EdTech invoice",
-    "tool": "Online services & ops → EdTech → Invoice",
-    "use_case": "MCQ batch invoice"
+    "category": "AI orchestration",
+    "title": "MCP permissions",
+    "tool": "List required read scopes, allowed tools, consent boundaries and revocation steps.",
+    "use_case": "Connector review"
   },
   "029": {
     "id": "029",
-    "category": "Digital Assets & Gumroad Funnels",
-    "title": "Review proposal",
-    "tool": "Online services & ops → Authorized AppSec → Proposal",
-    "use_case": "Written scope draft"
+    "category": "AI orchestration",
+    "title": "Quota budgeting",
+    "tool": "Reserve model calls for synthesis. Compare requests and latency against deterministic processing.",
+    "use_case": "Usage budget"
   },
   "030": {
     "id": "030",
-    "category": "Digital Assets & Gumroad Funnels",
-    "title": "LinkedIn message",
-    "tool": "Command center → Find clients → EdTech",
-    "use_case": "Educational content pitch"
+    "category": "AI orchestration",
+    "title": "Offline operation",
+    "tool": "Try a synthetic task without keys and note the difference between templates and generated text.",
+    "use_case": "Fallback demonstration"
   },
   "031": {
     "id": "031",
-    "category": "Digital Assets & Gumroad Funnels",
-    "title": "Research introduction",
-    "tool": "Command center → Find clients → PG research",
-    "use_case": "Research support introduction"
+    "category": "Data and retrieval",
+    "title": "Document chunking",
+    "tool": "Index a public text and inspect source IDs and boundaries across headings.",
+    "use_case": "Chunk audit"
   },
   "032": {
     "id": "032",
-    "category": "Digital Assets & Gumroad Funnels",
-    "title": "Gumroad direct margin",
-    "tool": "Online services & ops → Gumroad direct + card",
-    "use_case": "Digital download margin model"
+    "category": "Data and retrieval",
+    "title": "FTS5 BM25",
+    "tool": "Search an exact term and inspect the lexical rank.",
+    "use_case": "Keyword evidence"
   },
   "033": {
     "id": "033",
-    "category": "Digital Assets & Gumroad Funnels",
-    "title": "Gumroad discovery",
-    "tool": "Online services & ops → Gumroad Discover",
-    "use_case": "Marketplace fee comparison"
+    "category": "Data and retrieval",
+    "title": "TF-IDF cosine retrieval",
+    "tool": "Compare the same question with alternate phrasing and inspect vector rank.",
+    "use_case": "Similarity comparison"
   },
   "034": {
     "id": "034",
-    "category": "Digital Assets & Gumroad Funnels",
-    "title": "International payout",
-    "tool": "Online services & ops → PayPal international",
-    "use_case": "FX settlement estimate"
+    "category": "Data and retrieval",
+    "title": "Reciprocal rank fusion",
+    "tool": "Compare lexical and vector ranks with the sum of 1/(60 + rank) for each matching list.",
+    "use_case": "Ranking explanation"
   },
   "035": {
     "id": "035",
-    "category": "Digital Assets & Gumroad Funnels",
-    "title": "INR receipts",
-    "tool": "Online services & ops → Instamojo standard",
-    "use_case": "Local service payout estimate"
+    "category": "Data and retrieval",
+    "title": "Knowledge graph",
+    "tool": "Link two study concepts, label the relationship and inspect the graph.",
+    "use_case": "Concept map"
   },
   "036": {
     "id": "036",
-    "category": "Digital Assets & Gumroad Funnels",
-    "title": "Digital download fee",
-    "tool": "Online services & ops → Instamojo digital goods",
-    "use_case": "Digital bundle pricing"
+    "category": "Data and retrieval",
+    "title": "DuckDB and Parquet",
+    "tool": "Compare dashboard counts with the exported analytical table before reuse.",
+    "use_case": "Data reconciliation"
   },
   "037": {
     "id": "037",
-    "category": "Digital Assets & Gumroad Funnels",
-    "title": "Revenue export",
-    "tool": "Online services & ops → Export ledger JSON",
-    "use_case": "Client revenue reconciliation"
+    "category": "Data and retrieval",
+    "title": "Dirty data hygiene",
+    "tool": "Load synthetic hospital rows and inspect units, missing values and cleaning logs.",
+    "use_case": "Hygiene report"
   },
   "038": {
     "id": "038",
-    "category": "Digital Assets & Gumroad Funnels",
-    "title": "Contact page",
-    "tool": "Online services & ops → Download portfolio page",
-    "use_case": "Inquiry form for freelancers"
+    "category": "Data and retrieval",
+    "title": "Statistical selection",
+    "tool": "Check design, independence, Shapiro-Wilk and Levene output before interpreting Welch, Mann-Whitney, ANOVA or Kruskal-Wallis.",
+    "use_case": "Methods review"
   },
   "039": {
     "id": "039",
-    "category": "Digital Assets & Gumroad Funnels",
-    "title": "Portfolio sample",
-    "tool": "Command center → Find clients → Download sample",
-    "use_case": "Five-question sample pack"
+    "category": "Data and retrieval",
+    "title": "PubMed E-utilities",
+    "tool": "Refresh feeds and verify the PMID, study design and limitations of a retrieved abstract.",
+    "use_case": "Literature note"
   },
   "040": {
     "id": "040",
-    "category": "Authorized APK-RE & OWASP API Defense",
-    "title": "Manifest review",
-    "tool": "Command center → option 4 → upload decoded XML",
-    "use_case": "Owner-supplied configuration report"
+    "category": "Data and retrieval",
+    "title": "CISA KEV",
+    "tool": "Check an official advisory against an owned software inventory and record remediation status.",
+    "use_case": "Patch reminder"
   },
   "041": {
     "id": "041",
-    "category": "Authorized APK-RE & OWASP API Defense",
-    "title": "Debug build flags",
-    "tool": "Android Studio → Merged Manifest → check debuggable",
-    "use_case": "Release readiness checklist"
+    "category": "Online services",
+    "title": "MD/MS thesis biostatistics",
+    "tool": "Review design and Cochran assumptions with a supervisor. Use the synthetic sample to test cleaning and summary tables.",
+    "use_case": "Analysis demonstration"
   },
   "042": {
     "id": "042",
-    "category": "Authorized APK-RE & OWASP API Defense",
-    "title": "Backup policy",
-    "tool": "Android Studio → Merged Manifest → review allowBackup",
-    "use_case": "Data retention review"
+    "category": "Online services",
+    "title": "Word Results chapter",
+    "tool": "Export Table 1, plots and statistics. Compare denominators with the source and flag exclusions.",
+    "use_case": "DOCX draft"
   },
   "043": {
     "id": "043",
-    "category": "Authorized APK-RE & OWASP API Defense",
-    "title": "Network policy",
-    "tool": "Android Studio → Merged Manifest → review usesCleartextTraffic",
-    "use_case": "Transport policy note"
+    "category": "Online services",
+    "title": "Clinical vignette MCQs",
+    "tool": "Review five questions, rationales, distractors and reference links before sharing with a teacher.",
+    "use_case": "MCQ review sheet"
   },
   "044": {
     "id": "044",
-    "category": "Authorized APK-RE & OWASP API Defense",
-    "title": "Component declaration",
-    "tool": "Android Studio → Merged Manifest → review exported flags",
-    "use_case": "Component ownership matrix"
+    "category": "Online services",
+    "title": "Focused microclass",
+    "tool": "Set one objective, show a worked example and end with a check question.",
+    "use_case": "Teaching outline"
   },
   "045": {
     "id": "045",
-    "category": "Authorized APK-RE & OWASP API Defense",
-    "title": "Redacted credential hygiene",
-    "tool": "Online services & ops → Defensive review → own TXT",
-    "use_case": "Internal disclosure-prevention report"
+    "category": "Online services",
+    "title": "Pocket study handbook",
+    "tool": "Organize exam concepts by mechanism, exception and source. Keep clinical decisions outside this aid.",
+    "use_case": "Revision handout"
   },
   "046": {
     "id": "046",
-    "category": "Authorized APK-RE & OWASP API Defense",
-    "title": "Image metadata removal",
-    "tool": "Online services & ops → Defensive review → own JPEG",
-    "use_case": "Publication-ready image"
+    "category": "Online services",
+    "title": "30-day workbook",
+    "tool": "Choose a topic and start date. Track recall, errors and next reviews for a month.",
+    "use_case": "Printable tracker"
   },
   "047": {
     "id": "047",
-    "category": "Authorized APK-RE & OWASP API Defense",
-    "title": "Severity calculation",
-    "tool": "Online services & ops → CVSS 3.1 vector → Review",
-    "use_case": "Score for documented findings"
+    "category": "Online services",
+    "title": "NTRUHS PYQ frequency",
+    "tool": "Count questions by subject, year and mark weight using authorized papers. Keep missing years visible.",
+    "use_case": "Frequency report"
   },
   "048": {
     "id": "048",
-    "category": "Authorized APK-RE & OWASP API Defense",
-    "title": "API ownership",
-    "tool": "OpenAPI document → info.contact and tags",
-    "use_case": "API responsibility register"
+    "category": "Online services",
+    "title": "Teaching video editing",
+    "tool": "Use simulation footage with documented rights. Remove identifiers before any upload.",
+    "use_case": "Captioned teaching clip"
   },
   "049": {
     "id": "049",
-    "category": "Authorized APK-RE & OWASP API Defense",
-    "title": "API access matrix",
-    "tool": "OpenAPI document → compare operation security to approved roles",
-    "use_case": "Authorization design review"
+    "category": "Online services",
+    "title": "Browser micro-tools",
+    "tool": "Plan a single-purpose formatter with example input, validation and a privacy note.",
+    "use_case": "Micro-tool specification"
   },
   "050": {
     "id": "050",
-    "category": "Authorized APK-RE & OWASP API Defense",
-    "title": "Data minimization",
-    "tool": "OpenAPI document → review response schema fields",
-    "use_case": "Privacy checklist"
+    "category": "Online services",
+    "title": "Proposal and invoice",
+    "tool": "Define scope and milestones. Review client and currency fields before downloading the draft.",
+    "use_case": "Document pack"
   },
   "051": {
     "id": "051",
-    "category": "Authorized APK-RE & OWASP API Defense",
-    "title": "API lifecycle",
-    "tool": "OpenAPI document → filter deprecated operations",
-    "use_case": "Retirement roadmap"
+    "category": "Online services",
+    "title": "International fee comparison",
+    "tool": "Compare entered fees and FX assumptions with the actual statement. Confirm classifications with a qualified adviser.",
+    "use_case": "Scenario worksheet"
   },
   "052": {
     "id": "052",
-    "category": "OSINT & Bug Bounty",
-    "title": "Program terms review",
-    "tool": "Owner policy → record approved scope and exclusions",
-    "use_case": "Authorization summary"
+    "category": "Online services",
+    "title": "EdTech and PG communication",
+    "tool": "Use a synthetic example and personalize a review request without claiming unverified qualifications.",
+    "use_case": "Message draft"
   },
   "053": {
     "id": "053",
-    "category": "OSINT & Bug Bounty",
-    "title": "Reporting channel",
-    "tool": "Owner policy → identify disclosure contact",
-    "use_case": "Reporting workflow"
+    "category": "Online services",
+    "title": "Telegram briefing",
+    "tool": "Review the daily briefing and private bot configuration. Keep tokens out of public logs.",
+    "use_case": "Digest preview"
   },
   "054": {
     "id": "054",
-    "category": "OSINT & Bug Bounty",
-    "title": "Public safety bulletin",
-    "tool": "Shorts factory → Refresh public feeds → KEV",
-    "use_case": "Patch awareness digest"
+    "category": "Online services",
+    "title": "Portfolio and project brief",
+    "tool": "Check public links and downloadable examples without publishing personal contact details.",
+    "use_case": "Portfolio checklist"
   },
   "055": {
     "id": "055",
-    "category": "OSINT & Bug Bounty",
-    "title": "Remediation date",
-    "tool": "CISA KEV catalog → dueDate and requiredAction",
-    "use_case": "Maintenance calendar"
+    "category": "Online services",
+    "title": "Demand validation",
+    "tool": "Compare completed samples, feedback and repeat interest before spending money.",
+    "use_case": "Feedback log"
   },
   "056": {
     "id": "056",
-    "category": "OSINT & Bug Bounty",
-    "title": "Advisory context",
-    "tool": "Vendor release notes → compare dates to KEV entry",
-    "use_case": "Public change summary"
+    "category": "Interactive tools",
+    "title": "Three.js anatomy",
+    "tool": "Plan a labeled, rotatable teaching model and provide a text equivalent.",
+    "use_case": "Viewer storyboard"
   },
   "057": {
     "id": "057",
-    "category": "OSINT & Bug Bounty",
-    "title": "Evidence provenance",
-    "tool": "Knowledge vault → index public bulletin TXT",
-    "use_case": "Source archive"
+    "category": "Interactive tools",
+    "title": "ECG waveform simulation",
+    "tool": "Label synthetic traces clearly and distinguish examples from live measurements.",
+    "use_case": "Teaching storyboard"
   },
   "058": {
     "id": "058",
-    "category": "OSINT & Bug Bounty",
-    "title": "Duplicate report review",
-    "tool": "Compare supplied ticket titles and vendor references",
-    "use_case": "Duplicate triage register"
+    "category": "Interactive tools",
+    "title": "Clinical score documentation",
+    "tool": "Record intended population, exclusions, units and validation source for each study tool.",
+    "use_case": "Reference audit"
   },
   "059": {
     "id": "059",
-    "category": "OSINT & Bug Bounty",
-    "title": "Sensitive evidence cleanup",
-    "tool": "Online services & ops → Clean image",
-    "use_case": "Redacted report attachment"
+    "category": "Interactive tools",
+    "title": "Survival and ROC",
+    "tool": "Document event definitions, censoring, test split and thresholds before reviewing Kaplan-Meier and AUC plots.",
+    "use_case": "Analysis protocol"
   },
   "060": {
     "id": "060",
-    "category": "OSINT & Bug Bounty",
-    "title": "Responsible disclosure draft",
-    "tool": "Markdown editor → summary, impact, mitigation, owner",
-    "use_case": "Owner-facing review draft"
+    "category": "Interactive tools",
+    "title": "Photopea and vector design",
+    "tool": "Lay out a vertical cover with legible text and verify usage rights.",
+    "use_case": "Cover brief"
   },
   "061": {
     "id": "061",
-    "category": "OSINT & Bug Bounty",
-    "title": "Issue closure",
-    "tool": "Supplied remediation log → match approval and release ID",
-    "use_case": "Closure record"
+    "category": "Interactive tools",
+    "title": "PDF toolkit",
+    "tool": "Check page order and searchable text before exporting an owned document to PDF.",
+    "use_case": "Document checklist"
   },
   "062": {
     "id": "062",
-    "category": "OSINT & Bug Bounty",
-    "title": "Bounty eligibility",
-    "tool": "Program rules → check participation and reporting restrictions",
-    "use_case": "Compliance checklist"
+    "category": "Interactive tools",
+    "title": "Obsidian and Joplin",
+    "tool": "Link Markdown notes by topic and check privacy settings before sync.",
+    "use_case": "Study map"
   },
   "063": {
     "id": "063",
-    "category": "MBBS Clinical & OpenCV Biomedical",
-    "title": "Hospital sample",
-    "tool": "Thesis lab → Load sample dirty hospital data",
-    "use_case": "Synthetic consultation demo"
+    "category": "Interactive tools",
+    "title": "LocalSend and Syncthing",
+    "tool": "Compare an exported test file and its restored copy on trusted devices.",
+    "use_case": "Restore log"
   },
   "064": {
     "id": "064",
-    "category": "MBBS Clinical & OpenCV Biomedical",
-    "title": "Data audit",
-    "tool": "Command center → option 1 → Audit dataset",
-    "use_case": "Cleaning log and results summary"
+    "category": "Interactive tools",
+    "title": "Password vault and 2FA",
+    "tool": "Review recovery options and unique credentials privately. Never enter secrets into a plan.",
+    "use_case": "Account checklist"
   },
   "065": {
     "id": "065",
-    "category": "MBBS Clinical & OpenCV Biomedical",
-    "title": "Baseline table",
-    "tool": "Thesis lab → Baseline fields → Analyze and compile",
-    "use_case": "Demographic summary"
+    "category": "Interactive tools",
+    "title": "Network privacy",
+    "tool": "Compare provider policies, device updates and account protections for shared connections.",
+    "use_case": "Privacy review"
   },
   "066": {
     "id": "066",
-    "category": "MBBS Clinical & OpenCV Biomedical",
-    "title": "Normality review",
-    "tool": "Thesis lab → Analyze and compile → Shapiro–Wilk",
-    "use_case": "Distribution diagnostics"
+    "category": "Interactive tools",
+    "title": "Kdenlive and Audacity",
+    "tool": "For long edits, prepare a desktop timeline and review audio peaks. Use the browser editor for short previews.",
+    "use_case": "Edit decision list"
   },
   "067": {
     "id": "067",
-    "category": "MBBS Clinical & OpenCV Biomedical",
-    "title": "Group comparison",
-    "tool": "Thesis lab → arm and response → Analyze and compile",
-    "use_case": "Independent-group comparison"
+    "category": "Interactive tools",
+    "title": "HandBrake compression",
+    "tool": "Compare a short compressed clip with the original for text clarity and file size.",
+    "use_case": "Compression comparison"
   },
   "068": {
     "id": "068",
-    "category": "MBBS Clinical & OpenCV Biomedical",
-    "title": "Correlation review",
-    "tool": "Thesis lab → two numeric fields → Analyze and compile",
-    "use_case": "Exploratory association plot"
+    "category": "Interactive tools",
+    "title": "Windows file search",
+    "tool": "Organize owned work by date and project and verify repeatable retrieval.",
+    "use_case": "Archive index"
   },
   "069": {
     "id": "069",
-    "category": "MBBS Clinical & OpenCV Biomedical",
-    "title": "Contingency table",
-    "tool": "Thesis lab → two categorical fields → Analyze and compile",
-    "use_case": "Category comparison"
+    "category": "Interactive tools",
+    "title": "Virtual machine isolation",
+    "tool": "Use an isolated practice OS for benign compatibility tests with a disposable snapshot.",
+    "use_case": "Compatibility report"
   },
   "070": {
     "id": "070",
-    "category": "MBBS Clinical & OpenCV Biomedical",
-    "title": "Precision planning",
-    "tool": "Thesis lab → Cochran precision and one-proportion power",
-    "use_case": "Sample size planning sheet"
+    "category": "Interactive tools",
+    "title": "Android browser workflow",
+    "tool": "Use the mobile dashboard, save an export and verify it opens without terminal software.",
+    "use_case": "Mobile readiness check"
   },
   "071": {
     "id": "071",
-    "category": "MBBS Clinical & OpenCV Biomedical",
-    "title": "ACE inhibitor recall",
-    "tool": "Knowledge vault → Pharmacology → Reveal answer",
-    "use_case": "Revision cards"
+    "category": "Android and API defense",
+    "title": "Android build inventory",
+    "tool": "Record owner, release identifier, package name and approved review scope.",
+    "use_case": "Scope record"
   },
   "072": {
     "id": "072",
-    "category": "MBBS Clinical & OpenCV Biomedical",
-    "title": "Necrosis recall",
-    "tool": "Knowledge vault → Pathology → Reveal answer",
-    "use_case": "Pathology quiz"
+    "category": "Android and API defense",
+    "title": "AndroidManifest.xml review",
+    "tool": "Use the authorized XML tool to review release configuration and exported component declarations.",
+    "use_case": "Manifest findings"
   },
   "073": {
     "id": "073",
-    "category": "MBBS Clinical & OpenCV Biomedical",
-    "title": "Immunology recall",
-    "tool": "Knowledge vault → Microbiology → Reveal answer",
-    "use_case": "Antibody review sheet"
+    "category": "Android and API defense",
+    "title": "Android secret hygiene",
+    "tool": "Review your own source with the redacting checker. Refer suspected exposure to the owner for rotation.",
+    "use_case": "Redacted summary"
   },
   "074": {
     "id": "074",
-    "category": "MBBS Clinical & OpenCV Biomedical",
-    "title": "PNG dimensions",
-    "tool": "OpenCV Python → cv2.imread('chart.png').shape",
-    "use_case": "Figure resolution audit"
+    "category": "Android and API defense",
+    "title": "Signing assurance",
+    "tool": "Compare the owner-provided signing record with approved release documentation.",
+    "use_case": "Release checklist"
   },
   "075": {
     "id": "075",
-    "category": "MBBS Clinical & OpenCV Biomedical",
-    "title": "Grayscale review",
-    "tool": "OpenCV Python → cv2.imread('chart.png', 0)",
-    "use_case": "Print contrast preview"
+    "category": "Android and API defense",
+    "title": "Logging and storage",
+    "tool": "Review retention, redaction and sensitive-data handling in design documents.",
+    "use_case": "Privacy findings"
   },
   "076": {
     "id": "076",
-    "category": "MBBS Clinical & OpenCV Biomedical",
-    "title": "Channel review",
-    "tool": "OpenCV Python → cv2.split(cv2.imread('chart.png'))",
-    "use_case": "Color channel QA for educational artwork"
+    "category": "Android and API defense",
+    "title": "TLS assurance",
+    "tool": "Review platform trust policy, certificate renewal ownership and failure handling.",
+    "use_case": "Transport checklist"
   },
   "077": {
     "id": "077",
-    "category": "Hardware/Termux GGUF",
-    "title": "Python runtime",
-    "tool": "python --version",
-    "use_case": "Compatibility inventory"
+    "category": "Android and API defense",
+    "title": "BOLA defense",
+    "tool": "Document per-object authorization decisions for each role. Identifiers alone cannot grant permission.",
+    "use_case": "Access matrix"
   },
   "078": {
     "id": "078",
-    "category": "Hardware/Termux GGUF",
-    "title": "Architecture",
-    "tool": "uname -m",
-    "use_case": "System compatibility report"
+    "category": "Android and API defense",
+    "title": "Authentication and JWT",
+    "tool": "Document trusted issuers, intended audiences, expiration and session revocation.",
+    "use_case": "Identity checklist"
   },
   "079": {
     "id": "079",
-    "category": "Hardware/Termux GGUF",
-    "title": "Disk budget",
-    "tool": "df -h .",
-    "use_case": "Storage capacity plan"
+    "category": "Android and API defense",
+    "title": "API field minimization",
+    "tool": "Specify allowed request and response fields by role and exclude internal data.",
+    "use_case": "Schema review"
   },
   "080": {
     "id": "080",
-    "category": "Hardware/Termux GGUF",
-    "title": "Model integrity",
-    "tool": "sha256sum model.gguf",
-    "use_case": "Compare against publisher checksum"
+    "category": "Android and API defense",
+    "title": "Rate limits and SSRF defense",
+    "tool": "Document request budgets, outbound destination policy and redirect controls.",
+    "use_case": "Resource policy"
   },
   "081": {
     "id": "081",
-    "category": "Hardware/Termux GGUF",
-    "title": "Model metadata",
-    "tool": "ollama show llama3.2",
-    "use_case": "Local model reference card"
+    "category": "Web hardening",
+    "title": "Owned asset register",
+    "tool": "Reconcile supplied service inventories with responsible owners and review dates.",
+    "use_case": "Asset register"
   },
   "082": {
     "id": "082",
-    "category": "Hardware/Termux GGUF",
-    "title": "Runtime load",
-    "tool": "ollama ps",
-    "use_case": "Loaded model report"
+    "category": "Web hardening",
+    "title": "Publication exposure review",
+    "tool": "Review public file permissions and approved publication lists before release.",
+    "use_case": "Privacy checklist"
   },
   "083": {
     "id": "083",
-    "category": "Hardware/Termux GGUF",
-    "title": "Codec inventory",
-    "tool": "ffmpeg -version",
-    "use_case": "Editing workstation checklist"
+    "category": "Web hardening",
+    "title": "Git history hygiene",
+    "tool": "Review repository secret alerts, revocation evidence and preventive checks.",
+    "use_case": "Rotation record"
   },
   "084": {
     "id": "084",
-    "category": "Hardware/Termux GGUF",
-    "title": "Subtitle support",
-    "tool": "ffmpeg -filters",
-    "use_case": "Confirm subtitles filter availability"
+    "category": "Web hardening",
+    "title": "SQL injection prevention",
+    "tool": "Review parameter binding and fixed identifier lists in your own code.",
+    "use_case": "Database review"
   },
   "085": {
     "id": "085",
-    "category": "Hardware/Termux GGUF",
-    "title": "Environment inspection",
-    "tool": "python -m pip list",
-    "use_case": "Reproducibility inventory"
+    "category": "Web hardening",
+    "title": "XSS and HTTP headers",
+    "tool": "Review output encoding, CSP and supported browser protections.",
+    "use_case": "Rendering checklist"
   },
   "086": {
     "id": "086",
-    "category": "Hardware/Termux GGUF",
-    "title": "Dataset batch export",
-    "tool": "python cli.py biostats study.csv --x arm --y response --out report.docx",
-    "use_case": "Offline analysis draft"
+    "category": "Web hardening",
+    "title": "Service and TLS governance",
+    "tool": "Compare approved service configuration reports with current organizational policy.",
+    "use_case": "Exception log"
   },
   "087": {
     "id": "087",
-    "category": "Hardware/Termux GGUF",
-    "title": "CPU inventory",
-    "tool": "lscpu",
-    "use_case": "Device comparison sheet"
+    "category": "Web hardening",
+    "title": "EXIF metadata removal",
+    "tool": "Strip metadata from a copy of an owned image and inspect the result before release.",
+    "use_case": "Sanitized image"
   },
   "088": {
     "id": "088",
-    "category": "Indian Statutory Law",
-    "title": "Notice schedule",
-    "tool": "Command center → option 5 → enter bank information date",
-    "use_case": "Provisional notice calendar"
+    "category": "Web hardening",
+    "title": "WebView hardening",
+    "tool": "Review navigation allowlists, file access defaults and native bridge permissions.",
+    "use_case": "WebView review"
   },
   "089": {
     "id": "089",
-    "category": "Indian Statutory Law",
-    "title": "Service record",
-    "tool": "Command center → option 5 → enter actual notice service date",
-    "use_case": "Service chronology"
+    "category": "Web hardening",
+    "title": "Idempotency and concurrency",
+    "tool": "Specify unique request IDs, transactional writes and repeat-request behavior.",
+    "use_case": "Consistency checklist"
   },
   "090": {
     "id": "090",
-    "category": "Indian Statutory Law",
-    "title": "Payment window",
-    "tool": "Command center → option 5 → payment through",
-    "use_case": "Payment-period reference"
+    "category": "Web hardening",
+    "title": "CVSS v3.1 reporting",
+    "tool": "Use a reviewer-supplied vector and record context, impact, mitigation and residual risk.",
+    "use_case": "Markdown audit"
   },
   "091": {
     "id": "091",
-    "category": "Indian Statutory Law",
-    "title": "Cause date",
-    "tool": "Command center → option 5 → cause if unpaid",
-    "use_case": "Provisional event register"
+    "category": "MBBS and vision",
+    "title": "Autonomic pharmacology",
+    "tool": "Compare cholinergic and anticholinergic mechanisms including atropine using assigned references.",
+    "use_case": "Recall matrix"
   },
   "092": {
     "id": "092",
-    "category": "Indian Statutory Law",
-    "title": "Filing calendar",
-    "tool": "Command center → option 5 → ordinary filing by",
-    "use_case": "Counsel review calendar"
+    "category": "MBBS and vision",
+    "title": "Shock pharmacology",
+    "tool": "Contrast receptor actions and adverse effects of vasopressors for exam revision only.",
+    "use_case": "Mechanism table"
   },
   "093": {
     "id": "093",
-    "category": "Indian Statutory Law",
-    "title": "BNSS checklist",
-    "tool": "Online services & ops → BNSS and CPC checklists",
-    "use_case": "Application preparation index"
+    "category": "MBBS and vision",
+    "title": "Antimicrobial pharmacology",
+    "tool": "Compare beta-lactams, aminoglycosides and glycopeptides by target and toxicity.",
+    "use_case": "Drug-class flashcards"
   },
   "094": {
     "id": "094",
-    "category": "Indian Statutory Law",
-    "title": "CPC checklist",
-    "tool": "Online services & ops → India → download checklists",
-    "use_case": "Injunction documentation index"
+    "category": "MBBS and vision",
+    "title": "Apoptosis and necrosis",
+    "tool": "Contrast intrinsic and extrinsic signaling, then classify tissue injury examples.",
+    "use_case": "Pathway diagram"
   },
   "095": {
     "id": "095",
-    "category": "Indian Statutory Law",
-    "title": "Document register",
-    "tool": "Knowledge vault → index sanitized chronology TXT",
-    "use_case": "Searchable event timeline"
+    "category": "MBBS and vision",
+    "title": "Microcytic anemia",
+    "tool": "Organize iron studies, red cell indices and confounders. Avoid single-number diagnosis.",
+    "use_case": "Differential study table"
   },
   "096": {
     "id": "096",
-    "category": "Indian Statutory Law",
-    "title": "Section search",
-    "tool": "India Code → search Negotiable Instruments Act 1881",
-    "use_case": "Official-source reference list"
+    "category": "MBBS and vision",
+    "title": "OpenCV cell morphology",
+    "tool": "Compare synthetic circles by area and circularity. Document image artifacts and validation limits.",
+    "use_case": "Geometry exercise"
   },
   "097": {
     "id": "097",
-    "category": "Indian Statutory Law",
-    "title": "Procedure cross-check",
-    "tool": "India Code → search Bharatiya Nagarik Suraksha Sanhita 2023",
-    "use_case": "Statutory citation index"
+    "category": "MBBS and vision",
+    "title": "Sterilization concepts",
+    "tool": "Compare the roles of physical, chemical and biological indicators in textbook descriptions.",
+    "use_case": "Concept card"
   },
   "098": {
     "id": "098",
-    "category": "Indian Statutory Law",
-    "title": "Evidence checklist",
-    "tool": "Compare dispatch proof, service proof and bank memo",
-    "use_case": "Missing-document list for counsel"
+    "category": "MBBS and vision",
+    "title": "Biomedical waste",
+    "tool": "Find current local guidance and identify the official responsible for clarification.",
+    "use_case": "Policy index"
   },
   "099": {
     "id": "099",
-    "category": "Cognitive 6-Hats/4D Chess",
-    "title": "White hat",
-    "tool": "Record primary evidence and gaps in a source table",
-    "use_case": "Evidence inventory"
+    "category": "MBBS and vision",
+    "title": "Forensic pathology",
+    "tool": "Compare postmortem changes and list uncertainties that limit timing estimates.",
+    "use_case": "Viva preparation"
   },
   "100": {
     "id": "100",
-    "category": "Cognitive 6-Hats/4D Chess",
-    "title": "Red hat",
-    "tool": "Collect audience concerns without treating them as facts",
-    "use_case": "Audience needs summary"
+    "category": "MBBS and vision",
+    "title": "Toxicology",
+    "tool": "Group antidote mechanisms by drug class and note exceptions for supervised study.",
+    "use_case": "Mechanism review"
   },
   "101": {
     "id": "101",
-    "category": "Cognitive 6-Hats/4D Chess",
-    "title": "Black hat",
-    "tool": "List failure modes and stop criteria",
-    "use_case": "Project risk register"
+    "category": "Planning and recall",
+    "title": "Windows recovery",
+    "tool": "Verify backups, accessibility and vendor support before any repair or configuration change.",
+    "use_case": "Recovery checklist"
   },
   "102": {
     "id": "102",
-    "category": "Cognitive 6-Hats/4D Chess",
-    "title": "Yellow hat",
-    "tool": "Compare expected benefits against costs",
-    "use_case": "Benefit assessment"
+    "category": "Planning and recall",
+    "title": "Laptop capacity planning",
+    "tool": "Measure peak workload and compare RAM, storage and repairability before replacing equipment.",
+    "use_case": "Capacity estimate"
   },
   "103": {
     "id": "103",
-    "category": "Cognitive 6-Hats/4D Chess",
-    "title": "Green hat",
-    "tool": "Draft three different delivery options",
-    "use_case": "Creative alternatives"
+    "category": "Planning and recall",
+    "title": "Separate project ledger",
+    "tool": "Reconcile project receipts and expenses separately from personal records using anonymized IDs.",
+    "use_case": "Ledger summary"
   },
   "104": {
     "id": "104",
-    "category": "Cognitive 6-Hats/4D Chess",
-    "title": "Blue hat",
-    "tool": "Assign the owner, next step and review date",
-    "use_case": "Execution checklist"
+    "category": "Planning and recall",
+    "title": "GGUF memory planning",
+    "tool": "Compare model file size, runtime overhead, context and measured available memory.",
+    "use_case": "Resource budget"
   },
   "105": {
     "id": "105",
-    "category": "Cognitive 6-Hats/4D Chess",
-    "title": "Time dimension",
-    "tool": "Map milestones by week and prerequisites",
-    "use_case": "Delivery calendar"
+    "category": "Planning and recall",
+    "title": "Print-ready HTML",
+    "tool": "Open an exported HTML report and check A4 print preview, headings and page breaks.",
+    "use_case": "PDF proof"
   },
   "106": {
     "id": "106",
-    "category": "Cognitive 6-Hats/4D Chess",
-    "title": "Resource dimension",
-    "tool": "Compare available skills, tools and cost ceilings",
-    "use_case": "Capacity plan"
+    "category": "Planning and recall",
+    "title": "Fragrance ratio mathematics",
+    "tool": "Explore the 55/30/15 split as a percentage exercise on paper only.",
+    "use_case": "Ratio worksheet"
   },
   "107": {
     "id": "107",
-    "category": "Cognitive 6-Hats/4D Chess",
-    "title": "Stakeholder dimension",
-    "tool": "Map client, reviewer and decision maker",
-    "use_case": "Approval flow"
+    "category": "Planning and recall",
+    "title": "Indian statutory procedure",
+    "tool": "Review NI Act 138 dates, BNSS 175(3) and CPC Order 39 with an advocate. Preserve actual notice dates.",
+    "use_case": "Deadline worksheet"
   },
   "108": {
     "id": "108",
-    "category": "Cognitive 6-Hats/4D Chess",
-    "title": "Scenario dimension",
-    "tool": "Compare low, expected and high demand against costs",
-    "use_case": "Scenario comparison"
+    "category": "Planning and recall",
+    "title": "Six Hats and four moves",
+    "tool": "Review facts, feelings, risks, benefits, alternatives and next action. Map reaction, consequence and end state.",
+    "use_case": "Decision memo"
   },
   "109": {
     "id": "109",
-    "category": "Cognitive 6-Hats/4D Chess",
-    "title": "Post-project review",
-    "tool": "Compare agreed outcomes with actual delivery and feedback",
-    "use_case": "Retrospective summary"
+    "category": "Planning and recall",
+    "title": "Spaced recall",
+    "tool": "Schedule mechanism, clue, action and exception prompts for days 1, 3, 7 and 21.",
+    "use_case": "Revision calendar"
   },
   "110": {
     "id": "110",
-    "category": "Cognitive 6-Hats/4D Chess",
-    "title": "Editorial ethics",
-    "tool": "Check consent, attribution and audience claims before publishing",
-    "use_case": "Trust and accuracy review"
+    "category": "Planning and recall",
+    "title": "Five-hour portfolio sprint",
+    "tool": "Allocate one hour each for scoping, building, export, quality review and feedback. Record the next change.",
+    "use_case": "Project plan"
   }
 }
