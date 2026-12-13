@@ -73,7 +73,13 @@ def test_real_presets() -> None:
         assert not at.error and not at.exception
         if option == PRESETS[1]:
             at.button[0].click().run()
-            assert len(at.code) >= 5
+            assert (
+                sum(
+                    t.value.startswith(tuple(f"{i}. " for i in range(1, 6)))
+                    for t in at.text
+                )
+                >= 5
+            )
         if option == PRESETS[2]:
             assert len(at.get("download_button")) >= 2
     at.sidebar.radio[0].set_value("Knowledge vault").run()

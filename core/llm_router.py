@@ -28,6 +28,7 @@ class LLMRouter:
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         self.lake = lake
+        self.record_telemetry = True
         self.cfg = settings or Settings.load()
         self.transport = transport
         self.cool: dict[str, float] = {}
@@ -135,30 +136,32 @@ class LLMRouter:
                     ):
                         status = "invalid"
                     finally:
-                        self.lake.add(
-                            "telemetry",
-                            name,
-                            status,
-                            tokens,
-                            (time.monotonic() - start) * 1000,
-                        )
+                        if self.record_telemetry:
+                            self.lake.add(
+                                "telemetry",
+                                name,
+                                status,
+                                tokens,
+                                (time.monotonic() - start) * 1000,
+                            )
                     if not retry or i == 2:
                         break
                     await asyncio.sleep(0.15 * 2**i)
                 self.cool[name] = time.monotonic() + 60
-        self.lake.add("telemetry", "offline", "local", 0, 0)
+        if self.record_telemetry:
+            self.lake.add("telemetry", "offline", "local", 0, 0)
         if fallback is not None:
             return response_model.model_validate(fallback)
         words = Counter(re.findall(r"\w{3,}", prompt.lower()))
         return response_model.model_validate(
-            dict(
-                summary=prompt[:600],
-                keywords=[k for k, _ in words.most_common(6)],
-                actions=[
+            {
+                "summary": prompt[:600],
+                "keywords": [k for k, _ in words.most_common(6)],
+                "actions": [
                     "Verify cited extracts before use",
                     "Collect missing primary evidence",
                 ],
-            )
+            }
         )
 
     async def generate(self, prompt: str) -> Analysis:

@@ -17,7 +17,7 @@ from agents.viral_media_swarm import (
     ViralMediaSwarm,
     bilingual_hooks,
 )
-from core import guided
+from core import guided, reading
 from core.agent_orchestrator import HybridRAG, Lakehouse, ManasOrchestrator
 from core.config import bounded
 from pipelines.boot import install, refresh_public_feeds
@@ -63,6 +63,7 @@ def home(o: ManasOrchestrator) -> None:
         with st.expander("Latest scheduled briefing"):
             st.code(briefs[-1].read_text("utf8"), language=None, wrap_lines=True)
     guided.start(o)
+    reading.custom(o)
     with st.expander("Find clients · ఎక్కడ పోస్ట్ చేయాలి?"):
         guided.clients()
     with st.expander("Tools and sources · external references"):
@@ -71,23 +72,6 @@ def home(o: ManasOrchestrator) -> None:
         from core.world import world
 
         world()
-    st.subheader("Custom goal")
-    with st.form("goal"):
-        goal = st.text_area(
-            "Objective",
-            max_chars=4000,
-            placeholder="Ask a question about your indexed notes",
-        )
-        submit = st.form_submit_button("Execute goal", type="primary")
-    if submit:
-        with st.status("Execution trace", expanded=True):
-            state = asyncio.run(o.run(goal, st.text))
-        if state.score < 80:
-            st.warning("Below quality threshold. Review required.")
-        st.code(state.output, language=None, wrap_lines=True)
-        st.download_button(
-            "Download run", state.model_dump_json(indent=2), "result.json"
-        )
 
 
 def vault(o: ManasOrchestrator) -> None:
@@ -155,7 +139,7 @@ def lab(o: ManasOrchestrator) -> None:
         )
         raw = st.text_input("pH, PaCO₂ (mmHg), HCO₃, Na, Cl (mmol/L), albumin (g/dL)")
         if st.button("Verify ABG"):
-            st.json(bio.abg(*map(float, raw.split(","))))
+            reading.show_fields(bio.abg(*map(float, raw.split(","))))
         pump = st.text_input("Ordered mcg/kg/min, weight kg, total mg, final mL")
         if st.button("Verify arithmetic"):
             st.text(f"{bio.pump(*map(float, pump.split(','))):.6g} mL/h")
@@ -165,7 +149,7 @@ def lab(o: ManasOrchestrator) -> None:
             "0.5,0.05,0.1,0.8,0.6",
         )
         if st.button("Estimate sample size"):
-            st.json(bio.cochran(*map(float, values.split(","))))
+            reading.show_fields(bio.cochran(*map(float, values.split(","))))
     file = st.file_uploader("CSV or Excel", type=["csv", "xlsx", "xls"])
     if st.button("Load sample dirty hospital data"):
         st.session_state.sample = True
@@ -190,7 +174,7 @@ def lab(o: ManasOrchestrator) -> None:
     topic = st.text_input("Reference search topic")
     if st.button("Analyze and compile", type="primary"):
         info, fig = bio.analyze(df, x, y)
-        st.json(info)
+        reading.show_fields(info)
         st.plotly_chart(fig)
         st.download_button(
             "Download results chapter",
@@ -259,7 +243,11 @@ def media(o: ManasOrchestrator) -> None:
         pack = st.session_state.last_pack
         st.caption("Last built script · build again after changing the topic.")
         st.text(f"{pack['seconds']}s timeline · {pack['speech_seconds']}s at 150 WPM")
-        st.code(pack["script"], wrap_lines=True)
+        st.subheader("Narration · చదవడానికి")
+        for beat in pack["script"].splitlines():
+            st.text(beat.split("] ", 1)[-1])
+        with st.expander("Camera directions and timing"):
+            st.text(pack["script"])
         buf = io.BytesIO()
         with zipfile.ZipFile(buf, "w") as z:
             for name, key in [
@@ -444,7 +432,7 @@ def operations(o: ManasOrchestrator) -> None:
             ]
         ]
         if st.button("Calculate ordinary dates"):
-            st.json(ops.timeline(*dates))
+            reading.show_fields(ops.timeline(*dates))
         st.download_button("BNSS and CPC checklists", ops.CHECKLIST, "checklists.txt")
 
 

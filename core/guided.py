@@ -93,8 +93,19 @@ def start(o: ManasOrchestrator) -> None:
         title = st.text_input("Medical topic", "ACE inhibitors and dry cough")
         if st.button("Generate hooks", type="primary") and title.strip():
             lines = bilingual_hooks(title)
-            for line in lines:
-                st.code(line, language=None, wrap_lines=True)
+            st.session_state.saved_hooks = lines
+            st.session_state.hook_subject = title.strip()
+            st.session_state.pop("reading_result", None)
+        if st.session_state.get(
+            "hook_subject"
+        ) == title.strip() and st.session_state.get("saved_hooks"):
+            lines = st.session_state.saved_hooks
+            for i, line in enumerate(lines, 1):
+                st.text(f"{i}. {line}")
+            if st.button("Write article from these hooks", type="primary"):
+                from core.reading import execute
+
+                execute(o, "Write a full article about " + title.strip(), lines)
             st.download_button("Save five hooks", "\n".join(lines), "hooks.txt")
             st.caption(
                 "Open Shorts factory for a timed script. Retention depends on your audience."

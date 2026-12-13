@@ -4,8 +4,10 @@ import json
 import re
 import statistics
 import time
+from collections.abc import Callable
+from copy import copy
 from graphlib import TopologicalSorter
-from typing import Callable, Literal
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -24,7 +26,8 @@ class AgentState(BaseModel):
     plan: list[Task] = []
     evidence: list[Citation] = []
     signals: list[str] = []
-    tool: Literal["stats", "hook", "etl", "synthesis"] = "synthesis"
+    tool: Literal["stats", "hook", "etl", "synthesis", "article", "hooks"] = "synthesis"
+    hooks: list[str] = []
     output: str = ""
     trace: list[str] = []
     feedback: list[str] = []
@@ -36,12 +39,20 @@ class PlannerNode:
     def run(self, s: AgentState) -> None:
         g = s.goal.lower()
         s.tool = (
-            "hook"
-            if "hook" in g
+            "etl"
+            if g.startswith("csv ")
+            else "article"
+            if re.search(r"\b(?:article|blog post|essay)\b|వ్యాసం|ఆర్టికల్", g)
+            else "hooks"
+            if re.search(
+                r"\b(?:generate|create|give|write|draft|make)\b.*\bhooks?\b", g
+            )
+            else "hook"
+            if re.search(
+                r"^(?:hook\b|(?:score|grade|rate|evaluate|check)\b.*\bhook\b)", g
+            )
             else "stats"
             if re.search(r"mean|average|median|statistics", g) and re.search(r"\d", g)
-            else "etl"
-            if g.startswith("csv ")
             else "synthesis"
         )
         s.plan = [
@@ -54,7 +65,9 @@ class PlannerNode:
 
 class RetrieverNode:
     def run(self, s: AgentState, rag: HybridRAG, lake: Lakehouse) -> None:
-        candidates = rag.ranks(s.goal)
+        from core.articles import topic_for
+
+        candidates = rag.ranks(topic_for(s.goal) if s.tool == "article" else s.goal)
         s.evidence = [c for c, lex, _ in candidates if lex is not None][:5]
 
     def signals(self, s: AgentState, lake: Lakehouse) -> None:
@@ -70,7 +83,21 @@ class RetrieverNode:
 class ExecutorNode:
     async def run(self, s: AgentState, router: LLMRouter) -> None:
         s.iteration += 1
-        if s.tool == "stats":
+        if s.tool == "article":
+            from core.articles import write_article
+
+            s.output = await write_article(s.goal, s.hooks, s.evidence, router)
+        elif s.tool == "hooks":
+            from agents.viral_media_swarm import bilingual_hooks
+
+            s.hooks = bilingual_hooks(
+                re.split(
+                    r"\bhooks?\b(?: for| about| on)?", s.goal, flags=re.IGNORECASE
+                )[-1].strip()
+                or s.goal
+            )
+            s.output = "\n\n".join(s.hooks)
+        elif s.tool == "stats":
             nums = list(map(float, re.findall(r"[-+]?\d+(?:\.\d+)?", s.goal)))
             s.output = f"n={len(nums)} mean={statistics.mean(nums)} median={statistics.median(nums)}. Verify units and missing values."
         elif s.tool == "hook":
@@ -115,6 +142,29 @@ class ExecutorNode:
 
 class CriticNode:
     def run(self, s: AgentState) -> int:
+        if s.tool == "article":
+            checks = [
+                (
+                    "Include source attribution",
+                    "\n\nSources\n" in s.output
+                    and any(c.source_id in s.output for c in s.evidence),
+                    30,
+                ),
+                (
+                    "Provide a complete article",
+                    not s.output.startswith(("Reading notes", "I need a source"))
+                    and len(s.output.split()) >= 40,
+                    30,
+                ),
+                (
+                    "Include the chosen opening",
+                    not s.hooks or s.hooks[0] in s.output,
+                    20,
+                ),
+                ("Separate paragraphs", len(s.output.split("\n\n")) >= 4, 20),
+            ]
+            s.feedback = [label for label, ok, _ in checks if not ok]
+            return sum(weight for _, ok, weight in checks if ok)
         direct = s.tool != "synthesis"
         checks = [
             (
@@ -129,13 +179,17 @@ class CriticNode:
             ),
             (
                 "Black: check sample size or avoid inference",
-                not re.search(r"significant|p\s*[<=]", s.output, re.I)
+                not re.search(r"significant|p\s*[<=]", s.output, re.IGNORECASE)
                 or "n=" in s.output,
                 15,
             ),
             (
                 "Yellow: state an actionable next step",
-                bool(re.search("verify|check|remove|collect|compare", s.output, re.I)),
+                bool(
+                    re.search(
+                        "verify|check|remove|collect|compare", s.output, re.IGNORECASE
+                    )
+                ),
                 15,
             ),
             (
@@ -157,10 +211,19 @@ class ManasOrchestrator:
         self.critic = CriticNode()
 
     async def run(
-        self, goal: str, notify: Callable[[str], None] | None = None
+        self,
+        goal: str,
+        notify: Callable[[str], None] | None = None,
+        *,
+        hooks: list[str] | None = None,
+        record: bool = True,
     ) -> AgentState:
+        router = self.router
+        if not record:
+            router = copy(self.router)
+            router.record_telemetry = False
         start = time.monotonic()
-        s = AgentState(goal=goal.strip())
+        s = AgentState(goal=goal.strip(), hooks=hooks or [])
 
         def log(event: str) -> None:
             s.trace.append(event)
@@ -178,18 +241,20 @@ class ManasOrchestrator:
                 RetrieverNode().signals(s, self.lake)
                 log(f"Lakehouse · {len(s.signals)} matching signals")
             elif task == s.tool:
-                await ExecutorNode().run(s, self.router)
+                await ExecutorNode().run(s, router)
                 log("Executor · 1")
             elif task == "verify":
                 s.score = self.critic.run(s)
                 log(f"Six Hats · {s.score}/100 " + ", ".join(s.feedback))
-        while s.score < 80 and s.iteration < 3:
-            await ExecutorNode().run(s, self.router)
+        while s.score < 80 and s.iteration < 3 and s.tool != "article":
+            await ExecutorNode().run(s, router)
             log(f"Executor · {s.iteration}")
             s.score = self.critic.run(s)
             log(f"Six Hats · {s.score}/100 " + ", ".join(s.feedback))
             if s.score >= 80:
                 break
+        if not record:
+            return s
         self.lake.add(
             "agent_runs",
             hashlib.sha256(goal.encode()).hexdigest(),
