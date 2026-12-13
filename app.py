@@ -18,6 +18,7 @@ from agents.viral_media_swarm import (
     bilingual_hooks,
 )
 from core import guided, reading
+from core import creator
 from core.agent_orchestrator import HybridRAG, Lakehouse, ManasOrchestrator
 from core.config import bounded
 from pipelines.boot import install, refresh_public_feeds
@@ -452,6 +453,7 @@ def main() -> None:
         "Knowledge vault": vault,
         "Thesis lab": lab,
         "Shorts factory": media,
+        "Creator studio": lambda _: creator.studio(),
         "Online services & ops": operations,
     }
     view = st.sidebar.radio("Workspace", list(views), key="workspace")
