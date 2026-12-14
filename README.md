@@ -4,6 +4,10 @@ A single-operator Python workspace for evidence search, research reports, short-
 
 **తెలుగులో ప్రారంభం** — GitHub లో main బ్రాంచ్ ఎంచుకుని Streamlit లో app.py ఇవ్వండి. Knowledge vault లో 15 ప్రశ్నలు సిద్ధంగా ఉంటాయి. Thesis lab లో మొదట నమూనా డేటాతో పరీక్షించండి. రోగుల వ్యక్తిగత వివరాలు అప్‌లోడ్ చేయవద్దు.
 
+### [Creator Studio · open the offline-capable app](https://skillupdateupdate-ctrl.github.io/clinicalos-clinic-kit/creator-studio/)
+
+Use Save offline app for a local copy. See [Telugu and English instructions](creator_studio/README.md) and [editing rules](creator_studio/AGENTS.md). No Codex needed for the planner.
+
 ### Cloud quickstart
 
 Upload the **extracted contents** of the archive to the root of manas-ciel-os on main. Verify that app.py and requirements.txt are at the top level and that .streamlit and .github are included. Choose Python 3.12 and app.py on [Streamlit Community Cloud](https://share.streamlit.io/). No terminal or phone installation is required. Public demos have isolated session databases. Use only synthetic material, keep keys out of Git and avoid confidential records. Use a private deployment with restricted viewers for personal work.
