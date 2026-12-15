@@ -1,0 +1,166 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';script-src 'unsafe-inline';media-src blob:;img-src data:;connect-src 'none';base-uri 'none';form-action 'none'">
+<title>Creator Studio • MANAS-CIEL</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ee;color:#1d2931;font:16px/1.55 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:24px 4% 60px}header,.line,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}b,small{letter-spacing:.055em}h1{font-size:clamp(34px,6vw,62px);line-height:1.08;margin:32px 0 10px;letter-spacing:-.05em}h2{margin:0 0 12px;letter-spacing:-.035em}nav{margin:24px 0}button,.pill{cursor:pointer;border:none;border-radius:9px;padding:11px 16px;background:#123e3c;color:white;font:inherit;font-weight:620}nav button{background:#e6e4dd;color:#263739}nav button[aria-pressed=true],.accent{background:#ffbd68;color:#392504}section,.box{background:white;border:1px solid #e5e0d7;padding:clamp(14px,3vw,28px);border-radius:18px;margin:12px 0}label{display:block;font-weight:600;margin:12px 0}input,select,textarea{display:block;font:inherit;font-weight:400;padding:11px;width:100%;min-width:0;background:#f8f9f7;color:#142429;border:1px solid #cbd4d3;border-radius:8px;margin:5px 0}textarea{min-height:88px}video{max-height:340px;width:100%;background:#122b30;border-radius:12px}p{color:#526164;margin:8px 0 16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:#edf4ef;padding:18px;border-radius:12px}table{width:100%;text-align:left;font-size:14px}td,th{padding:6px;vertical-align:top}td textarea{min-width:135px;min-height:115px}td button{font-size:13px;padding:7px}summary{cursor:pointer;font-weight:650}#status,#err{color:#9d3818;font-weight:650}a{color:#13554c}#total{font-size:32px;font-weight:700}.scroll{overflow:auto}button:focus-visible{outline:3px solid #167a80}button:hover{filter:brightness(.93)}
+</style></head><body><main>
+<header><b>◩ MANAS-CIEL / MEDIA</b><button id="save">↓ Save offline app</button></header>
+<h1>Creator Studio</h1><p>Plan a Short, compare references and keep your files on your device. <br>వీడియోలు మీ పరికరంలోనే ఉంటాయి. ఇంటర్నెట్ లేకుండా వాడటానికి పైన ఉన్న బటన్ నొక్కండి.</p>
+<nav><button aria-pressed="true">01 Edit plan</button><button>02 Brand pitch</button><button>03 Case builder</button><button>04 Earnings</button></nav>
+<div id="err" role="alert"></div>
+<section><h2>Review your footage</h2>
+<details><summary>Step 1 · Five reference clips & editing rules</summary>
+<p>Select five clips and inspect them one at a time. Record actual timestamps. For every-frame motion and 50 ms audio levels, import the local FFmpeg report below. The 3.5 s target is a starting preference.</p>
+<input id="refs" type="file" multiple accept="video/*" aria-label="Five reference videos"><div id="refPanel"></div>
+<label>Import measurements.json from the local analyzer<input type="file" id="report" accept=".json"></label><pre id="stats">No measured footage yet.</pre>
+<button id="guide">↓ AGENTS.md</button></details>
+<hr><div class="grid"><div><label>Step 2 · Rough cut<input type="file" id="rough" accept="video/*"></label>
+<video id="player" playsinline controls></video><small id="clock"></small></div>
+<div><label>Duration in seconds · manual or from video<input id="duration" type="number" min=".001" max="300" step="any"></label>
+<label>Transcript · use one short caption per line, in order<textarea id="script"></textarea></label>
+<p>Use the original audio to verify each caption. Drafts use a 3-second opening, then up to 3.5 seconds per beat. Click a time to seek.</p>
+<button id="plan" class="accent">Build edit decision list</button></div></div>
+<div id="review" hidden><h2>Edit decision list</h2><p>Suggested edits only. Check timing against the footage. The last row is the end screen.</p>
+<div class="scroll"><table><thead><tr><th>Timecode</th><th>Visual Callout/Arrow</th><th>Caption Text</th><th>B-Roll</th><th>SFX</th></tr></thead><tbody id="edl"></tbody></table></div>
+<h2>Before rendering</h2>
+<div class="grid"><label>1 · Which caption language?<select id="lang"><option value="">Choose</option><option>Telugu + English</option><option>English</option></select></label>
+<label>2 · Which callout colors?<input id="colors"></label><label>3 · What exact end-screen CTA and destination?<input id="cta"></label></div>
+<button id="export">↓ EDL + decisions (.txt)</button>
+<label>After review, type Proceed to approve this version<input id="consent" autocomplete="off"></label>
+<button id="approve">Record approval</button><p id="status" role="status">Awaiting review. This planner never renders or publishes.</p></div>
+</section>
+<section hidden><h2>Before → After</h2><p>Use only observations you can demonstrate. Review disclosure and usage rights separately.</p>
+<div class="grid"><label>Brand<input id="brand"></label><label>Viewer problem<input id="problem"></label><label>Before<input id="before"></label><label>Observed result<input id="after"></label></div>
+<label>Language<select id="pitchLang"><option>Telugu + English</option><option>English</option></select></label><button id="pitch">Write 38-second pitch</button><pre id="pitchText"></pre><button id="pitchSave">↓ Save script</button></section>
+<section hidden><h2>Interactive teaching case</h2><label>Topic<input id="topic"></label><label>Critical mistake<textarea id="mistake"></textarea></label><label>Suggested correction<textarea id="fix"></textarea></label><button id="case">↓ Build standalone reveal card</button></section>
+<section hidden><h2>Monthly income · INR</h2><p>Enter actual receipts. The share left after obligations splits into 50% reserve, 30% growth and 20% living costs.</p>
+<div class="grid" id="streams"></div><label>Obligations (%)<input id="debt" type="number" min="0" max="100" value="50"></label><div id="total"></div><pre id="split"></pre><button id="ledger">↓ Save ledger</button></section>
+<p>Session only · Save your work before closing. No login, model key or paid subscription required.</p>
+</main><script id="rules" type="text/plain">
+# Creator Studio · editing playbook
+
+Scope is this project only. All numbers below are creator-supplied starting points. No reference clips were bundled. Never call a preference a measured finding or infer viewer retention without audience analytics.
+
+## 1 · Reference intake
+Inspect five distinct, authorized source clips locally. Run python -m creator_studio.inspect_media from the MANAS project as documented. Record file IDs, duration, decoded frames and audio coverage. Review every proposed event against the original. Record timecodes where a pattern fails too. Use a separate local copy for private notes.
+
+## 2 · Hook
+Review 00:00.000–00:03.000 at original frame timestamps. Mark first movement, direction, subject, scale and first legible caption. Suggested opening is an immediate 115% to 100% pullback within 0.5 seconds, or a split view. Skip generic introductions.
+
+## 3 · Resets and emphasis
+Measure gaps between confirmed changes. Compare to 3.5 seconds. Alternate A-roll, directional arrows, zoom, relevant B-roll and a summary. A brightness change alone cannot identify a cut, arrow or zoom. Log arrow origin, target, direction and hold time. Avoid obscuring the target.
+
+## 4 · Type and position
+Check each caption for position, contrast, word count, line breaks and spoken timing. Suggested 1080 × 1920 area is x 120–960, y 260–1520. Scale proportionally. Check platform overlays. Use bold Inter or Montserrat and Noto Sans Telugu fallback. Start with 3–5 words per caption, white with 4 px black outline. Accent cyan #38BDF8 or amber #FACC15. Use red for errors and green for solutions only with a second visual cue.
+
+## 5 · Sound
+Compare 50 ms audio levels with dialogue starts and ends. Log apparent music reduction, recovery and SFX with timestamps. Mixed audio peaks cannot prove ducking or identify an effect. Request stems for precise gain. Suggested mix review targets are −14 LUFS integrated, −1 dBTP, 80 Hz high-pass where useful, riser −18 dB, pop −15 dB and whoosh −16 dB. Review the loop for a gap under 0.15 s without clipping speech.
+
+## 6 · /plan then /grill
+Inspect the actual rough cut. Match visible moments to the transcript. Present the full EDL first, from zero to the actual final time, using Timecode | Visual Callout/Arrow | Caption Text | B-Roll | SFX. Explicitly label editorial suggestions and missing evidence.
+Ask exactly three questions after the table.
+1. Telugu + English or English captions?
+2. Which callout colors for emphasis and warnings?
+3. What exact closing action and destination should appear?
+Stop. Never render or publish until the owner explicitly says Proceed for this version. Any changed source, EDL, caption language, colors or CTA requires renewed approval.
+</script><script>
+"use strict";
+const $=id=>document.getElementById(id), val=id=>$(id).value.trim(), clean="<!doctype html>"+document.documentElement.outerHTML;
+const fail=m=>$('err').textContent=m, clip=$('player');
+function download(name,text,type='text/plain'){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+$('save').onclick=()=>download('creator-studio.html',clean,'text/html');
+const tabs=[...document.querySelectorAll('nav button')];
+tabs.forEach((b,i)=>b.onclick=()=>{fail('');tabs.forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('section').forEach((s,j)=>s.hidden=i!==j)});
+let points=[],approved=false,reportDuration=0;
+function reset(){approved=false;$('consent').value='';$('status').textContent="Awaiting review. No rendering or publishing."}
+function discard(){reset();$('review').hidden=true}
+function media(v,file){if(v.src)URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(file)}
+$('refs').onchange=()=>{
+ discard();const fs=[...$('refs').files],panel=$('refPanel');panel.replaceChildren();
+ if(fs.length!==5||new Set(fs.map(f=>f.name+f.size)).size!==5)return fail("Choose five distinct clips.");
+ fail('');const player=document.createElement('video');player.controls=true;panel.append(player);
+ fs.forEach((f,i)=>{const button=document.createElement('button'),notes=document.createElement('textarea');
+ button.textContent='Review R'+(i+1)+' · '+f.name;button.onclick=()=>media(player,f);
+ notes.setAttribute('aria-label','Reference '+(i+1)+' notes');notes.oninput=reset;
+ panel.append(button,document.createTextNode(' Hook • resets • arrows/zoom • type & position • music/SFX timestamps'),notes)});
+ media(player,fs[0])
+};
+$('report').onchange=async()=>{
+ discard();points=[];reportDuration=0;$('stats').textContent='No measured footage yet.';
+ try{
+ const data=JSON.parse(await $('report').files[0].text());
+ if(data.references.length!==5)throw Error();
+ const summary=[...data.references,data.rough].map((r,i)=>{
+ if(!Number.isFinite(r.seconds)||!Array.isArray(r.changes)||!r.changes.every(Number.isFinite))throw Error();
+ return (i===5?'Rough':'R'+(i+1))+' · '+r.frames+' frames · motion candidate '+(r.first_motion??'none')+' · change candidates (s) '+r.changes.join(', ')+' · audio windows '+r.audio_dbfs.length});
+ points=data.rough.changes;reportDuration=data.rough.seconds;$('stats').textContent=summary.join('\n');fail('');
+ }catch{fail('Select a valid measurements.json report.')}
+};
+$('guide').onclick=()=>download('AGENTS.md',$('rules').textContent+'\n## Measurements and reviewer notes\n'+$('stats').textContent+'\n'+[...$('refPanel').querySelectorAll('textarea')].map((x,i)=>'R'+(i+1)+' · '+x.value).join('\n'));
+$('rough').onchange=()=>{discard();$('duration').value='';if($('rough').files.length)media(clip,$('rough').files[0])};
+clip.onloadedmetadata=()=>{$('duration').value=clip.duration.toFixed(3);discard()};
+clip.onerror=()=>fail('This browser cannot decode the clip. Try an MP4 with H.264 and AAC.');
+function stamp(ms){return new Date(ms).toISOString().slice(14,23)}
+clip.ontimeupdate=()=>$('clock').textContent=stamp(Math.round(clip.currentTime*1000));
+for(const id of ['duration','script'])$(id).oninput=discard;
+for(const id of ['lang','colors','cta'])$(id).oninput=reset;
+function beats(ms,changes){
+ let start=0,rows=[];
+ while(start<ms){
+ const end=Math.min(ms,start+(start?3500:3000));
+ const candidates=changes.map(t=>Math.round(t*1000)).filter(t=>t>=start+2000&&t<=end&&ms-t>=800);
+ const next=start&&end<ms&&candidates.length?Math.max(...candidates):end;
+ rows.push([start,next]);start=next;
+ }
+ return rows
+}
+$('plan').onclick=()=>{
+ discard();fail('');const ms=Math.round(Number(val('duration'))*1000);
+ if(!Number.isFinite(ms)||ms<1||ms>300000)return fail('Use a duration of up to 300 seconds.');
+ if(clip.src&&Math.abs(clip.duration-ms/1000)>.02)return fail('Use the selected video duration.');
+ if(reportDuration&&Math.abs(reportDuration-ms/1000)>.1)return fail('Report duration differs. Import the matching report or clear the report selection.');
+ const captions=val('script').split(/\r?\n/).filter(x=>x.trim()),list=beats(ms,points);
+ if(captions.length>list.length)return fail('Combine your captions into '+list.length+' lines or fewer.');
+ $('edl').replaceChildren();
+ list.forEach(([a,b],i)=>{
+ const tr=$('edl').insertRow(),go=document.createElement('button');go.textContent=stamp(a)+' – '+stamp(b);go.onclick=()=>{if(clip.src)clip.currentTime=a/1000};tr.insertCell().append(go);
+ const last=i===list.length-1;
+ const cells=[i===0?'Hook · 115% → 100%':last?'End card':['Arrow → detail','Hold comparison','Zoom on result'][i%3],captions[i]||'',last?'Closing frame':i%2?'Detail insert':'Original shot',i===0?'Soft impact':last?'Fade':['Whoosh','None','Pop'][i%3]];
+ cells.forEach((v,j)=>{const x=document.createElement('textarea');x.value=v;x.setAttribute('aria-label','Beat '+(i+1)+' field '+(j+1));x.oninput=reset;tr.insertCell().append(x)})
+ });$('review').hidden=false
+};
+$('approve').onclick=()=>{
+ if(!val('lang')||!val('colors')||!val('cta')||val('consent')!=='Proceed')return fail('Answer the three questions and type Proceed.');
+ fail('');approved=true;$('status').textContent='Plan approved. Export the decisions for your editor. No video has been rendered.'
+};
+$('export').onclick=()=>{
+ const lines=[...document.querySelectorAll('table tr')].map(r=>[...r.cells].map(c=>(c.querySelector('textarea')?.value??c.textContent).replaceAll('|','/').replaceAll('\n',' ')).join(' | '));
+ download('edit-plan.txt',lines.join('\n')+'\nCaptions · '+val('lang')+'\nColors · '+val('colors')+'\nCTA · '+val('cta')+'\nDecision · '+(approved?'Proceed':'Unapproved draft'))
+};
+$('pitch').onclick=()=>{
+ const [b,p,x,y]=['brand','problem','before','after'].map(val),te=val('pitchLang')!=='English';
+ if(!b||!p||!x||!y)return fail('Complete all four fields.');
+ fail('');$('pitchText').textContent=['00–04 · '+p+(te?' — మీకూ ఈ సమస్య ఉందా?':' — Sound familiar?'),'04–14 · '+(te?b+' లో చేసి చూద్దాం.':'Watch the same task in '+b),'14–28 · '+(te?'ముందు ':'Before ')+x+(te?' → ఇప్పుడు ':' → After ')+y,'28–38 · '+(te?'మీకు ఏది ఉపయోగపడింది?':'Which change helped you most?')].join('\n')
+};
+$('pitchSave').onclick=()=>{if($('pitchText').textContent)download('pitch.txt',$('pitchText').textContent);else fail('Generate the pitch first.')};
+$('case').onclick=()=>{
+ const [t,m,f]=['topic','mistake','fix'].map(id=>{const e=document.createElement('span');e.textContent=val(id);return e.innerHTML});
+ if(!t||!m||!f)return fail('Complete the case fields.');
+ fail('');download('case.html','<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:10% auto;padding:20px;max-width:650px;font:20px system-ui;color:#eef;background:#112939}details{padding:24px;background:#164a49}summary{cursor:pointer}</style><h1>'+t+'</h1><p>'+m+'</p><details><summary>Reveal suggested correction</summary>'+f+'</details>','text/html')
+};
+function allocate(total,pct){
+ const debt=Math.round(total*pct/100),rest=total-debt,r=Math.round(rest*.5),g=Math.round(rest*.3);
+ return [debt,r,g,rest-r-g]
+}
+const names=['Open Calls','Affiliates','Sponsors','Client services','Ads'],money=x=>(x/100).toLocaleString('en-IN',{style:'currency',currency:'INR'});
+for(const n of names){const l=document.createElement('label');l.textContent=n;const x=document.createElement('input');x.type='number';x.min=0;x.max=1000000000;x.step='.01';x.value=0;l.append(x);$('streams').append(l)}
+function ledger(){
+ const xs=[...$('streams').querySelectorAll('input')];if([...xs,$('debt')].some(x=>!x.checkValidity()||!x.value)){$('split').textContent='Check the amounts and percentage.';$('total').textContent='';return}
+ const amounts=xs.map(x=>Math.round(Number(x.value)*100)),sum=amounts.reduce((a,b)=>a+b,0);
+ $('total').textContent=money(sum);$('split').textContent=allocate(sum,Number(val('debt'))).map((x,i)=>['Obligations','Reserve','Growth','Living'][i]+' · '+money(x)).join('\n');
+ return names.map((n,i)=>n+' · '+money(amounts[i])).join('\n')+'\nTotal · '+money(sum)+'\n'+$('split').textContent
+}
+$('streams').oninput=$('debt').oninput=ledger;ledger();$('ledger').onclick=()=>{const text=ledger();if(text)download('ledger.txt',text)}
+</script></body></html>

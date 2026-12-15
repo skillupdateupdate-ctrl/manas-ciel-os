@@ -448,12 +448,15 @@ def main() -> None:
         unsafe_allow_html=True,
     )
     st.sidebar.title("MANAS-CIEL")
+    from creator_studio.hub import render_earning_command_hub
+
     views = {
         "Command center": home,
         "Knowledge vault": vault,
         "Thesis lab": lab,
         "Shorts factory": media,
-        "Creator studio": lambda _: creator.studio(),
+        "Creator Studio": lambda _: render_earning_command_hub(),
+        "Video editor": lambda _: creator.studio(),
         "Online services & ops": operations,
     }
     view = st.sidebar.radio("Workspace", list(views), key="workspace")

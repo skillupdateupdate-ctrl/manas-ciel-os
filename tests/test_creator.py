@@ -60,7 +60,7 @@ def test_creator_interface(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(studio, "render", lambda *args: b"demo-video")
     ui = AppTest.from_file(str(Path(app.__file__)), default_timeout=30).run()
-    ui.sidebar.radio[0].set_value("Creator studio").run()
+    ui.sidebar.radio[0].set_value("Video editor").run()
     assert not ui.error and not ui.exception
     next(b for b in ui.button if b.label == "Build video and carousel").click().run()
     assert ui.get("video") and not ui.error and not ui.exception
