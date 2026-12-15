@@ -7,11 +7,12 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont, features
 
+from core import motion
 from core.reading import word
 
 SAMPLE = """Why can ACE inhibitors cause a dry cough?
 
-BP తగ్గింది. మరి పొడి దగ్గు ఎందుకు వచ్చింది?
+బీపీ మందు వేసుకున్నాక పొడి దగ్గు ఎందుకొస్తుంది?
 
 Imagine a teacher who starts taking an ACE inhibitor for high blood pressure. A few weeks later, she keeps pausing mid-sentence to clear a dry tickle in her throat. Why would a blood pressure medicine affect her voice in class?
 
@@ -21,7 +22,7 @@ ACE also helps break down bradykinin and substance P. When ACE is blocked, these
 
 Time can be misleading. The cough may appear within hours or only after months. Timing alone cannot prove the cause. If a cough persists, discuss it with the prescriber before changing medication.
 
-గుర్తుంచుకోండి. ACE పనితీరు తగ్గితే బ్రాడీకైనిన్ విచ్ఛిన్నం నెమ్మదిస్తుంది. కొందరిలో పొడి దగ్గుకు ఇది ఒక కారణం కావచ్చు.
+గుర్తుంచుకోండి. ACE పనితీరు తగ్గితే బ్రాడికైనిన్ విచ్ఛిన్నం నెమ్మదిస్తుంది. కొందరిలో పొడి దగ్గుకు ఇది ఒక కారణం కావచ్చు.
 
 Sources
 
@@ -30,15 +31,7 @@ https://www.mayoclinic.org/diseases-conditions/high-blood-pressure/in-depth/ace-
 Dicpinigaitis PV. Chest. 2006. PMID 16428706
 https://pubmed.ncbi.nlm.nih.gov/16428706/"""
 
-BEATS = """BP తగ్గింది. మరి పొడి దగ్గు ఎందుకు?
-One clue is an enzyme called ACE.
-It helps form angiotensin II, which narrows blood vessels.
-Blocking ACE helps blood vessels relax.
-ACE also breaks down bradykinin.
-ACE పని తగ్గితే బ్రాడీకైనిన్ పెరగవచ్చు.
-That may make the cough reflex more sensitive.
-దగ్గుకు ఇతర కారణాలు కూడా ఉండవచ్చు.
-Talk to your prescriber before changing medication."""
+BEATS = "\n".join(f"{a} {b}" for _, a, b in motion.SCENES)
 
 
 def split_article(article: str) -> tuple[str, str, str]:
@@ -293,11 +286,27 @@ def studio() -> None:
         "application/zip",
         on_click="ignore",
     )
+    from core.timeline import workspace
+
+    with st.expander("Edit a recording · cut and reorder up to 10 minutes"):
+        workspace()
     st.subheader("Create your media")
     st.caption(
-        "Includes printable text, Word, SRT subtitles, portrait slides and a silent vertical video. Use Shorts factory for footage and WAV voice-over."
+        "Includes printable text, Word, SRT subtitles, portrait slides and a vertical video. Only the unchanged ACE example has animated diagrams and music. Other drafts use captions. Record below to add your voice. Use Shorts factory for footage and WAV voice-over."
     )
-    signature = (article, beats, cta)
+    animated = (
+        article.strip() == SAMPLE
+        and beats.strip() == BEATS
+        and st.checkbox("Use illustrated ACE animation with music", value=True)
+    )
+    import hashlib
+
+    voice = st.audio_input(
+        f"Optional voice-over · {4 * len(lines)} seconds max",
+        help="Your voice is processed on the server. Record only material you want in the download.",
+    )
+    take = voice.getvalue() if voice else b""
+    signature = (article, beats, cta, animated, hashlib.sha256(take).digest())
     if st.session_state.get("creator_inputs") != signature:
         st.session_state.pop("creator_pack", None)
         st.session_state["creator_inputs"] = signature
@@ -311,8 +320,24 @@ def studio() -> None:
             except (ValueError, OSError) as error:
                 warnings.append(str(error))
             try:
-                movie = render(lines, 4)
-            except ValueError as error:
+                if animated:
+                    from core.studio import GATE
+
+                    if not GATE.acquire(blocking=False):
+                        raise ValueError(
+                            "Another render is running. Try again shortly."
+                        )
+                    try:
+                        movie = motion.export()
+                    finally:
+                        GATE.release()
+                else:
+                    movie = render(lines, 4)
+                if take:
+                    from core.timeline import narrate
+
+                    movie = narrate(movie, take, animated, 4 * len(lines))
+            except (OSError, ValueError) as error:
                 warnings.append(str(error))
         st.session_state["creator_pack"] = (slides, movie, warnings)
     if "creator_pack" in st.session_state:

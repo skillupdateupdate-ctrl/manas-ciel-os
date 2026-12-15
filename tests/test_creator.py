@@ -54,7 +54,9 @@ def test_carousel() -> None:
 
 
 def test_creator_interface(monkeypatch: pytest.MonkeyPatch) -> None:
-    from core import studio
+    from core import motion, studio
+
+    monkeypatch.setattr(motion, "export", lambda: b"demo-video")
 
     monkeypatch.setattr(studio, "render", lambda *args: b"demo-video")
     ui = AppTest.from_file(str(Path(app.__file__)), default_timeout=30).run()
