@@ -21,3 +21,31 @@ const offline=window.eval('clean');assert(!offline.includes('PersonalInputXYZ'))
 const next=openPage(offline);next.$('duration').value=8;next.$('plan').click();assert.equal(next.$('edl').rows.length,3);
 for(let n=0;n<101;n++)assert.equal(window.allocate(101,n).reduce((x,y)=>x+y,0),101);
 console.log('EDL, approval reset, ledger, bilingual pitch and offline copy passed');
+const privateText='నా క్యాప్షన్ · private';
+$('edl').querySelector('textarea').value=privateText;
+input('offlineLines','తెలుగు\nEnglish');
+assert.match(window.quickSubtitles(),/00:00:04,000 --> 00:00:08,000/);
+input('colors','Amber');input('consent','Proceed');$('approve').click();
+const draft=JSON.parse(JSON.stringify(window.snapshot()));
+assert(!JSON.stringify(draft).includes('Proceed'));
+next.window.restore(draft);
+assert.equal(next.$('edl').querySelector('textarea').value,privateText);
+assert.equal(next.$('consent').value,'');
+assert(!next.window.eval('clean').includes(privateText));
+assert.throws(()=>next.window.restore({...draft,points:[Infinity]}));
+assert.equal(next.$('edl').querySelector('textarea').value,privateText);
+assert.equal(next.$('toolLang').options.length,5);
+for(const opt of next.$('toolLang').options){
+ next.$('toolLang').value=opt.value;next.window.localize();
+ assert.equal(next.$('utility').options.length,10);
+ for(let i=0;i<10;i++){
+  next.$('utility').selectedIndex=i;next.window.mount();
+  const box=next.$('toolBox'),form=box.querySelector('form');
+  if(i===7)box.querySelector('textarea').value='తెలుగు భాష';
+  if(i===8){const [a,b,c]=box.querySelectorAll('input');a.value='demo';b.value='safe';c.value='https://example.org/'}
+  form.onsubmit({preventDefault(){}});
+  const value=box.querySelector('pre').textContent;
+  assert(value.length>0&&value!==next.window.eval('catalog[val("toolLang")][1][4]'),form.id+': '+value);
+ }
+}
+console.log('Project roundtrip, rejection of corrupt data, subtitles and 50 localized tools passed');

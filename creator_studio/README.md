@@ -1,8 +1,12 @@
 # Creator Studio · Quick start
 
-**[Open the studio](https://skillupdateupdate-ctrl.github.io/clinicalos-clinic-kit/creator-studio/)** and use **Save offline app**. Keep the downloaded HTML. Open it in a modern browser after disconnecting. No account, Codex, API key or Python installation is needed for the browser workflow. Each session starts empty. Export notes and plans before closing.
+**[Open the studio](https://skillupdateupdate-ctrl.github.io/clinicalos-clinic-kit/creator-studio/)** and use **Save offline app**. Keep the downloaded HTML. Open it in a modern browser after disconnecting. No account, Codex, API key or Python installation is needed for the browser workflow. **Save offline app** downloads a clean HTML copy. **Save project** downloads your current work as a separate unencrypted JSON file. Keep the file private. Use **Restore project** to resume captions, edits, case text, pitches, reference notes and earnings. Original clips, approval and calculator inputs stay out of the backup. Keep your footage separately and reattach in the original order. Review timing and approve again after restoring.
+
+**Quick captions** exports fixed intervals. **Timeline SRT** uses the edited row times, skipping blank captions. The **Offline tools** tab includes ten utilities in five languages. All are embedded. No CDNs, ChatGPT login, scheduled activation or API keys are needed. FFmpeg-based processing and full Streamlit features still require the separate Python setup.
 
 **తెలుగులో** — ముందుగా “Save offline app” నొక్కండి. ఫోన్‌లో ఆ HTML ఫైల్‌ను బ్రౌజర్‌లో తెరవండి. 5 వీడియోలు చూసి సమయాలు నమోదు చేసి AGENTS.md డౌన్‌లోడ్ చేయండి. Rough cut ఎంచుకుని క్యాప్షన్లు ఒక్కొక్క లైనులో రాయండి. ప్లాన్ పరిశీలించి చివర మూడు ప్రశ్నలకు సమాధానాలు ఇవ్వండి. అనుమతి ఇస్తే మాత్రమే Proceed టైప్ చేయండి. ఇది ప్లాన్ మాత్రమే. వీడియో రెండర్ చేయదు.
+
+**పని సేవ్ చేయడానికి** Save project నొక్కండి. మళ్లీ పని కొనసాగించడానికి HTML తెరిచి Restore project ద్వారా JSON ఎంచుకోండి. వీడియోలను వేరుగా ఉంచండి.
 
 ## Local editing
 
