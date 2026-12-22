@@ -93,7 +93,20 @@ window.onload=()=>{
  ok(get('heroTitle').textContent==='The last sunrise','initial render');
  ok(get('gates').children.length===6,'check navigation');
  get('gates').children[3].click();ok(get('rights').open,'source button');
- ok(d.querySelectorAll('#toolsList article').length===36,'tool library');
+ const libraryCards=[...d.querySelectorAll('#toolsList article')];
+ ok(libraryCards.filter(card=>!card.querySelector('#mayankTool')).length===36,'original tool library');
+ ok(libraryCards.filter(card=>card.querySelector('#mayankTool')).length===1,'Mayankshah reference');
+ const videoURL='https://www.youtube.com/watch?v=HKQzWF_iY48';
+ w.nav('tools');change('toolSearch','HKQzWF_iY48');
+ ok(get('toolsList').children.length===1 && get('toolsList').querySelector('a').href===videoURL,'video search');
+ get('mayankTool').click();ok(!get('notes').hidden && get('mayankOpen').href===videoURL,'video notes');
+ change('mayankTime','1:67');change('mayankNote','పరిశీలన');get('mayankSave').click();
+ ok(get('mayankJump').hidden,'reject invalid timestamp');
+ change('mayankTime','1:23');get('mayankSave').click();
+ ok(get('mayankJump').href===videoURL+'&t=83s','revisit timestamp');
+ get('mayankBrief').click();
+ ok(get('prompt').textContent.includes('పరిశీలన') && get('prompt').textContent.includes('Unverified YouTube headline'),'video brief uses notes and labels the claim');
+ change('toolSearch','');w.nav('story');
  for(const edition of ['en','te']){
    if(edition==='te')get('language').click();
    for(const size of [320,390,1280]){
