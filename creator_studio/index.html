@@ -6,6 +6,7 @@
 #toolBox form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:10px}#toolBox .row,#toolBox label:has(textarea){grid-column:1/-1}#toolBox button{margin:8px 5px 8px 0}#toolBox details{padding:10px;background:#f6f4ee;margin-top:6px}#toolBox aside{margin-top:16px}#toolBox strong{display:block;color:#913311}#toolBox pre{font:17px/1.55 monospace;min-height:50px}#toolBox h1{font-size:28px}#toolBox textarea{height:155px}</style></head><body><main>
 <header><b>◩ MANAS-CIEL / MEDIA</b><button id="save">↓ Save offline app</button></header>
 <h1>Creator Studio</h1><p>Plan a Short, compare references and keep your files on your device. <br>వీడియోలు మీ పరికరంలోనే ఉంటాయి. ఇంటర్నెట్ లేకుండా వాడటానికి పైన ఉన్న బటన్ నొక్కండి.</p>
+<div class="box line" style="background:#191734;color:white;border:0"><div style="flex:1 1 250px"><strong style="font-size:21px">Sixfold Studio</strong><div style="color:#ded9ff">Start with a bilingual story, prepare narration and bring a draft here for review.</div><div lang="te" style="color:#ded9ff">కథ ఎంచుకుని క్యాప్షన్లు, వాయిస్ పాఠ్యం తీసుకోండి.</div></div><a class="pill" href="https://skillupdateupdate-ctrl.github.io/clinicalos-clinic-kit/creator-studio/sixfold.html" target="_blank" rel="noopener noreferrer" style="background:#e5ddff;color:#271952;text-decoration:none">Open Sixfold ↗</a></div>
 <details class="box"><summary><strong>Quick captions · తెలుగు / English → SRT</strong></summary>
 <p>Enter one caption on each line. Export before closing. This makes a subtitle file for your editor. It does not change a video.</p>
 <label>Caption lines<textarea maxlength="40000" id="offlineLines" placeholder="మీ మొదటి వాక్యం ఇక్కడ రాయండి"></textarea></label>
@@ -346,4 +347,29 @@ function localize(){
 }
 for(const [key,[label]] of Object.entries(catalog))$('toolLang').add(new Option(label,key));
 $('toolLang').onchange=localize;$('utility').onchange=mount;localize();
+
+// A one-time transfer from Sixfold into a newly opened, empty editor tab.
+// No draft in the URL, no shared storage, and no incoming approval state.
+if(location.protocol==='https:' && location.hash==='#sixfold-import' && window.opener){
+ const sender=window.opener;
+ const own=location.origin;
+ const quit=()=>{window.removeEventListener('message',acceptPlan);window.opener=null};
+ const acceptPlan=e=>{
+  if(e.origin!==own||e.source!==sender||e.data?.kind!=='sixfold-draft')return;
+  try{
+   const incoming=e.data.draft;
+   if(JSON.stringify(incoming).length>300000||incoming?.version!=='manas-local-1')throw Error();
+   const d=snapshot();
+   if(clip.src||!$('review').hidden||d.fields.script||d.fields.duration||d.notes.length||d.reportDuration)throw Error();
+   for(const name of ['offlineLines','duration','script','lang','topic','pitchLang'])d.fields[name]=incoming.fields[name];
+   d.edits=incoming.edits;
+   if(!Array.isArray(d.edits)||!d.edits.length||d.edits.length>340||d.edits.some(s=>typeof s!=='string'||s.length>260))throw Error();
+   d.summary='Suggested shots from Sixfold. Verify the original clip and timing.';
+   validate(d);restore(d);$('saved').textContent='Sixfold draft loaded. Review every shot. Approval cleared. Use Timeline SRT for these timings.';
+   sender.postMessage('sixfold-imported',own)
+  }catch{fail('Open a fresh tab or use Restore project with your downloaded 06-MANAS.json.')}
+  finally{quit()}
+ };
+ window.addEventListener('message',acceptPlan);sender.postMessage('sixfold-ready',own);setTimeout(quit,18000);
+}
 </script></body></html>

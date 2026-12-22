@@ -261,6 +261,15 @@ def render_earning_command_hub() -> None:
     st.caption(
         "Sample inputs are fictional. Replace with demonstrated results. Do not enter confidential material."
     )
+    sixfold = Path(__file__).with_name("sixfold.html").read_text(encoding="utf8")
+    st.link_button(
+        "Sixfold Studio · English / తెలుగు",
+        "https://skillupdateupdate-ctrl.github.io/clinicalos-clinic-kit/creator-studio/sixfold.html",
+    )
+    st.download_button("Save offline Sixfold", sixfold, "Sixfold-Studio.html", "text/html")
+    st.caption(
+        "Build a story, export captions and prepare a voice script. Save the private backup separately from the draft ZIP."
+    )
     page = Path(__file__).with_name("index.html").read_text(encoding="utf8")
     st.link_button(
         "Open local-video planner in your browser",
