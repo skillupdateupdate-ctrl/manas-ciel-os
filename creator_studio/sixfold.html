@@ -73,7 +73,19 @@ dialog .grid{gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(209px,100
 @media(max-width:650px){.wrap{width:calc(100% - 26px)}main{padding-top:16px}.section,.split{gap:14px}.bar>.row{gap:5px}.bar .brand{font-size:20px;gap:6px}.brand svg{width:28px}#offline span{display:none}#language{padding:9px 12px;font-size:14px}
 nav button{font-size:14px}.hero{grid-template-columns:1fr;border-radius:19px}#art{grid-row:1;min-height:0;aspect-ratio:2/1;width:100%}#art:before{background:linear-gradient(0deg,#161634,transparent 48%)}#frameText{left:6%;bottom:14px}#time{top:9px;right:10px}#meter{height:3px}.heroText{gap:7px;padding:17px 19px 21px}.heroText .row{margin-top:7px}.toolbar>*{flex:1 1 118px}.two{grid-template-columns:repeat(auto-fit,minmax(min(172px,100%),1fr))}h1{font-size:28px}h2{font-size:23px}.pair{grid-template-columns:1fr}.card{padding:16px}#lines{min-height:206px}}
 @media(max-width:355px){nav button{font-size:12px;padding:7px 1px}.heroText button{font-size:14px;padding:8px 10px}.heroText{padding:14px}.btn,button,.file{font-size:14px}.card{padding:13px}#offline{padding-inline:10px}}
-@media print{header,.noPrint,button,.file,footer{display:none!important}*{box-shadow:none}body{background:white}.card{break-inside:avoid}pre{max-height:none}.split{display:block}.wrap{width:100%}}</style></head>
+@media print{header,.noPrint,button,.file,footer{display:none!important}*{box-shadow:none}body{background:white}.card{break-inside:avoid}pre{max-height:none}.split{display:block}.wrap{width:100%}}
+#reviewMap{margin:6px 0 3px;position:relative;isolation:isolate;display:grid;place-items:center;height:184px;border-radius:17px;overflow:hidden;background:radial-gradient(ellipse at center,#3c307b,#191939 68%)}
+#rays,#rays svg,#gates{position:absolute;inset:0;width:100%;height:100%}
+.hubCount{border:1px solid #b2a9fc6e;outline:5px solid #b2a9fc16;border-radius:50%;min-width:56px;height:56px;display:grid;place-items:center;color:white;background:#473784;z-index:1;font-weight:730;font-size:16px;box-shadow:0 0 30px #b2a9fc66}
+#gates{padding:9px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr 1fr;align-items:center;justify-items:center;gap:0}
+#gates button{display:flex;justify-content:center;align-items:center;gap:4px;color:#fafaff;background:#2d2b55;font-size:12px;border:1px solid #867dc4;border-radius:13px;width:100%;max-width:105px;min-height:44px;padding:5px 1px}
+#gates button:hover{background:#554986}#gates button.done{color:#b6f8e7;border-color:#49bbaa;background:#193e45}#gates button:nth-child(1){grid-area:1/2}#gates button:nth-child(2){grid-area:1/1;transform:translateY(12px)}#gates button:nth-child(3){grid-area:1/3;transform:translateY(12px)}
+#gates button:nth-child(4){grid-area:3/1;transform:translateY(-12px)}#gates button:nth-child(5){grid-area:3/3;transform:translateY(-12px)}#gates button:nth-child(6){grid-area:3/2}
+#rays{pointer-events:none}#rays .trail{stroke-dasharray:3 15;animation:travel 12s linear infinite}
+@keyframes travel{to{stroke-dashoffset:108}}
+@media(prefers-reduced-motion:reduce){#rays .trail{animation:none}}
+@media(max-width:405px){#gates button{font-size:11px}.hubCount{font-size:13px;min-width:46px;height:46px}#gates{padding:6px;gap:2px}}
+</style></head>
 <body><header><div class="wrap bar">
 <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><g transform="translate(20,20)" fill="#6046d8"><path transform="rotate(0)" d="M1 -2 C-7 -3 -11 -15 -4 -18 Q5 -21 1 -2"/><path transform="rotate(60)" d="M1 -2 C-7 -3 -11 -15 -4 -18 Q5 -21 1 -2"/><path transform="rotate(120)" d="M1 -2 C-7 -3 -11 -15 -4 -18 Q5 -21 1 -2"/><path transform="rotate(180)" d="M1 -2 C-7 -3 -11 -15 -4 -18 Q5 -21 1 -2"/><path transform="rotate(240)" d="M1 -2 C-7 -3 -11 -15 -4 -18 Q5 -21 1 -2"/><path transform="rotate(300)" d="M1 -2 C-7 -3 -11 -15 -4 -18 Q5 -21 1 -2"/></g></svg>Sixfold<span>Creator Studio</span></div>
 <nav aria-label="Studio"><button data-page="story" aria-pressed="true" data-t="కథ">Story</button><button data-page="tools" aria-pressed="false" data-t="సాధనాలు">Tools</button><button data-page="notes" aria-pressed="false" data-t="నోట్స్">Memory</button><button data-page="work" aria-pressed="false" data-t="పని">Work</button></nav>
@@ -116,7 +128,7 @@ nav button{font-size:14px}.hero{grid-template-columns:1fr;border-radius:19px}#ar
 <details><summary data-t="ఇతర ఫైళ్లు">Individual files</summary>
 <div class="fill"><button id="voiceFile">FireVoice TXT</button><button id="briefFile">Storyboard MD</button><button id="manas">MANAS JSON</button><button id="plain">Narration TXT</button></div></details>
 <p id="formStatus" aria-live="polite"></p></div>
-<div class="card stack compact"><div class="spread"><h2 data-t="ఆరు తనిఖీలు">Six checks</h2><span class="tag" id="score"></span></div><p class="tiny" data-t="నియమాల ఆధారంగా సూచనలు. చివరి సమీక్ష మీదే.">Rule-based checks. You decide what is ready.</p><div id="checks"></div>
+<div class="card stack compact"><div class="spread"><h2 data-t="ఆరు తనిఖీలు">Six checks</h2><span class="tag" id="score"></span></div><p class="tiny" data-t="ఒక్కో దశను నొక్కి పరిశీలించండి. చివరి సమీక్ష మీదే.">Tap a step to review it. These checks use local rules.</p><div id="reviewMap" aria-label="Review map"><div id="rays"></div><div class="hubCount" id="hubCount"></div><div id="gates"></div></div><div id="checks"></div>
 <details id="rights"><summary data-t="మూలాలు, అనుమతులు">Sources & permissions</summary>
 <label><span data-t="మూలాలు / ఆధారాలు">Source or original work</span><textarea id="source" maxlength="1300"></textarea></label>
 <label class="check"><input type="checkbox" id="clinical"><span data-t="ఆరోగ్య విషయం">Health content</span></label>
@@ -425,6 +437,29 @@ function updateCurrent(){
 }
 ['title','lines','source','clinical'].forEach(id=>$(id).oninput=updateCurrent);
 $('edition').onchange=()=>{state.current.edition=$('edition').value;clearMedia();loadStory();keep()};
+
+let previousMap='';
+function reviewMap(flags){
+ const signature=state.lang+JSON.stringify(flags);
+ if(signature===previousMap)return;
+ previousMap=signature;
+ const count=flags.filter(f=>f[0]).length;set('hubCount',count+' / 6');
+ const targets=['title','lines','audioCard','source','rightsOK','shots'];
+ const labels=tr(['Script','Read','Voice','Sources','Rights','Shots'],['కథ','చదవండి','వాయిస్','ఆధారం','హక్కులు','షాట్లు']);
+ const routes=['M195 90V36','M195 90Q130 99 70 46','M195 90Q264 99 320 46','M195 90Q130 81 70 134','M195 90Q264 81 320 134','M195 90V144'];
+ const stars=Array.from({length:70},(_,i)=>'<circle cx="'+(i*27.77%390).toFixed(1)+'" cy="'+(i*i*13.79%180).toFixed(1)+'" r="'+(i%4?.6:1.3)+'" fill="#ccbfff" opacity=".48"/>').join('');
+ const ray=routes.map((d,i)=>'<path d="'+d+'" stroke="'+(flags[i][0]?'#77ffdf':'#bcb6fa')+'" opacity=".42"/><path d="'+d+'" stroke="#fff" stroke-width="2.5" class="trail"/>').join('');
+ $('rays').innerHTML='<svg aria-hidden="true" viewBox="0 0 390 180" preserveAspectRatio="none" fill="none">'+stars+'<g opacity=".18" stroke="#c9b6ff"><ellipse cx="195" cy="90" rx="167" ry="50"/><ellipse cx="195" cy="90" rx="138" ry="76"/></g>'+ray+'</svg>';
+ $('gates').replaceChildren(...targets.map((id,i)=>{
+ const item=btn((flags[i][0]?'✓ ':'')+labels[i],()=>{
+  if(i===3||i===4)$('rights').open=true;
+  if(i===5){$('shots').open=true;timeline()}
+  $(id).scrollIntoView({block:'center'});if(i!==2&&i!==5)$(id).focus({preventScroll:true})
+ },flags[i][0]?'done':'');
+ item.setAttribute('aria-label',flags[i][1]+' · '+flags[i][2]);return item
+ }))
+}
+
 function checks(){
  const p=state.current;
  const health=p.clinical||/heart|dental|disease|medicin|diabet|tooth|medical|blood|valve|కవాట|దంత|వైద్య|గుండె|రక్తం/i.test(draftOf(p).title+' '+draftOf(p).lines);
@@ -439,7 +474,7 @@ function checks(){
  [facts,tr('Evidence','ఆధారాలు'),health?tr('Needs source and clinician review.','ఆధారం, వైద్య సమీక్ష అవసరం.'):tr('Verify facts or mark original work.','వివరాలు సరిచూడండి.')],
  [$('rightsOK').checked,tr('Permissions','అనుమతులు'),tr('Verify media, voice and disclosure.','మీడియా, వాయిస్ అనుమతులు పరిశీలించండి.')],
  [card.valid&&card.rows.every(x=>x.visual.trim()),tr('Handoff','ఫైళ్లు'),tr('Shot directions for each line.','ప్రతి లైన్‌కి షాట్ సూచనలు.')]];
- set('score',flags.filter(x=>x[0]).length+' / 6');
+ reviewMap(flags);set('score',flags.filter(x=>x[0]).length+' / 6');
  $('checks').replaceChildren(...flags.map(([ok,label,note])=>{const item=el('div','','item'),body=el('div');body.append(el('b',label),el('p',note));item.append(el('span',ok?'✓':'·',ok?'dot good':'dot'),body);return item}));
  set('audioInfo',voiceLength?voiceLength.toFixed(2)+' s · Δ '+(voiceLength-card.end/1000).toFixed(2)+' s  '+tr('vs draft','తేడా'):tr('Waiting for audio metadata…','ఆడియో చదువుతోంది…'));
 }
@@ -583,6 +618,15 @@ on('goVoice',()=>{nav('story');$('audioCard').scrollIntoView({block:'start'})});
 function external(href,name,css){
  const a=el('a',name+' ↗','btn '+css);a.href=href;a.rel='noopener noreferrer';a.target='_blank';return a
 }
+const teluguNotes=[
+'డెస్క్‌టాప్ Chrome లేదా Edge వాడండి. మీ పాత్రను దుస్తులతో రూపొందించండి. ప్రాజెక్టును భద్రపరిచి PNG లేదా GLB తీసుకోండి. అసెట్ల లైసెన్స్ చూడండి.',
+'మోడల్స్, సాధనాల సూచిక. ధరలు, పరిమితులు మారవచ్చు. ప్రతి మోడల్ నిబంధనలు పరిశీలించండి.',
+'కంప్యూటర్‌లో Speak తెరిచి వాయిస్ పాఠ్యం పెట్టండి. తెలుగు ఉచ్చారణ, అనుమతులు పరిశీలించండి. WAV లేదా MP3 తీసుకుని కథలో జోడించండి.',
+'మీరు పంపిన వీడియో లింక్. ఈ సేవ వివరాలు, ధరలు నిర్ధారించలేదు. అవసరమైతే బ్రీఫ్ కాపీ చేసుకోండి.',
+'అనుమతి ఉన్న చిత్రాల నుంచే పాత్రను రూపొందించండి. ఇది ప్రయోగాత్మక సాధనం.',
+'WebGPU ద్వారా జుట్టును రూపొందించే సాధనం. GLB సరిపోతుందో చూడండి.',
+'చేతి కదలికలు. వస్తువును తాకే సమయం, పట్టు, విడుదల పరిశీలించండి.'
+];
 function libraryUI(){
  const q=$('toolSearch').value.toLowerCase().trim();
  const rows=library.filter(t=>(group==='All'||group===t[1])&&[t[0],t[1],t[3]].join(' ').toLowerCase().includes(q));
@@ -597,7 +641,7 @@ function libraryUI(){
  if(url)row.append(external(url,label,'soft'));
  const task=kind==='3D'?'avatar':kind==='Design'?'design':kind==='Voice'?'narrate':kind==='AI'?'model':kind==='Video'?'story':'';
  if(task)row.append(btn(tr('Use brief','బ్రీఫ్'),()=>{$('task').value=task;prompts();$('task').scrollIntoView({block:'start'})},'simple'));
- node.append(el('span',kind,'tag'),el('h3',name),el('p',note),row);
+ node.append(el('span',kind,'tag'),el('h3',name),el('p',tr(note,teluguNotes[library.findIndex(t=>t[0]===name)]||note)),row);
  return node
  }));if(!rows.length)$('toolsList').append(el('p',tr('Try a different term or select All.','మరో పదం వాడండి.')))
 }

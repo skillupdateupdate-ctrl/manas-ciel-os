@@ -91,6 +91,8 @@ window.onload=()=>{
  const get=id=>d.getElementById(id),change=(id,val)=>{get(id).value=val;get(id).dispatchEvent(new w.Event('input',{bubbles:true}))};
  const fit=what=>ok(d.documentElement.scrollWidth<=d.documentElement.clientWidth+1,'overflow '+what+' '+d.documentElement.scrollWidth+'>'+d.documentElement.clientWidth);
  ok(get('heroTitle').textContent==='The last sunrise','initial render');
+ ok(get('gates').children.length===6,'check navigation');
+ get('gates').children[3].click();ok(get('rights').open,'source button');
  ok(d.querySelectorAll('#toolsList article').length===36,'tool library');
  for(const edition of ['en','te']){
    if(edition==='te')get('language').click();
@@ -102,6 +104,10 @@ window.onload=()=>{
     }
     w.nav('story');get('choose').click();ok(get('choices').children.length===9,'choices');get('close').click();
     get('cue').click();fit('timeline');get('shots').open=false;
+    const cards=[...get('gates').children].map(n=>n.getBoundingClientRect());
+    for(const [i,a] of cards.entries())for(const b of cards.slice(i+1)){
+     ok(Math.min(a.right,b.right)-Math.max(a.left,b.left)<1||Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)<1,'review targets overlap');
+    }
    }
  }
  get('edition').value='te';get('edition').dispatchEvent(new w.Event('change'));
@@ -118,6 +124,18 @@ window.onload=()=>{
  get('saveVersion').click();w.nav('notes');ok(get('versions').firstChild.textContent.includes('Test'),'version');
  change('noteName','Draft');change('noteBody','<b id="unsafe">text</b>');get('addNote').click();
  ok(!get('unsafe')&&get('notebook').textContent.includes('unsafe'),'plain text');
+ w.nav('story');get('fact').checked=true;get('rightsOK').checked=true;
+ change('title','Another draft');ok(!get('fact').checked&&!get('rightsOK').checked,'reset checks');
+ w.nav('tools');change('toolSearch','FireVoice');ok(get('toolsList').children.length===1,'tool filtering');
+ w.nav('story');get('choose').click();get('choices').children[1].click();
+ ok(get('clinical').checked&&get('clinical').disabled&&!get('medlabel').hidden,'health review');
+ const g={asset:{version:'2.0'},meshes:[{}],animations:[{}]};
+ let part=JSON.stringify(g);while(part.length%4)part+=' ';
+ const buf=new ArrayBuffer(part.length+20),view=new DataView(buf);
+ [0x46546c67,2,buf.byteLength,part.length,0x4e4f534a].forEach((v,i)=>view.setUint32(i*4,v,true));
+ new Uint8Array(buf,20).set(new TextEncoder().encode(part));
+ ok(String(w.readGLB(buf,buf.byteLength))==='1,0,1','GLB metadata');
+ let rejected=false;try{w.readGLB(buf,8)}catch{rejected=true}ok(rejected,'truncated GLB');
  w.nav('work');change('service','3');ok(get('quoteText').textContent.includes('2,000.00'),'package');
  change('qty','-1');ok(get('copyQuote').disabled,'bad quantity');
  w.nav('story');change('lines','<invalid>');ok(get('pack').disabled,'invalid script');
