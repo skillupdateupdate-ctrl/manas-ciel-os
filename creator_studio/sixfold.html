@@ -85,11 +85,11 @@ nav button{font-size:14px}.hero{grid-template-columns:1fr;border-radius:19px}#ar
 @keyframes travel{to{stroke-dashoffset:108}}
 @media(prefers-reduced-motion:reduce){#rays .trail{animation:none}}
 @media(max-width:405px){#gates button{font-size:11px}.hubCount{font-size:13px;min-width:46px;height:46px}#gates{padding:6px;gap:2px}}
-</style></head>
+.bench{min-height:44px;display:inline-flex;align-items:center;font-size:14px;font-weight:700;color:#4934bc;text-decoration:none;padding:0 6px}.bench:hover{text-decoration:underline}@media(max-width:1110px){.brand span{display:none}.bar{flex-wrap:wrap}}@media(max-width:600px){.bar{gap:9px}.bar .row{gap:7px}.bench{font-size:13px}} </style></head>
 <body><header><div class="wrap bar">
 <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><g transform="translate(20,20)" fill="#6046d8"><path transform="rotate(0)" d="M1 -2 C-7 -3 -11 -15 -4 -18 Q5 -21 1 -2"/><path transform="rotate(60)" d="M1 -2 C-7 -3 -11 -15 -4 -18 Q5 -21 1 -2"/><path transform="rotate(120)" d="M1 -2 C-7 -3 -11 -15 -4 -18 Q5 -21 1 -2"/><path transform="rotate(180)" d="M1 -2 C-7 -3 -11 -15 -4 -18 Q5 -21 1 -2"/><path transform="rotate(240)" d="M1 -2 C-7 -3 -11 -15 -4 -18 Q5 -21 1 -2"/><path transform="rotate(300)" d="M1 -2 C-7 -3 -11 -15 -4 -18 Q5 -21 1 -2"/></g></svg>Sixfold<span>Creator Studio</span></div>
 <nav aria-label="Studio"><button data-page="story" aria-pressed="true" data-t="కథ">Story</button><button data-page="tools" aria-pressed="false" data-t="సాధనాలు">Tools</button><button data-page="notes" aria-pressed="false" data-t="నోట్స్">Memory</button><button data-page="work" aria-pressed="false" data-t="పని">Work</button></nav>
-<div class="row"><button id="language" lang="te">తెలుగు</button><button id="offline" aria-label="Save clean offline app" title="Save clean offline app"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span data-t="ఆఫ్‌లైన్">Save offline</span></button></div>
+<div class="row"><a class="bench" href="workbench.html" target="_blank" rel="noopener">Workbench ↗</a><button id="language" lang="te">తెలుగు</button><button id="offline" aria-label="Save clean offline app" title="Save clean offline app"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span data-t="ఆఫ్‌లైన్">Save offline</span></button></div>
 </div></header>
 <main class="wrap">
 <section class="section" id="story">
@@ -731,5 +731,9 @@ on('saveQuote',()=>dl('Sixfold-quote.txt',$('quoteText').textContent));
 on('calendar',()=>dl('Sixfold-plan.ics',makeICS(calendar(state.work)),'text/calendar;charset=utf-8'));
 on('agenda',()=>dl('Sixfold-plan.txt',draftOf(state.current).title+'\n\n'+agenda().join('\n')));
 loadStory();translate();
+const benchRoute=location.hash.slice(1);
+if(['notes','tools','work'].includes(benchRoute))nav(benchRoute);
+else if(benchRoute==='voice')$('audioCard').scrollIntoView();
+else if(['model','avatar'].includes(benchRoute)){$('task').value=benchRoute;nav('tools')}
 if(readProblem)toast(tr('Saved data unavailable. Restore a backup in Memory.','బ్యాకప్ తెరవండి.'));
 </script></body></html>

@@ -261,6 +261,20 @@ def render_earning_command_hub() -> None:
     st.caption(
         "Sample inputs are fictional. Replace with demonstrated results. Do not enter confidential material."
     )
+    st.link_button(
+        "Sixfold Workbench · 16 specialists and 1,600 GitHub references",
+        "https://skillupdateupdate-ctrl.github.io/clinicalos-clinic-kit/creator-studio/workbench.html",
+    )
+    st.link_button(
+        "Open the six demo apps · Client setup, tools and topic library",
+        "https://skillupdateupdate-ctrl.github.io/clinicalos-clinic-kit/creator-studio/toolkit.html",
+    )
+    st.download_button(
+        "Save offline workbench",
+        Path(__file__).with_name("workbench.html").read_bytes(),
+        "workbench.html",
+        "text/html",
+    )
     sixfold = Path(__file__).with_name("sixfold.html").read_text(encoding="utf8")
     st.link_button(
         "Sixfold Studio · English / తెలుగు",

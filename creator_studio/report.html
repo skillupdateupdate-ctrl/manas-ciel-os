@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en-IN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#faf9f6"><title>Mobile check · Sixfold</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{--paper:#faf9f6;--ink:#151c35;--muted:#50586e;--line:#dedfe7;--violet:#5543d8;--soft:#efedff;accent-color:var(--violet)}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.52 Inter,system-ui,"Noto Sans Telugu",sans-serif;overflow-wrap:anywhere}
+.wrap{max-width:1050px;width:92%;margin:auto}
+header,.row,.bar,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding:12px 0;border-bottom:1px solid var(--line)}
+a,button,.upload{display:inline-flex;gap:8px;align-items:center;justify-content:center;color:var(--violet);font:inherit;font-size:14px;font-weight:700;text-decoration:none;min-height:46px;cursor:pointer}
+.mark{color:var(--ink);font-size:20px;letter-spacing:-.05em}
+button,.upload{background:white;border:1px solid #d7d8e5;border-radius:10px;padding:9px 15px}
+button:hover,a:hover,.upload:hover{background:var(--soft)}
+button:disabled{opacity:.58;cursor:wait}
+.primary{background:var(--violet);color:white;border-color:var(--violet)}
+.primary:hover{background:#3627ab}
+.flat{border-color:transparent;background:transparent;padding-inline:6px}
+:focus-visible,.upload:focus-within{outline:3px solid #5d43f2;outline-offset:3px}
+.hero{padding:clamp(22px,4vw,40px) 0;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.hero svg{width:190px;flex:none}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(37px,5vw,58px);line-height:1.12;letter-spacing:-.06em;margin:.2em 0}
+h2{font-size:24px;letter-spacing:-.035em;line-height:1.32}
+h3{font-size:18px;letter-spacing:-.02em}
+p,small,.note{color:var(--muted)}
+small,.note{font-size:14px;font-weight:450;display:block}
+.kicker{color:var(--violet);font-weight:780;font-size:12px;text-transform:uppercase;letter-spacing:.115em}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:15px}
+nav{border-bottom:1px solid var(--line);gap:0;margin:0 0 20px}
+nav button{flex:auto;border:0;border-radius:0;background:transparent;padding:10px 4px;border-bottom:3px solid transparent;color:var(--muted)}
+nav [aria-current]{color:var(--violet);border-color:var(--violet)}
+.panel,.paper{background:white;border-radius:18px;border:1px solid var(--line);padding:clamp(15px,3vw,32px);margin-bottom:16px}
+.panel>p{margin:6px 0 18px}
+fieldset{border:none;margin:0;padding:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.wide{grid-column:1/-1}
+label{display:block;font-size:14px;font-weight:680}
+input,textarea,select{display:block;width:100%;max-width:100%;font:400 16px/1.46 Inter,system-ui,"Noto Sans Telugu",sans-serif;color:var(--ink);background:#fdfdfd;min-height:48px;padding:11px;border-radius:9px;border:1px solid #bcc1cf;margin:6px 0 0}
+textarea{resize:vertical;min-height:90px}
+input[type=date]{appearance:none}
+input[type=checkbox]{margin:2px 0 0;width:20px;height:20px;min-height:20px;flex:none}
+.check{display:flex;align-items:flex-start;gap:10px;min-height:46px;padding:12px 0;font-weight:530}
+[aria-invalid]{border-color:#bb3030}
+.tip,#demoBadge,#warning{padding:13px 16px;background:var(--soft);color:#392e9e;font-size:14px;border-radius:10px;margin:16px 0}
+#demoBadge,#warning{background:#fff0cb;color:#704408}
+#warning{background:#ffe9e6;color:#942a1d}
+.bar{margin:18px 0}
+.box{padding:16px;border:1px solid var(--line);border-radius:12px;background:#fafafa}
+.box h3{margin-bottom:8px}
+.shot{width:100%;max-height:250px;display:block;object-fit:contain;margin:12px auto}
+.upload{position:relative;overflow:hidden}
+.upload input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.card{border-top:1px solid var(--line);padding-top:15px;margin-top:17px}
+.card .grid{margin-top:8px}
+.red{color:#a12e24}
+footer{margin:29px auto 40px;font-size:14px;color:var(--muted)}
+.paper{border-top:5px solid var(--violet);border-radius:6px;line-height:1.58}
+.paper h2{margin:10px 0;font-size:clamp(26px,4vw,36px)}
+.paper h3{margin:16px 0 7px}
+.paper p{white-space:pre-wrap;margin:6px 0;color:#313a54}
+.paper strong{color:var(--ink)}
+.paper article{border-top:1px solid var(--line);margin-top:18px}
+.paper figure{margin:0}
+.paper img{display:block;max-height:480px;max-width:100%;margin:10px auto}
+.paper figcaption{font-size:14px;font-weight:650}
+.paper:lang(te) *{letter-spacing:normal;line-height:1.7}
+.printnote{display:none}
+[hidden]{display:none!important}
+@media(max-width:640px){.grid{grid-template-columns:1fr;gap:14px}.hero svg{display:none}.hero p{font-size:15px}.bar button{flex:auto}.bar{gap:8px}.wrap{width:92%}header{gap:4px}button,.upload{padding-inline:12px}.mark{font-size:18px}nav button{padding-inline:2px;font-size:13px}}
+@page{size:A4;margin:15mm}
+@media print{
+body,.wrap,main,#review,.paper{width:auto;max-width:none;margin:0;padding:0;background:white;font-size:10pt;color:#151c35}
+header,.hero,nav,footer,form,#demoBadge,#warning,#review>:not(.paper),.noPrint{display:none!important}
+#review:not([hidden]) .paper{border:0;border-top:3px solid #5543d8;padding-top:6mm}
+.paper h2{font-size:20pt}.paper h3{font-size:13pt;break-after:avoid}.paper article,.paper figure,.paper p{break-inside:avoid}
+.paper .grid{grid-template-columns:1fr 1fr;gap:7mm}
+.paper img{max-height:185mm;max-width:100%}
+.paper .images{break-before:page}
+.printnote{display:block}
+}
+</style></head>
+<body><div class="wrap">
+<header><a class="mark" href="workbench.html#qa"><svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#5543d8"/><path d="M9 13l7-4 7 4-7 4zM9 19l7 4 7-4" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Sixfold</a><a href="workbench.html#qa">← Workbench</a></header>
+<main>
+<div class="hero"><div>
+<div class="kicker">Mobile usability &nbsp; / &nbsp; ₹299 pilot</div>
+<h1>Build a test report</h1>
+<p>One customer task. Two phone widths. A clear record of what happened.</p>
+<div class="actions"><button id="demo">Try a sample</button><button class="flat" id="clear">Clear draft</button><small id="state" role="status"></small></div>
+</div>
+<svg viewBox="0 0 200 144" aria-hidden="true"><path fill="#e8e4fc" d="M7 82C7-3 133-20 183 42s-7 98-83 98S7 120 7 82"/><g transform="translate(24 26) rotate(-10 35 53)"><rect width="66" height="104" fill="#faf9f6" rx="10" stroke="#151c35" stroke-width="3"/><rect x="7" y="17" width="52" height="34" rx="4" fill="#9f95ff"/><path d="M9 61h47M9 71h32M26 8h14" stroke="#151c35" stroke-width="3" stroke-linecap="round"/><rect x="8" y="80" width="48" height="15" rx="4" fill="#5543d8"/></g><g transform="translate(94 8) rotate(8 40 64)"><rect width="79" height="126" rx="12" fill="white" stroke="#151c35" stroke-width="3"/><rect x="8" y="18" width="63" height="45" rx="4" fill="#beb5ff"/><path d="M10 74h55M10 85h33M31 9h16" stroke="#151c35" stroke-width="3" stroke-linecap="round"/><rect x="9" y="95" width="61" height="20" rx="5" fill="#5543d8"/></g><circle cx="163" cy="93" r="23" fill="#ffcb69" stroke="#151c35" stroke-width="3"/><path d="M152 93l8 8 14-17" fill="none" stroke="#151c35" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</div>
+<nav aria-label="Report stages"><button data-page="0">1 &nbsp; Scope</button><button data-page="1">2 &nbsp; Evidence</button><button data-page="2">3 &nbsp; Review</button></nav>
+<div id="demoBadge" hidden><b>Fictional example.</b> The notes and screen illustrations are invented. All exports stay labelled as samples until you clear this draft.</div>
+<div id="warning" role="alert" hidden></div>
+<form autocomplete="off" id="draft" novalidate>
+<section id="scope" class="panel">
+<h2 tabindex="-1">Define the test</h2>
+<p>Use an approved public page in Chromium with touch emulation. Stop before sending or paying.</p>
+<div class="grid">
+<label>Project name<input id="project" maxlength="90" required placeholder="Public business or project name"></label>
+<label>Public page URL<input id="url" type="url" inputmode="url" spellcheck="false" maxlength="450" required placeholder="https://example.org/prices"><small>Omit query strings, private links and access codes.</small></label>
+<label>Test date<input id="date" type="date" required></label>
+<label>Report headings<select id="lang"><option value="en">English</option><option value="te" lang="te">తెలుగు</option></select><small>Write your notes in the same language.</small></label>
+<label class="wide">Customer task and stopping point<input id="task" required maxlength="240" placeholder="Check a unit price in the enquiry draft. Stop before sending."></label>
+<label class="wide">Expected result<input id="expected" required maxlength="240" placeholder="The price matches the selected unit."></label>
+<label class="wide">Test steps, one per line<textarea id="steps" required maxlength="850" rows="3" placeholder="Open the public pricing page.&#10;Choose the second unit.&#10;Open the enquiry draft."></textarea></label>
+<label class="wide">Browser and test conditions<input id="browser" required maxlength="180" placeholder="Chromium version, touch emulation, zoom and orientation"></label>
+</div></section>
+<section id="evidence" hidden>
+<div class="panel"><h2 tabindex="-1">Record both views</h2>
+<p>Repeat the same steps at 320 and 390 CSS px. Record each outcome, including checks that passed. Widths can be edited for custom reports.</p>
+<div class="tip">Add one redacted PNG, JPEG or WebP per width, up to 3 MiB and 12 megapixels each. Images are resized locally. Remove personal details and notifications first.</div>
+<div class="grid" id="views"></div></div>
+<div class="panel"><div class="row"><h2>Findings</h2><button type="button" id="add">＋ Add issue</button></div>
+<p>Only add issues you observed. Use “Unconfirmed” when you cannot reproduce an issue. Add distinct steps if they differ from the main task.</p>
+<div id="findings"></div>
+</div>
+</section>
+<div class="bar"><button id="back" type="button">← Scope</button><button class="primary" id="next" type="button">Add evidence →</button></div>
+</form>
+<section id="review" hidden>
+<h2 tabindex="-1">Check the report</h2>
+<p>Read the findings in priority order. Confirm that screenshots are safe to share.</p>
+<div id="preview" class="paper" style="margin-top:18px"></div>
+<label class="check" id="confirmRow"><input id="verified" autocomplete="off" type="checkbox">I have permission to test this page and have checked the observations, test conditions and screenshot privacy.</label>
+<div class="actions"><button id="print" class="primary">Print / Save PDF</button><button id="md">Export Markdown</button><button id="edit" class="flat">← Edit evidence</button></div>
+<div class="tip">For PDF, choose Save as PDF in the print menu and turn off browser headers and footers. For Markdown, download each screenshot below and keep all files together.</div>
+<div class="actions" id="files"></div>
+</section>
+</main>
+<footer><b>Local only.</b> This editor records your notes without visiting the URL. It never uploads or saves a draft or collects payment. Export before leaving. No account access, purchases, security testing, code edits or physical device testing in the pilot.</footer>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), value=id=>$(id).value.trim(), all=(s,root=document)=>[...root.querySelectorAll(s)];
+const widthDefaults=[320,390], images=[null,null], pending=[0,0], serial=[0,0];
+const pages=['scope','evidence','review'];
+let stage=0, sample=false, dirty=false, issueID=0, markdown='';
+function node(tag,str,parent){const n=document.createElement(tag);n.textContent=str;if(parent)parent.append(n);return n}
+function notice(msg=''){$('warning').textContent=msg;$('warning').hidden=!msg}
+function touch(){dirty=true;$('verified').checked=false;notice();$('state').textContent='In this tab only'}
+function show(n,focus=true){
+ stage=n;notice();pages.forEach((id,i)=>$(id).hidden=i!==n);$('draft').hidden=n===2;
+ all('nav button').forEach((b,i)=>{if(i===n)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+ $('back').hidden=n===0;$('next').textContent=n?'Review report →':'Add evidence →';
+ if(focus){const h=$(pages[n]).querySelector('h2');h.focus({preventScroll:true});document.querySelector('nav').scrollIntoView({block:'start'})}
+}
+widthDefaults.forEach((w,i)=>{
+ const box=node('div','',$('views'));box.className='box';
+ box.innerHTML=`<h3>View ${i+1}</h3><label>Width in CSS px<input type="number" inputmode="numeric" min="240" max="1600" step="1" required id="w${i}" value="${w}"></label>
+ <label style="margin-top:12px">What happened?<textarea id="obs${i}" required maxlength="480" rows="3" placeholder="Write the result at this width."></textarea></label>
+ <img class="shot" id="img${i}" alt="Evidence for view ${i+1}" hidden>
+ <div class="actions"><label class="upload">Add screenshot<input id="file${i}" type="file" aria-label="Screenshot for view ${i+1}" accept="image/png,image/jpeg,image/webp"></label><button id="remove${i}" type="button" class="flat red" hidden>Remove</button></div><small id="status${i}" role="status">No screenshot attached</small>`;
+ $('file'+i).onchange=e=>attach(e.target,i);$('remove'+i).onclick=()=>{touch();setImage(i,null)};
+});
+function setImage(i,src){
+ serial[i]++;pending[i]=0;images[i]=src;const img=$('img'+i);
+ if(src)img.src=src;else img.removeAttribute('src');
+ img.hidden=$('remove'+i).hidden=!src;
+ $('status'+i).textContent=src?'Screenshot attached':'No screenshot attached';
+}
+async function attach(input,i){
+ const f=input.files[0];input.value='';if(!f)return;
+ touch();const version=++serial[i];pending[i]=1;const status=$('status'+i);status.textContent='Checking image…';let url;
+ try{
+ if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>3145728)throw Error('Choose a PNG, JPEG or WebP up to 3 MiB.');
+ const sig=Array.from(new Uint8Array(await f.slice(0,12).arrayBuffer())).map(b=>b.toString(16).padStart(2,'0')).join('');
+ if(!/^(89504e470d0a1a0a|ffd8ff|52494646.{8}57454250)/.test(sig))throw Error('Choose a valid screenshot.');
+ const img=new Image();url=URL.createObjectURL(f);img.src=url;
+ await new Promise((ok,bad)=>{img.onload=ok;img.onerror=()=>bad(Error('Cannot open this image.'))});
+ if(serial[i]!==version)return;
+ const w=img.naturalWidth,h=img.naturalHeight;if(!w||!h||w*h>12000000||Math.max(w,h)>12000)throw Error('Choose an image up to 12 megapixels and 12,000 px per side.');
+ const c=document.createElement('canvas'),scale=Math.min(1,1800/Math.max(w,h));c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));
+ c.getContext('2d').drawImage(img,0,0,c.width,c.height);setImage(i,c.toDataURL('image/png'));
+ }catch(e){if(serial[i]===version)status.textContent=e.message+(images[i]?' Previous image kept.':' No image attached.')}
+ finally{if(url)URL.revokeObjectURL(url);if(serial[i]===version)pending[i]=0}
+}
+function addIssue(){
+ if($('findings').children.length>=10)return;
+ touch();const card=node('div','',$('findings')),id=++issueID;card.className='card';
+ card.innerHTML=`<div class="row"><h3>Finding ${id}</h3><button type="button" class="flat red" aria-label="Remove finding ${id}">Remove</button></div>
+ <div class="grid"><label class="wide">Issue and impact<input required maxlength="200" placeholder="Which part of the task was harder, and why?"></label>
+ <label>Priority<select><option>Unconfirmed</option><option>Blocked</option><option>Friction</option><option>Clarity</option></select></label>
+ <label>Observed in<select><option>Both views</option><option>View 1</option><option>View 2</option></select></label>
+ <label class="wide">Reproduction, including repeat count<input required maxlength="250" placeholder="Step 2, twice in two fresh loads"></label>
+ <label>Suggested fix<textarea required maxlength="320"></textarea></label>
+ <label>Retest and pass condition<textarea required maxlength="320"></textarea></label></div>`;
+ card.querySelector('button').onclick=()=>{card.remove();touch();$('add').disabled=false;$('add').focus()};
+ $('add').disabled=$('findings').children.length>=10;
+ card.querySelector('input').focus();return all('input,select,textarea',card);
+}
+function fail(input,msg){
+ const i=$('scope').contains(input)?0:1;show(i);notice(msg);input.setAttribute('aria-invalid','true');input.setAttribute('aria-describedby','warning');input.focus();input.scrollIntoView({block:'center'});return false
+}
+function validate(scopeOnly=false){
+ for(const input of all('[required]',scopeOnly?$('scope'):$('draft'))){
+ if(!input.value.trim()||!input.checkValidity())return fail(input,'Check the highlighted field. '+(input.validationMessage||'Please enter an observation.'));
+ if(input.id==='url'){
+ try{const u=new URL(value('url'));if(u.protocol!=='https:'||u.username||u.password||/[?#]/.test(u.href)||!u.hostname.includes('.')||/^(?:\d+\.){3}\d+$|\.(?:local|internal|localhost)$/i.test(u.hostname))throw Error()}
+ catch{return fail(input,'Enter a public HTTPS domain and path without credentials, parameters or fragments.')}
+ }
+ }
+ if(scopeOnly)return true;
+ if(+$('w0').value===+$('w1').value)return fail($('w1'),'Choose two different widths.');
+ for(let i=0;i<2;i++)if(pending[i]||!images[i])return fail($('file'+i),pending[i]?'Wait for the image to load.':'Attach a redacted screenshot for each view.');
+ return true
+}
+function go(n){
+ if(n===2){if(!validate())return;render()}
+ show(n)
+}
+$('draft').onsubmit=e=>e.preventDefault();
+$('draft').addEventListener('input',e=>{touch();e.target.removeAttribute('aria-invalid');e.target.removeAttribute('aria-describedby')});
+all('nav button').forEach((b,i)=>b.onclick=()=>go(i));$('next').onclick=()=>{if(stage||validate(true))go(stage+1)};
+$('back').onclick=()=>go(0);$('edit').onclick=()=>go(1);$('add').onclick=addIssue;
+function mdSafe(s){return String(s).replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g,' ').replace(/[\\`*_{}[\]()<>#+.!~|&=-]/g,'\\$&').replace(/\n/g,'  \n')}
+function render(){
+ const paper=$('preview');paper.replaceChildren();$('files').replaceChildren();paper.lang=value('lang');
+ const t=(en,te)=>paper.lang==='te'?te:en;
+ const out=[],label=(title,s)=>{const p=node('p','',holder);node('strong',title+' · ',p);p.append(s);out.push('**'+title+'** · '+mdSafe(s))};
+ let holder=paper;
+ const head=(text,tag='h3')=>{node(tag,text,holder);out.push((tag==='h2'?'# ':'## ')+mdSafe(text))};
+ const text=s=>{node('p',s,holder);out.push(mdSafe(s))};
+ const banner='Sixfold   /   '+t('Mobile usability check','మొబైల్ వినియోగ పరీక్ష')+(sample?t('   /   FICTIONAL SAMPLE','   /   కల్పిత నమూనా'):'');
+ node('div',banner,paper).className='kicker';out.push('**'+banner+'**');
+ head(value('project'),'h2');
+ if(sample)text(t('Illustrative notes and mock screens only. No live test was run.','ఇవి కల్పిత వివరాలు, నమూనా చిత్రాలు మాత్రమే. నిజమైన పరీక్ష జరగలేదు.'));
+ label(t('Page','పేజీ'),value('url'));label(t('Test date','పరీక్ష తేదీ'),value('date'));
+ label(t('Conditions','పరిస్థితులు'),value('browser'));
+ text(t('Public page only. No live submissions, purchases, account access, security tests or physical device checks.','పబ్లిక్ పేజీకి మాత్రమే పరిమితం. ఫారం పంపడం, కొనుగోళ్లు, లాగిన్, భద్రతా పరీక్షలు లేదా అసలు ఫోన్‌లో పరీక్షలు చేయలేదు.'));
+ label(t('Task and stopping point','పని, ఆపాల్సిన దశ'),value('task'));
+ label(t('Expected','ఆశించిన ఫలితం'),value('expected'));
+ head(t('Steps to repeat','పరీక్ష దశలు'));const ol=node('ol','',paper),steps=[];
+ value('steps').split('\n').map(x=>x.trim()).filter(Boolean).forEach((s,i)=>{node('li',s,ol);steps.push((i+1)+'. '+mdSafe(s))});out.push(steps.join('\n'));
+ head(t('What happened','గమనించిన విషయాలు'));
+ const widths=[Number(value('w0')),Number(value('w1'))];
+ widths.forEach((w,i)=>label(w+' CSS px',value('obs'+i)));
+ const issues=all('.card',$('findings')).map(c=>all('input,select,textarea',c).map(el=>el.localName==='select'?el.selectedIndex:el.value.trim())).sort((a,b)=>(a[1]||4)-(b[1]||4));
+ head(t('Findings by priority','ప్రాధాన్యత క్రమంలో సమస్యలు'));
+ if(!issues.length)text(t('No issues were entered for this task. Other tasks remain outside this check.','ఈ పనికి సమస్యలు నమోదు కాలేదు. ఇతర పనులు పరీక్ష పరిధిలో లేవు.'));
+ const levels=t(['Unconfirmed','Blocked','Friction','Clarity'],['నిర్ధారణ కాలేదు','పని ఆగిపోయింది','వినియోగంలో ఇబ్బంది','స్పష్టత']);
+ issues.forEach(([impact,level,v,repro,fix,test],i)=>{
+ holder=node('article','',paper);
+ head((i+1)+' · '+levels[level]+'  /  '+(v?widths[v-1]:widths.join(' + '))+' px');
+ text(impact);label(t('Reproduction','పునరావృతం'),repro);
+ label(t('Suggested fix','సూచించిన మార్పు'),fix);label(t('Retest','మళ్లీ పరీక్ష'),test)
+ });
+ holder=node('section','',paper);holder.className='images';
+ head(t('Screen evidence','తెర చిత్రాలు')+(sample?t(' · FICTIONAL SAMPLE',' · కల్పిత నమూనా'):''));
+ const pair=node('div','',holder);pair.className='grid';
+ widths.forEach((w,i)=>{
+ const fig=node('figure','',pair),caption=(i+1)+'  /  '+w+' CSS px',img=new Image();
+ node('figcaption',caption,fig);img.alt=caption;img.src=images[i];fig.append(img);
+ const a=node('a',t('Save ','సేవ్ చేయండి ')+w+' px PNG',$('files'));a.href=images[i];a.download=(sample?'sample-':'')+'screen-'+w+'.png';out.push('!['+caption+']('+a.download+')');
+ a.onclick=e=>{if(!approved())e.preventDefault()};
+ });
+ markdown=out.join('\n\n')+'\n';
+}
+function approved(){
+ if(sample||$('verified').checked)return true;
+ notice('Confirm permission and review the evidence before export.');$('verified').focus();return false;
+}
+$('verified').onchange=()=>notice();
+$('print').onclick=async()=>{
+ if(!approved())return;
+ try{await Promise.all(all('#preview img').map(img=>img.decode()));await document.fonts.ready}
+ catch{notice('An image could not be printed. Replace it and try again.');return}
+ const old=document.title;document.title=(sample?'sample-':'')+'mobile-check';window.print();document.title=old;
+};
+$('md').onclick=()=>{
+ if(!approved())return;
+ const a=node('a','');a.href=URL.createObjectURL(new Blob([markdown],{type:'text/markdown;charset=utf-8'}));a.download=(sample?'sample-':'')+'mobile-check.md';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ $('state').textContent='Save both PNGs beside the Markdown file.';
+};
+function mock(w){
+ const c=document.createElement('canvas');c.width=w*2;c.height=1120;
+ const g=c.getContext('2d');g.scale(2,2);
+ const rect=(x,y,ww,h,color)=>{g.fillStyle=color;g.fillRect(x,y,ww,h)};
+ const write=(s,y,sz,color='#17223a',x=24)=>{g.fillStyle=color;g.font='bold '+sz+'px system-ui';g.fillText(s,x,y,w-48)};
+ rect(0,0,w,560,'#faf7ee');rect(0,0,w,43,'#212442');write('ILLUSTRATION   /   '+w+' PX',28,13,'#fff');
+ write('Garden Heights',90,25);write('3 BHK   /   FLOOR PLANS',120,12,'#536278');
+ rect(24,143,w-48,120,'#ddd5ce');rect(36,155,(w-108)/2,96,'#fff');rect((w-108)/2+48,155,(w-60)/2,44,'#fff');rect((w-108)/2+48,211,(w-60)/2,40,'#fff');
+ write('Sky  ·  ₹1.47 Cr',308,22);rect(24,340,w-48,117,'#e4e0ff');
+ write('ENQUIRY DRAFT',370,12,'#5543d8',40);write('Sky  ·  ₹1,47,20,000',413,19,'#202447',40);
+ write('SAMPLE   /   UNSENT',516,12,'#645b74');
+ return c.toDataURL('image/png')
+}
+function reset(demo=false,focus=true){
+ if(dirty&&focus&&!confirm(demo?'Replace all entries with a fictional sample?':'Clear the current draft and images?'))return;
+ $('draft').reset();$('verified').checked=false;issueID=0;$('add').disabled=false;
+ ['preview','findings','files'].forEach(id=>$(id).replaceChildren());markdown='';
+ all('[aria-invalid]').forEach(el=>{el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby')});
+ const d=new Date();$('date').max=new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+ widthDefaults.forEach((w,i)=>setImage(i,demo?mock(w):null));
+ sample=demo;$('demoBadge').hidden=!demo;$('confirmRow').hidden=demo;
+ if(demo){
+ const data={project:'Garden Heights · Fictional',url:'https://example.org/flats',date:'2025-04-12',task:'Compare the Sky price with its enquiry draft. Stop before sending.',expected:'Buyers can verify the full rupee amount before starting an enquiry.',steps:'Open Floor plans.\nSelect Sky.\nCompare the displayed price with the unsent enquiry draft.',browser:'Illustration of Chromium touch emulation, portrait at 100% zoom',obs0:'The plan shows ₹1.47 Cr. The draft shows ₹1,47,20,000.',obs1:'Both labels fit. The plan still shows only the rounded figure.'};
+ Object.entries(data).forEach(([k,v])=>$(k).value=v);
+ const issue=addIssue();['The short price hides ₹20,000 of detail. A buyer may mistake rounding for a change in price.','Clarity','Both views','Steps 1–3, twice in two mock runs per width.','Show the exact rupee amount beside the short price.','Pick Sky at each width. Check that ₹1,47,20,000 is visible on both screens.'].forEach((x,i)=>issue[i].value=x);
+ }
+ dirty=demo;$('state').textContent='';if(demo)render();show(demo?2:0,focus)
+}
+$('demo').onclick=()=>reset(true);$('clear').onclick=()=>reset(false);
+window.addEventListener('pagehide',()=>reset(false,false));
+reset(false,false);
+</script>
+</body></html>
