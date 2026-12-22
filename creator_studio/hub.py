@@ -275,6 +275,10 @@ def render_earning_command_hub() -> None:
         "workbench.html",
         "text/html",
     )
+    st.link_button(
+        "Mayankshah · Video reference and timed notes",
+        "https://skillupdateupdate-ctrl.github.io/clinicalos-clinic-kit/creator-studio/sixfold.html#mayankshah",
+    )
     sixfold = Path(__file__).with_name("sixfold.html").read_text(encoding="utf8")
     st.link_button(
         "Sixfold Studio · English / తెలుగు",
