@@ -1,3 +1,4 @@
+import shutil
 from pathlib import Path
 from typing import Iterator
 
@@ -29,3 +30,32 @@ def rag() -> Iterator[HybridRAG]:
     db = HybridRAG()
     yield db
     db.db.close()
+
+
+@pytest.fixture
+def headless_page():
+    """Only a missing browser or a blocked launch can skip a browser check."""
+    exe = next(
+        (p for name in ("google-chrome", "chromium", "chromium-browser")
+         if (p := shutil.which(name))),
+        None,
+    )
+    if not exe:
+        pytest.skip("Headless Chromium unavailable")
+    from playwright.sync_api import Error, sync_playwright
+
+    with sync_playwright() as engine:
+        try:
+            browser = engine.chromium.launch(executable_path=exe, timeout=15000)
+        except Error as error:
+            reason = str(error).casefold()
+            if any(marker in reason for marker in (
+                "operation not permitted", "permission denied", "no usable sandbox",
+                "cannot open shared object file", "failed to move to new namespace",
+            )):
+                pytest.skip("Environment blocks headless Chromium startup")
+            raise
+        try:
+            yield browser.new_page(offline=True)
+        finally:
+            browser.close()

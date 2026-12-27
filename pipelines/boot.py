@@ -1,6 +1,10 @@
 """Only public feed material can enter the process-wide cache."""
 
 import asyncio
+import html
+import re
+import ssl
+from pathlib import Path
 import os
 import threading
 import time
@@ -26,7 +30,10 @@ class Collector(Intelligence):
 
 async def fetch(transport: httpx.AsyncBaseTransport | None = None) -> list[tuple]:
     async with httpx.AsyncClient(
-        transport=transport, timeout=4, trust_env=False
+        transport=transport,
+        timeout=4,
+        trust_env=True,
+        verify=ssl.create_default_context(),
     ) as client:
         collector = Collector(client)
         try:
@@ -61,10 +68,47 @@ def snapshot() -> Snapshot:
     return Snapshot()
 
 
+def daily_snapshot() -> list[tuple]:
+    """Use only dated source links from the last committed public briefings."""
+    daily = Path(__file__).resolve().parents[1] / "outputs" / "daily"
+    saved = {}
+    for path in sorted(daily.glob("*_briefing.md"), reverse=True)[:4]:
+        try:
+            text = path.read_text(encoding="utf8")
+        except OSError:
+            continue
+        for title, source in re.findall(
+            r"^    ([^\n]+)\n\n    (https://[^\s]+)$", text, re.M
+        ):
+            title, source = html.unescape(title), html.unescape(source)
+            if not re.match(
+                r"https://(?:pubmed.ncbi.nlm.nih.gov|(?:www[.])?bbc[.](?:co[.]uk|com)|nvd[.]nist[.]gov)/",
+                source,
+            ):
+                continue
+            saved.setdefault(
+                source,
+                ("Archive " + path.stem[:10], title[:350], source[:1000], title, 0.0),
+            )
+    return list(saved.values())
+
+
 @st.cache_data(ttl=1800, max_entries=1, show_spinner=False)
 def refresh_public_feeds() -> tuple[list[tuple], list[str], float]:
     rows = [] if os.environ.get("MANAS_OFFLINE") == "1" else asyncio.run(fetch())
-    return (*snapshot().merge(rows), time.time())
+    merged, cached = snapshot().merge(rows)
+    if not merged:
+        archive = daily_snapshot()
+        if len(archive) >= 3:
+            return archive, ["Daily archive · dated references"], time.time()
+        from core.genesis_evolver import REFERENCE
+
+        return (
+            REFERENCE,
+            ["Built-in reference material · no live connection"],
+            time.time(),
+        )
+    return merged, cached, time.time()
 
 
 def install(lake: Lakehouse, rows: list[tuple]) -> None:

@@ -66,13 +66,13 @@ def test_real_presets() -> None:
 
     at = AppTest.from_file(app.__file__, default_timeout=30).run()
     assert at.selectbox[0].options == PRESETS
-    at.button[0].click().run()
+    next(b for b in at.button if b.label == "Audit dataset").click().run()
     assert len(at.get("download_button")) >= 3 and not at.error
     for option in PRESETS[1:]:
         at.selectbox[0].select(option).run()
         assert not at.error and not at.exception
         if option == PRESETS[1]:
-            at.button[0].click().run()
+            next(b for b in at.button if b.label == "Generate hooks").click().run()
             assert (
                 sum(
                     t.value.startswith(tuple(f"{i}. " for i in range(1, 6)))

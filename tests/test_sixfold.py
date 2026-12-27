@@ -71,12 +71,8 @@ out.arrayBuffer().then(b=>require('node:fs').writeFileSync('draft.zip',new Uint8
         assert json.loads(z.read("06-MANAS.json"))["fields"]["duration"] == "34.5"
 
 
-def test_offline_pages(tmp_path):
+def test_offline_pages(tmp_path, headless_page):
     """Launch a fresh local profile. Subframes set real CSS widths below browser minima."""
-    chrome = next((p for n in ("google-chrome", "chromium", "chromium-browser")
-                   if (p := shutil.which(n))), None)
-    if not chrome:
-        pytest.skip("Desktop Chromium needed")
     runner = tmp_path / "runner.html"
     runner.write_text('<!doctype html><html><head><meta charset="utf-8"></head><body>'
                       + '<iframe id="studio" srcdoc="' + html.escape(STUDIO) + '"></iframe>'
@@ -156,12 +152,8 @@ window.onload=()=>{
  }catch(e){out.textContent='FAIL '+String(e)+' '+(e.stack||'').slice(0,400)}
 };
 </script></body></html>""", encoding="utf-8")
-    result = subprocess.run(
-        [chrome, "--headless", "--disable-gpu", "--disable-background-networking",
-         "--no-first-run", f"--user-data-dir={tmp_path / 'chrome'}",
-         "--virtual-time-budget=6000", "--dump-dom", runner.as_uri()],
-        cwd=tmp_path, capture_output=True, text=True, timeout=65,
-    )
-    status = re.search(r'<output id="out">(.*?)</output>', result.stdout, re.DOTALL)
-    assert status, result.stderr[-700:]
-    assert status.group(1) == "PASS", html.unescape(status.group(1))
+    # Use the browser's document API to avoid file-origin and profile directory
+    # restrictions. Both frames are inline, and the offline test needs no network.
+    headless_page.set_content(runner.read_text("utf-8"), wait_until="load")
+    status = headless_page.locator("#out").inner_text()
+    assert status == "PASS", status

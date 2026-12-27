@@ -24,7 +24,7 @@ def sample(n: int = 120) -> pd.DataFrame:
             "arm": [" Control " if i % 2 else "TREATMENT" for i in range(n)],
             "age": ["48 yrs", "N/A", "230"][:n]
             + list(rng.integers(22, 80, max(n - 3, 0))),
-            "BP": ["142/90"] + list(f"{a}/80" for a in rng.integers(100, 145, n - 1)),
+            "BP": ["142/90"] + [f"{a}/80" for a in rng.integers(100, 145, n - 1)],
             "response": rng.normal(50, 6, n) + np.arange(n) % 2 * 3,
         }
     )
@@ -32,16 +32,23 @@ def sample(n: int = 120) -> pd.DataFrame:
 
 def read(data: bytes, name: str) -> pd.DataFrame:
     f = io.BytesIO(bounded(data))
-    if name.lower().endswith(".xlsx"):
+    if name.lower().endswith((".xls", ".xlsx")) and zipfile.is_zipfile(f):
         with zipfile.ZipFile(f) as z:
-            if sum(i.file_size for i in z.infolist()) > 60000000:
+            if (
+                len(z.infolist()) > 2000
+                or sum(i.file_size for i in z.infolist()) > 60000000
+            ):
                 raise ValueError("Workbook expands beyond limit")
     if name.lower().endswith((".xls", ".xlsx")):
-        df = pd.read_excel(f, keep_default_na=False)
+        f.seek(0)
+        df = pd.read_excel(f, keep_default_na=False, dtype=object)
     else:
-        df = pd.read_csv(f, encoding="utf-8-sig", keep_default_na=False)
+        df = pd.read_csv(f, encoding="utf-8-sig", keep_default_na=False, dtype=str)
     if df.empty or df.size > 1000000:
         raise ValueError("Need 1 to 1 million cells")
+    df.columns = [str(c).strip() for c in df.columns]
+    if not all(df.columns) or not df.columns.is_unique:
+        raise ValueError("Use named, distinct columns.")
     return df
 
 
@@ -53,7 +60,14 @@ def clean(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
         raw = original.astype("string").str.strip()
         s = raw.mask(raw.str.lower().isin(["", "n/a", "na", "null", "-", "unknown"]))
         bp = s.str.extract(r"^(\d{2,3})\s*/\s*(\d{2,3})$")
-        if bp[0].notna().any() and bp[0].count() >= 0.7 * s.count():
+        bp_label = re.search(
+            r"(?:^|[^a-z])(?:bp|blood[ _-]?pressure)(?:$|[^a-z])",
+            str(col),
+            re.IGNORECASE,
+        )
+        if bp_label and bp[0].notna().any() and bp[0].count() >= 0.7 * s.count():
+            if any(str(col) + suffix in df.columns for suffix in ("_sys", "_dia")):
+                raise ValueError("Rename colliding blood pressure columns")
             for i, suffix in enumerate(["_sys", "_dia"]):
                 out[str(col) + suffix] = pd.to_numeric(bp[i]).astype(float)
             for idx, val in original.items():
@@ -74,14 +88,30 @@ def clean(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
         numeric = (
             nums.count() > 0
             and nums.count() >= 0.7 * s.count()
-            and not re.search(r"(^id$|_id$|phone|pin.?code)", str(col), re.I)
+            and not re.search(r"(^id$|_id$|phone|pin.?code)", str(col), re.IGNORECASE)
         )
-        if numeric and len(units) > 1:
+        if numeric and (len(units) > 1 or "%" in units and (parsed[1] == "").any()):
             raise ValueError(f"Standardise mixed units in {col} first")
-        out[col] = nums if numeric else s.str.casefold()
+        if numeric:
+            out[col] = nums.where(np.isfinite(nums))
+            nums = out[col]
+        elif re.search(r"(^id$|_id$|phone|pin.?code)", str(col), re.IGNORECASE):
+            out[col] = s
+        else:
+            out[col] = s.str.casefold()
         if numeric:
             q1, q3 = nums.quantile([0.25, 0.75])
             flagged = (nums < q1 - 1.5 * (q3 - q1)) | (nums > q3 + 1.5 * (q3 - q1))
+            if re.fullmatch("age(?:[ _](?:years|yrs))?", str(col), re.IGNORECASE):
+                for index in nums[(nums < 0) | (nums > 125)].index:
+                    log.append(
+                        (
+                            index,
+                            col,
+                            str(original.at[index]),
+                            "Check age range and units · retained",
+                        )
+                    )
         for i, v in original.items():
             value = out.at[i, col]
             if pd.isna(value) or str(v) != str(value):
@@ -145,7 +175,7 @@ def demographics(df: pd.DataFrame) -> list[str]:
         if re.fullmatch(
             r"age(?:[ _](?:years|yrs))?|sex|gender|bmi|height|weight|BP_sys|BP_dia|smoking|residence|occupation|ethnicity",
             str(c),
-            re.I,
+            re.IGNORECASE,
         )
     ]
 
@@ -307,7 +337,8 @@ def analyze(df: pd.DataFrame, x: str, y: str) -> tuple[dict[str, Any], Figure]:
         return p > 0.05
 
     if len(numeric) == 2:
-        param = all([normal(d[c].to_numpy(), str(c)) for c in (x, y)])
+        normality = [normal(d[c].to_numpy(), str(c)) for c in (x, y)]
+        param = all(normality)
         name, fn = (
             ("Pearson", stats.pearsonr) if param else ("Spearman", stats.spearmanr)
         )
@@ -350,7 +381,8 @@ def analyze(df: pd.DataFrame, x: str, y: str) -> tuple[dict[str, Any], Figure]:
             if len(a) > 1
         ]
         arrays = list(groups.values())
-        param = all([normal(a, k) for k, a in groups.items()])
+        normality = [normal(a, k) for k, a in groups.items()]
+        param = all(normality)
         equal = info["Levene p"] = float(stats.levene(*arrays).pvalue)
         if len(groups) == 2:
             name, res = (
@@ -403,7 +435,7 @@ def chapter(
     baseline_columns: list[str] | None = None,
 ) -> bytes:
     if not isinstance(info, AnalysisResult):
-        raise ValueError("Pass the original result from analyze()")
+        raise TypeError("Supply the original result from analyze()")
     df = info.frame
     x, y = info["variables"]
     if "Group descriptives" in info and pd.api.types.is_numeric_dtype(df[x]):
@@ -414,6 +446,12 @@ def chapter(
     doc.add_paragraph(
         f"Exploratory independent-observation analysis using {info['test']}. Complete cases only. Two-sided where applicable, α = .05. Shapiro–Wilk screens full numeric samples. Its p-value is approximate and may be inaccurate above 5,000 observations. Levene screens multi-group variance equality. Sparse contingency tables use Fisher inference. Cleaning log entries: {len(audit)}. IQR flags retained."
     )
+    if not audit.empty and "change" in audit:
+        flags = audit["change"].astype(str).str.contains(r"retained|invalid BP")
+        if flags.any():
+            doc.add_paragraph(
+                f"Data quality caution · {int(flags.sum())} audit entries flag outliers, implausible ranges or invalid pressure readings. Check the cleaning log against source records before using these exploratory results."
+            )
     selected = demographics(df) if baseline_columns is None else baseline_columns
     baseline(
         doc,
@@ -569,3 +607,126 @@ def pump(dose_mcg_kg_min: float, kg: float, mg: float, final_ml: float) -> float
     if not all(math.isfinite(v) and v > 0 for v in (dose_mcg_kg_min, kg, mg, final_ml)):
         raise ValueError("Positive finite inputs required")
     return dose_mcg_kg_min * kg * 60 * final_ml / (mg * 1000)
+
+
+def qtc(qt_ms: float, rr_ms: float) -> dict[str, float]:
+    """Correct measured QT using RR in seconds. Assumes regular rhythm."""
+    if not (0 < qt_ms < rr_ms <= 5000):
+        raise ValueError("Use a positive QT shorter than RR, both in milliseconds.")
+    rr = rr_ms / 1000
+    return {
+        "Rate (beats/min)": round(60 / rr, 1),
+        "Bazett QTc (ms)": round(qt_ms / math.sqrt(rr), 1),
+        "Fridericia QTc (ms)": round(qt_ms / rr ** (1 / 3), 1),
+    }
+
+
+def icu_reference(sbp: int, dbp: int, pao2: int, fio2_percent: int) -> dict[str, float]:
+    """Educational approximations for a resting, regular pulse."""
+    if not (0 < dbp < sbp < 400 and 0 < pao2 <= 760 and 21 <= fio2_percent <= 100):
+        raise ValueError("Check the pressure values and inspired oxygen percentage.")
+    return {
+        "Pulse pressure (mmHg)": sbp - dbp,
+        "Estimated MAP (mmHg)": round(dbp + (sbp - dbp) / 3, 1),
+        "PaO₂ / FiO₂ (mmHg)": round(pao2 * 100 / fio2_percent, 1),
+    }
+
+
+VIGNETTES = ("ABG", "QTc", "ICU", "Pharmacology", "Pathology", "Immunology")
+
+
+def vignette(subject: str, variant: int = 0) -> dict[str, Any]:
+    """Generate one four-choice educational case, with an auditable key."""
+    if subject not in VIGNETTES or not 0 <= variant < 100:
+        raise ValueError("Choose a listed topic and a case number from 0 to 99.")
+    index = VIGNETTES.index(subject)
+    age = 24 + variant % 46
+    rng = np.random.default_rng(variant * 10 + index)
+    if subject == "ABG":
+        bicarb = 8 + variant % 12
+        answer = 1.5 * bicarb + 8
+        stem = (
+            f"A {age}-year-old adult has primary metabolic acidosis. "
+            f"HCO₃⁻ is {bicarb} mmol/L. What is the midpoint of the expected PaCO₂ range?"
+        )
+        options = [f"{answer + offset:g} mmHg" for offset in (0, 6, -6, 12)]
+        reason = f"Winter’s formula gives 1.5 × {bicarb} + 8 = {answer:g} mmHg, with a range of ±2 mmHg."
+    elif subject == "QTc":
+        qt, rr = 340 + 10 * (variant % 7), 640 + 40 * (variant % 9)
+        answer = qtc(qt, rr)["Bazett QTc (ms)"]
+        stem = (
+            f"A {age}-year-old adult has a regular sinus rhythm, a QT of {qt} ms "
+            f"and an RR of {rr} ms. Estimate the Bazett QTc."
+        )
+        options = [f"{answer + offset:.1f} ms" for offset in (0, -25, 25, 50)]
+        reason = f"Divide {qt} ms by the square root of {rr / 1000:g} seconds. Bazett correction can be unreliable at extreme rates."
+    elif subject == "ICU":
+        pa, fi = 75 + variant % 21, 30 + 5 * (variant % 8)
+        answer = icu_reference(120, 80, pa, fi)["PaO₂ / FiO₂ (mmHg)"]
+        stem = (
+            f"A {age}-year-old adult has a PaO₂ of {pa} mmHg "
+            f"on {fi}% inspired oxygen. What is the P/F ratio?"
+        )
+        options = [f"{answer + offset:.1f} mmHg" for offset in (0, -50, 50, 100)]
+        reason = f"Convert inspired oxygen to a fraction. {pa} / {fi / 100:g} ≈ {answer:.1f} mmHg. This ratio alone cannot establish a diagnosis."
+    else:
+        from core.hybrid_rag import DECK
+
+        cohorts = {
+            "Pharmacology": [
+                (
+                    1,
+                    "An adult reports a new dry cough after starting an ACE inhibitor. What mechanism may explain it?",
+                    [
+                        "Reduced bradykinin breakdown",
+                        "Histamine blockade",
+                        "Higher aldosterone",
+                        "Increased bradykinin breakdown",
+                    ],
+                ),
+                (
+                    4,
+                    "During an ACE inhibition tutorial, which structure should a student mark as preferentially dilated?",
+                    [
+                        "Efferent arteriole",
+                        "Afferent arteriole",
+                        "Glomerular basement membrane",
+                        "Renal capsule",
+                    ],
+                ),
+            ],
+            "Pathology": [
+                (
+                    6,
+                    "A student reviews tissue from an established cerebral infarct. Which form of necrosis is most likely?",
+                    ["Liquefactive", "Fat", "Fibrinoid", "Caseous"],
+                ),
+                (
+                    5,
+                    "A section from a myocardial infarct shows dead cells with preserved outlines. What is the pattern?",
+                    ["Coagulative", "Fat", "Fibrinoid", "Caseous"],
+                ),
+            ],
+            "Immunology": [
+                (
+                    11,
+                    "A newborn has antibodies transferred across the placenta. Which class predominates?",
+                    ["IgG", "IgM", "IgA", "IgE"],
+                ),
+                (
+                    13,
+                    "A student examines mast cell activation in an immediate allergic response. Which antibody is most relevant?",
+                    ["IgE", "IgM", "IgA", "IgD"],
+                ),
+            ],
+        }[subject]
+        card, stem, options = cohorts[variant % len(cohorts)]
+        reason = f"{DECK[card].answer} Review source · {DECK[card].source}"
+    order = list(rng.permutation(4))
+    return {
+        "subject": subject,
+        "case": stem,
+        "options": [options[i] for i in order],
+        "answer": "ABCD"[order.index(0)],
+        "explanation": reason,
+    }

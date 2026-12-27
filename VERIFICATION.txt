@@ -1,139 +1,23 @@
-MANAS-CIEL OS v3.1 · Python 3.12 · Linux
-No broken requirements found.
-Local Streamlit health ok. Public feed tests use controlled network responses.
-============================= test session starts ==============================
-platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- python
-cachedir: .pytest_cache
-rootdir: .
-configfile: pyproject.toml
-plugins: asyncio-1.5.0, anyio-4.16.0
-asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
-collecting ... collected 53 items
+MANAS-CIEL OS v5.0 · GENESIS APEX
+Release checks on Linux with Python 3.12 and Streamlit 1.69
 
-tests/test_guided.py::test_directory PASSED                              [  1%]
-tests/test_guided.py::test_snapshot PASSED                               [  3%]
-tests/test_guided.py::test_headline PASSED                               [  5%]
-tests/test_guided.py::test_docs PASSED                                   [  7%]
-tests/test_guided.py::test_real_presets PASSED                           [  9%]
-tests/test_guided.py::test_personal_locked PASSED                        [ 11%]
-tests/test_online_ops.py::test_exports[Invoice-MD/MS thesis biostatistics and data cleaning] PASSED [ 13%]
-tests/test_online_ops.py::test_exports[Invoice-EdTech clinical vignette MCQ curation] PASSED [ 15%]
-tests/test_online_ops.py::test_exports[Invoice-Authorized AppSec and API security review] PASSED [ 16%]
-tests/test_online_ops.py::test_exports[Proposal-MD/MS thesis biostatistics and data cleaning] PASSED [ 18%]
-tests/test_online_ops.py::test_exports[Proposal-EdTech clinical vignette MCQ curation] PASSED [ 20%]
-tests/test_online_ops.py::test_exports[Proposal-Authorized AppSec and API security review] PASSED [ 22%]
-tests/test_online_ops.py::test_payout[PayPal international-4.70] PASSED  [ 24%]
-tests/test_online_ops.py::test_payout[Gumroad direct + card-13.70] PASSED [ 26%]
-tests/test_online_ops.py::test_payout[Gumroad Discover-30.00] PASSED     [ 28%]
-tests/test_online_ops.py::test_payout[Instamojo standard-5] PASSED       [ 30%]
-tests/test_online_ops.py::test_payout[Instamojo digital goods-8] PASSED  [ 32%]
-tests/test_online_ops.py::test_ledger PASSED                             [ 33%]
-tests/test_online_ops.py::test_portfolio PASSED                          [ 35%]
-tests/test_online_ops.py::test_service_screen PASSED                     [ 37%]
-tests/test_online_ops.py::test_owner_gate PASSED                         [ 39%]
-tests/test_online_ops.py::test_public_config PASSED                      [ 41%]
-tests/test_v2_production.py::test_deck PASSED                            [ 43%]
-tests/test_v2_production.py::test_thesis PASSED                          [ 45%]
-tests/test_v2_production.py::test_other_charts PASSED                    [ 47%]
-tests/test_v2_production.py::test_bilingual PASSED                       [ 49%]
-tests/test_wave1_kernel.py::test_router PASSED                           [ 50%]
-tests/test_wave1_kernel.py::test_pdf PASSED                              [ 52%]
-tests/test_wave1_kernel.py::test_parquet PASSED                          [ 54%]
-tests/test_wave1_kernel.py::test_loop PASSED                             [ 56%]
-tests/test_wave1_kernel.py::test_invalid_json_to_ollama PASSED           [ 58%]
-tests/test_wave1_kernel.py::test_url_and_graph PASSED                    [ 60%]
-tests/test_wave1_kernel.py::test_tools_and_grounding PASSED              [ 62%]
-tests/test_wave2_swarms.py::test_clean PASSED                            [ 64%]
-tests/test_wave2_swarms.py::test_more_stats PASSED                       [ 66%]
-tests/test_wave2_swarms.py::test_media PASSED                            [ 67%]
-tests/test_wave2_swarms.py::test_deadline PASSED                         [ 69%]
-tests/test_wave2_swarms.py::test_security PASSED                         [ 71%]
-tests/test_wave2_swarms.py::test_etl PASSED                              [ 73%]
-tests/test_wave2_swarms.py::test_excel_pearson_chi PASSED                [ 75%]
-tests/test_wave2_swarms.py::test_feed_failure PASSED                     [ 77%]
-tests/test_wave3_autopilot.py::test_daily PASSED                         [ 79%]
-tests/test_wave3_autopilot.py::test_bot PASSED                           [ 81%]
-tests/test_wave3_autopilot.py::test_app PASSED                           [ 83%]
-tests/test_wave4_chaos_and_cli.py::test_bad_input[] PASSED               [ 84%]
-tests/test_wave4_chaos_and_cli.py::test_bad_input[a,b\n] PASSED          [ 86%]
-tests/test_wave4_chaos_and_cli.py::test_bad_input[\xff\xfe] PASSED       [ 88%]
-tests/test_wave4_chaos_and_cli.py::test_limit PASSED                     [ 90%]
-tests/test_wave4_chaos_and_cli.py::test_speed PASSED                     [ 92%]
-tests/test_wave4_chaos_and_cli.py::test_timeout PASSED                   [ 94%]
-tests/test_wave4_chaos_and_cli.py::test_cli PASSED                       [ 96%]
-tests/test_wave4_chaos_and_cli.py::test_settings PASSED                  [ 98%]
-tests/test_wave4_chaos_and_cli.py::test_bad_table PASSED                 [100%]
+• pytest -v completed with 235 passing tests, zero failures and zero skips.
+  The local anyio pytest plugin emitted a deprecation warning.
+• Python compileall and pip check passed. Headless Streamlit returned ok.
+• Chromium exercised Telugu and English routing with simulated recognition
+  events, a single mouse pad on reruns, the offline editor and six MedVisual modes.
+• Public files were built from templates. The kit contains only the ten
+  allowlisted source, configuration, launcher and documentation files.
+• The automated network tests use controlled responses, including 429 and
+  timeout failover. A separate public feed refresh returned 27 signals.
 
-============================= 53 passed in 32.82s ==============================
-altair==6.4.0
-annotated-types==0.8.0
-anyio==4.16.0
-attrs==26.1.0
-beautifulsoup4==4.15.0
-certifi==2026.11.20
-charset-normalizer==3.5.3
-click==8.5.1
-cloudpickle==3.1.3
-contourpy==1.4.0
-cvss==3.6
-cycler==0.12.1
-defusedxml==0.7.1
-duckdb==2.0.1
-et_xmlfile==2.0.0
-fonttools==4.69.1
-h11==0.16.0
-httpcore==1.0.9
-httpx==0.29.0
-idna==3.22
-iniconfig==2.3.1
-itsdangerous==2.2.0
-Jinja2==3.1.6
-joblib==1.6.0
-jsonschema==4.26.0
-jsonschema-specifications==2025.9.1
-kiwisolver==1.5.1
-lxml==6.2.1
-MarkupSafe==3.0.4
-matplotlib==3.11.2
-narwhals==2.31.0
-numpy==2.5.5
-openpyxl==3.1.5
-packaging==26.4
-pandas==2.3.3
-pillow==13.0.0
-plotly==7.2.0
-pluggy==1.7.0
-protobuf==7.37.0
-pyarrow==26.0.1
-pydantic==2.14.4
-pydantic-settings==2.16.4
-pydantic_core==2.50.5
-pydeck==0.9.4
-Pygments==2.21.0
-pyparsing==3.3.3
-pypdf==7.3.1
-pytest==9.2.0
-pytest-asyncio==1.5.0
-python-dateutil==4.0.0
-python-docx==1.2.0
-python-dotenv==1.2.4
-python-multipart==0.0.34
-pytz==2026.6
-referencing==0.37.0
-reportlab==5.1.3
-requests==2.34.2
-rpds-py==2026.9.1
-scikit-learn==1.10.0
-scipy==1.18.1
-soupsieve==4.1.5
-starlette==1.10.0
-streamlit==1.68.0
-threadpoolctl==3.8.0
-typing-inspection==0.4.5
-typing_extensions==4.16.0
-tzdata==2026.6
-urllib3==2.8.0
-uvicorn==0.56.0
-watchdog==7.1.1
-websockets==17.4
-xlrd==2.0.2
+Scope of the checks
+
+Real speech, Windows focus restoration, SendInput and Windows memory use need
+physical-device checks. No credentials or paid inference were used to test
+the providers. Free tiers, hosted uptime and future prices are not guaranteed.
+Only the user can opt into Puter billing. The quota bar shows usable routes.
+The medical workflow generates educational drafts and animated storyboards.
+It does not verify medical facts or guarantee monetization, rights or compliance.
+A specific October 2026 NMC rule could not be confirmed. See README.md for
+official references and review the final material before publication.

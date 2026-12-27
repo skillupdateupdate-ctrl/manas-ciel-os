@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://skillupdateupdate-ctrl.github.io/manas-ciel-os/sitemap.xml

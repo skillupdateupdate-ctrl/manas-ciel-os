@@ -1,4 +1,4 @@
-name: Kernel checks
+name: Genesis Apex checks
 on: [push, pull_request]
 permissions:
   contents: read
@@ -13,5 +13,16 @@ jobs:
           cache: pip
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
       - run: 'python -m pip install --only-binary=:all: -r requirements.txt'
-      - run: python -m compileall -q app.py personal_app.py cli.py agents pipelines bot core tests
+      - run: python -m compileall -q app.py personal_app.py cli.py agents pipelines bot core creator_studio laptop_kit tests
+      - run: python -m pip install "playwright>=1.50,<2"
       - run: pytest -v
+      - name: Check committed static calculators
+        run: |
+          python -m pipelines.build_public
+          git diff --exit-code -- docs
+      - name: Check Streamlit readiness
+        run: |
+          streamlit run app.py --server.headless true --server.address 127.0.0.1 &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8501/_stcore/health | grep ok

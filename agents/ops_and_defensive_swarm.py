@@ -9,6 +9,7 @@ from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
+import pandas as pd
 from cvss import CVSS3
 from dateutil.relativedelta import relativedelta
 from defusedxml.ElementTree import fromstring
@@ -221,16 +222,17 @@ class OnlineEmpireOps:
 
     @staticmethod
     def outreach(service: str, recipient: str, sender: str) -> dict[str, str]:
+        thesis, vignettes, appsec = SERVICES
         pitch, question = {
-            list(SERVICES)[0]: (
+            thesis: (
                 "I help PG researchers document data cleaning and interpret statistical results for MD/MS theses.",
                 "Would a short analysis plan for your research question help?",
             ),
-            list(SERVICES)[1]: (
+            vignettes: (
                 "I create original clinical vignette MCQs with referenced explanations for medical learning platforms.",
                 "Could I send a sample aligned to your next module?",
             ),
-            list(SERVICES)[2]: (
+            appsec: (
                 "I review API documentation and access policies under written authorization.",
                 "Would a sample remediation report help your team evaluate the scope?",
             ),
@@ -298,7 +300,7 @@ def secrets(data: str) -> list[str]:
                 v / len(word) * math.log2(v / len(word)) for v in Counter(word).values()
             )
             if entropy >= 4.2 or re.search(
-                "api.?key|secret|token|password", line, re.I
+                "api.?key|secret|token|password", line, re.IGNORECASE
             ):
                 flags.append(f"Line {i}: possible credential [REDACTED]")
                 break
@@ -357,3 +359,162 @@ CPC Order XXXIX
 - For ex parte relief immediately supply required pleadings, affidavits and documents.
 - File compliance affidavit same or next day. Track rule 3A disposal effort within 30 days.
 """
+
+
+def reverify(frame: pd.DataFrame, column: str = "confidence") -> pd.DataFrame:
+    """Select uncertain rows in their original order. Unknown scores need review too."""
+    if column not in frame or not frame.columns.is_unique:
+        raise ValueError("Choose a unique confidence column.")
+    raw = frame[column].astype("string").str.strip()
+    percent = raw.str.endswith("%", na=False)
+    scores = pd.to_numeric(raw.str.removesuffix("%").str.strip(), errors="coerce")
+    scores = scores.astype("Float64")
+    scores = scores.where(~percent, scores / 100)
+    valid = scores.between(0, 1).fillna(False)
+    keep = (~valid) | (scores < 0.75)
+    return frame.loc[keep].copy()
+
+
+STAGES = (
+    "Qualified",
+    "Brief received",
+    "Quoted",
+    "Approved",
+    "Delivered",
+    "Paid",
+    "Closed",
+)
+
+
+def ugc_quote(
+    campaign: str,
+    creator_rate: str,
+    currency: str = "INR",
+    stage: str = "Qualified",
+) -> dict[str, str]:
+    """Commission comes out of the gross client fee. Preserve the creator's agreed net."""
+    campaign = " ".join(campaign.split())
+    try:
+        rate = Decimal(creator_rate)
+    except (TypeError, ValueError, ArithmeticError) as exc:
+        raise ValueError("Use a numeric creator rate.") from exc
+    if (
+        not 1 <= len(campaign) <= 120
+        or currency not in ("USD", "INR")
+        or stage not in STAGES
+        or not rate.is_finite()
+        or not 0 < rate <= 10**7
+        or rate != money(rate)
+    ):
+        raise ValueError("Check campaign, rate, currency and stage.")
+    gross = money(rate / Decimal("0.80"))
+    return {
+        "campaign": campaign,
+        "currency": currency,
+        "stage": stage,
+        "creator_net": str(money(rate)),
+        "commission_20pct": str(gross - money(rate)),
+        "client_fee": str(gross),
+    }
+
+
+def voice_blueprint(provider: str, service: str) -> dict:
+    """A provider-neutral design for a consent-based inbound receptionist."""
+    if provider not in ("Outpero", "Retell") or service not in SERVICES:
+        raise ValueError("Select a listed provider and service.")
+    return {
+        "provider": provider,
+        "deployment": "Design only. Map to current provider fields and verify Telugu support, permissions and cost before activation.",
+        "mode": "inbound_only",
+        "locale": "te-IN",
+        "fallback_locale": "en-IN",
+        "recording": False,
+        "retain_transcripts": False,
+        "service": service,
+        "scope": SERVICES[service][0],
+        "start": "consent",
+        "flow": {
+            "consent": {
+                "say_te": "నమస్కారం. నేను ఏఐ సహాయకుడిని. మీ ప్రశ్న గురించి మాట్లాడటానికి మీకు సమ్మతమేనా?",
+                "say_en": "Hello. I’m an AI assistant. May I help with your service inquiry?",
+                "yes": "brief",
+                "no": "end",
+                "unclear": "handoff",
+            },
+            "brief": {
+                "say_te": "ఏ సేవ కావాలి? వ్యక్తిగత లేదా రోగి వివరాలు చెప్పవద్దు.",
+                "say_en": "Which service do you need? Please omit personal and patient information.",
+                "in_scope": "confirm",
+                "sensitive_or_unclear": "handoff",
+            },
+            "confirm": {
+                "say_te": "మీ అభ్యర్థనను బృందానికి తెలపవచ్చా?",
+                "say_en": "May I relay your request to a team member?",
+                "yes": "handoff",
+                "no": "end",
+            },
+            "handoff": {"action": "offer_human_transfer", "unavailable": "end"},
+            "end": {"action": "end_call"},
+        },
+        "rules": [
+            "Honor a stop request at any time.",
+            "Never collect identifiers, credentials, medical details or payment information.",
+            "Offer a human on request. Do not promise prices, availability or outcomes.",
+        ],
+    }
+
+
+def statutory_dates(
+    procedure: str,
+    event: date,
+    dispatched: date | None = None,
+    served: date | None = None,
+) -> dict[str, str]:
+    """India, ordinary calendar calculations. Court holidays and exceptions need legal review."""
+    if procedure == "NI Act 138 / 142":
+        if dispatched is None or served is None:
+            raise ValueError("Include dispatch and service dates.")
+        return timeline(event, dispatched, served)
+    if procedure == "BNSS 175(3)":
+        return {
+            "Escalation to SP under 173(4)": event.isoformat(),
+            "Magistrate application": "No fixed waiting period specified in 175(3). Check applicable rules and preserve proof of escalation.",
+            "Evidence": "Attach an affidavit supporting the application. The Magistrate considers the police submission and any inquiry found necessary.",
+        }
+    if procedure == "CPC Order 39":
+        return {
+            "Ex parte injunction": event.isoformat(),
+            "Rule 3(a)": "Immediately deliver or send the required copies by registered post.",
+            "Rule 3(b) compliance affidavit": f"On {event} or on {event + timedelta(days=1)}",
+            "Rule 3A disposal target": str(event + timedelta(days=30)),
+            "Scope": "Court to endeavour to decide the application within 30 days and record reasons for delay. No automatic expiry follows.",
+        }
+    raise ValueError("Select a listed procedure.")
+
+
+CVSS_METRICS = {
+    "AV": (
+        "Attack vector",
+        {"N": "Network", "A": "Adjacent", "L": "Local", "P": "Physical"},
+    ),
+    "AC": ("Attack complexity", {"L": "Low", "H": "High"}),
+    "PR": ("Privileges required", {"N": "None", "L": "Low", "H": "High"}),
+    "UI": ("User interaction", {"N": "None", "R": "Required"}),
+    "S": ("Scope", {"U": "Unchanged", "C": "Changed"}),
+    **{
+        key: (label, {"N": "None", "L": "Low", "H": "High"})
+        for key, label in [
+            ("C", "Confidentiality"),
+            ("I", "Integrity"),
+            ("A", "Availability"),
+        ]
+    },
+}
+
+
+def cvss_vector(metrics: dict[str, str]) -> str:
+    if set(metrics) != set(CVSS_METRICS) or any(
+        metrics[key] not in choices for key, (_, choices) in CVSS_METRICS.items()
+    ):
+        raise ValueError("Select all 8 CVSS v3.1 base metrics.")
+    return "CVSS:3.1/" + "/".join(f"{key}:{metrics[key]}" for key in CVSS_METRICS)

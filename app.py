@@ -1,37 +1,45 @@
 import asyncio
-import io
+import hmac
 import math
-import zipfile
-from datetime import date, timedelta
+import os
+import time
+import tomllib
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
-import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from dotenv import dotenv_values
 
-from agents import autonomous_biostats_scientist as bio
-from agents import ops_and_defensive_swarm as ops
-from agents.viral_media_swarm import (
-    PROFILES,
-    HookScorer,
-    ViralMediaSwarm,
-    bilingual_hooks,
-)
-from core import guided, reading
-from core import creator
+from agents import medvisual_cinema_studio, panels
+from core import creator, guided, reading
+from core import spatial_org_engine as org
 from core.agent_orchestrator import HybridRAG, Lakehouse, ManasOrchestrator
-from core.config import bounded
+from core.config import Settings
+from core.genesis_evolver import daily_gate, hatch, missions, tiles
+from core.laptop_export import kit_zip
+from core.llm_router import LLMRouter
+from core.tool_website_factory import BASE, TOOLS, embedded_ecg
+from core.voice_command_brain import (
+    CARDS,
+    DECKS,
+    HATCH,
+    ROOT,
+    SHORTCUTS,
+    Command,
+    route_command,
+)
+from core.voice_ui import bridge
+from creator_studio.hub import render_earning_command_hub
 from pipelines.boot import install, refresh_public_feeds
+
+state = st.session_state
 
 
 @st.cache_resource
 def resources() -> ManasOrchestrator:
     return ManasOrchestrator(HybridRAG(), Lakehouse())
-
-
-@st.cache_data(max_entries=2, ttl=300)
-def transform(data: bytes, name: str) -> tuple[pd.DataFrame, pd.DataFrame]:
-    return bio.clean(bio.read(data, name) if data else bio.sample())
 
 
 def home(o: ManasOrchestrator) -> None:
@@ -59,11 +67,13 @@ def home(o: ManasOrchestrator) -> None:
         ],
     ):
         col.metric(label, v)
-    briefs = sorted(Path("outputs/daily").glob("*_briefing.md"))
+    command_center(o)
+    briefs = sorted((ROOT / "outputs/daily").glob("*_briefing.md"))
     if briefs:
         with st.expander("Latest scheduled briefing"):
             st.code(briefs[-1].read_text("utf8"), language=None, wrap_lines=True)
-    guided.start(o)
+    with st.expander("Guided projects · sample data and export"):
+        guided.start(o)
     with st.expander("Spreadsheet review · Try a client sample"):
         from core.sheet_review import panel
 
@@ -97,8 +107,13 @@ def vault(o: ManasOrchestrator) -> None:
     file = st.file_uploader("Index document", type=["pdf", "md", "txt", "json"])
     domain = st.text_input("Domain", "Notes")
     if st.button("Index", type="primary") and file:
-        st.success(f"{o.rag.ingest(file.name, file.getvalue(), domain)} new chunks")
-    q = st.text_input("Search the vault")
+        from pypdf.errors import PyPdfError
+
+        try:
+            st.success(f"{o.rag.ingest(file.name, file.getvalue(), domain)} new chunks")
+        except (ValueError, PyPdfError, OSError):
+            st.warning("Use a readable, unencrypted PDF or a valid UTF-8 document.")
+    q = st.text_input("Search the vault", value=state.get("query", ""))
     if q:
         st.dataframe(
             [
@@ -136,374 +151,459 @@ def vault(o: ManasOrchestrator) -> None:
         st.plotly_chart(fig)
 
 
-def lab(o: ManasOrchestrator) -> None:
-    st.warning("De-identified research only. Verify design and assumptions before use.")
-    with st.expander("Night duty · educational reference only"):
-        st.caption(
-            "Verify with qualified staff and local protocol. Never program a pump from this output."
-        )
-        raw = st.text_input("pH, PaCO₂ (mmHg), HCO₃, Na, Cl (mmol/L), albumin (g/dL)")
-        if st.button("Verify ABG"):
-            reading.show_fields(bio.abg(*map(float, raw.split(","))))
-        pump = st.text_input("Ordered mcg/kg/min, weight kg, total mg, final mL")
-        if st.button("Verify arithmetic"):
-            st.text(f"{bio.pump(*map(float, pump.split(','))):.6g} mL/h")
-    with st.expander("Cochran precision and one-proportion power"):
-        values = st.text_input(
-            "Expected fraction, margin, attrition, power, alternative",
-            "0.5,0.05,0.1,0.8,0.6",
-        )
-        if st.button("Estimate sample size"):
-            reading.show_fields(bio.cochran(*map(float, values.split(","))))
-    file = st.file_uploader("CSV or Excel", type=["csv", "xlsx", "xls"])
-    if st.button("Load sample dirty hospital data"):
-        st.session_state.sample = True
-    if not file and not st.session_state.get("sample"):
-        return
-    if file and not file.size:
-        raise ValueError("Empty upload")
-    df, audit = transform(file.getvalue() if file else b"", file.name if file else "")
-    st.dataframe(df.head(100))
-    with st.expander(f"Hygiene report · {len(audit)} events"):
-        st.dataframe(audit.head(200))
-        st.download_button(
-            "Download audit", audit.to_json(orient="records"), "audit.json"
-        )
-    x = st.selectbox("Group or predictor", list(df))
-    y = st.selectbox("Outcome", list(df), index=len(df.columns) - 1)
-    baseline = st.multiselect(
-        "Baseline fields · exclude identifiers and outcomes",
-        list(df),
-        default=bio.demographics(df),
-    )
-    topic = st.text_input("Reference search topic")
-    if st.button("Analyze and compile", type="primary"):
-        info, fig = bio.analyze(df, x, y)
-        reading.show_fields(info)
-        st.plotly_chart(fig)
-        st.download_button(
-            "Download results chapter",
-            bio.chapter(info, audit, o.rag, o.lake, topic, baseline),
-            "results.docx",
-        )
-
-
 def feeds(o: ManasOrchestrator) -> None:
     rows, cached, stamp = refresh_public_feeds()
     if st.session_state.get("feed_stamp") != stamp:
         install(o.lake, rows)
         st.session_state.feed_stamp = stamp
         st.session_state.public_rows = rows
-    if not rows:
-        st.caption("Public feeds unavailable. Local tools still work.")
-    else:
-        st.caption(
-            f"Public feed snapshot · {len(rows)} records · 30-minute refresh"
-            + (" · Last good data: " + ", ".join(cached) if cached else "")
-        )
-
-
-def media(o: ManasOrchestrator) -> None:
-    if st.button("Refresh public feeds"):
-        refresh_public_feeds.clear()
-        st.rerun()
-    rows = o.lake.query(
-        "select title from etl_signals order by created_at desc, velocity desc limit 60"
+    state.feed_note = (
+        f"Public feeds · {len(rows)} signals · refreshed every 30 minutes"
+        + (" · Cached: " + ", ".join(cached) if cached else "")
     )
-    pick = st.selectbox("Today's signals", ["Custom topic"] + [r[0] for r in rows])
-    title = st.text_input("Short topic") if pick == "Custom topic" else pick
-    lang = st.radio(
-        "Language",
-        ["te_en", "English", "Telugu", "Tanglish"],
-        format_func=lambda v: "తెలుగు + English" if v == "te_en" else v,
-        horizontal=True,
-    )
-    profile = st.selectbox(
-        "Voice profile", list(PROFILES), format_func=lambda key: PROFILES[key][0]
-    )
-    st.caption(PROFILES[profile][1])
-    if title:
-        if lang == "te_en":
-            for hook in bilingual_hooks(title):
-                st.write(hook)
-        else:
-            st.dataframe(HookScorer().hooks(title))
-    if st.button("Build short", type="primary"):
-        if not title.strip():
-            st.warning("Enter a topic first.")
-            return
-        for kind, headline, source, body, _ in st.session_state.get("public_rows", []):
-            if title == headline:
-                o.rag.ingest(source, (headline + "\n" + body).encode(), kind)
-        pack = asyncio.run(
-            ViralMediaSwarm(o.rag, o.lake, o.router).build(
-                title, lang=lang, profile=profile
-            )
-        )
-        st.session_state.captions = "\n".join(
-            line.split("] ", 1)[-1] for line in pack["script"].splitlines()
-        )
-        st.session_state.last_pack = pack
-    if "last_pack" in st.session_state:
-        pack = st.session_state.last_pack
-        st.caption("Last built script · build again after changing the topic.")
-        st.text(f"{pack['seconds']}s timeline · {pack['speech_seconds']}s at 150 WPM")
-        st.subheader("Narration · చదవడానికి")
-        for beat in pack["script"].splitlines():
-            st.text(beat.split("] ", 1)[-1])
-        with st.expander("Camera directions and timing"):
-            st.text(pack["script"])
-        buf = io.BytesIO()
-        with zipfile.ZipFile(buf, "w") as z:
-            for name, key in [
-                ("captions.srt", "srt"),
-                ("prompts.txt", "prompts"),
-                ("assemble.sh", "bash"),
-                ("script.txt", "script"),
-                ("voice.txt", "voice"),
-            ]:
-                z.writestr(name, pack[key])
-            z.writestr("sources.txt", "\n".join(pack["sources"]))
-        st.download_button("Download production pack", buf.getvalue(), "short.zip")
-
-    from core.studio import editor
-
-    editor()
 
 
-def operations(o: ManasOrchestrator) -> None:
-    engine = ops.OnlineEmpireOps(o.lake)
-    service = st.selectbox("Service", list(ops.SERVICES))
-    issuer = st.text_input("Provider", "MANAS-CIEL")
-    client = st.text_input("Client or prospect")
-    with st.expander("Proposals and invoices", expanded=True):
-        kind = st.radio("Document", ["Proposal", "Invoice"], horizontal=True)
-        ref = st.text_input("Reference")
-        currency = st.radio("Currency", ["INR", "USD"], horizontal=True)
-        quantity = st.number_input("Units", min_value=1)
-        price = st.number_input("Unit price", min_value=0.0)
-        issued = st.date_input("Issued on")
-        due = st.date_input(
-            "Due or valid through", value=date.today() + timedelta(days=14)
+def dispatch(o, cmd):
+    """All entry points converge here. Generated artifacts remain private until downloaded."""
+    action = cmd.action
+    if action in HATCH and not cmd.topic.strip():
+        clear_answer()
+        state.workspace = "Genesis"
+        state.topic = {
+            "New tool": "Project cost = hours × rate + fees",
+            "New shortcut": "Six thinking hats for a study planner",
+            "Lead page": "Study planner checklist",
+        }[action]
+        return
+    topic = (cmd.topic or state.get("topic") or missions(o.lake)[0].topic).strip()
+    cmd = Command(action, topic)
+    if action in CARDS or cmd.topic:
+        state.topic = topic[:300]
+    state.workspace = cmd.view
+    state.action = action
+    state.pop("sample_word", None)
+    state.pop("asset", None)
+    state.pop("answer", None)
+    state.pop("score", None)
+    if action in HATCH:
+        start = time.monotonic()
+        asset = hatch(
+            HATCH[action], topic[:180] if action == "Lead page" else topic[:300], o.rag
         )
-        terms = st.text_area("Scope, milestones and payment terms")
-        st.caption(
-            "Commercial draft. Check taxes, identifiers and required terms before sending."
-        )
-        if (
-            client.strip()
-            and ref.strip()
-            and issuer.strip()
-            and price > 0
-            and due >= issued
-        ):
-            files = engine.compile_document(
-                kind,
-                service,
-                issuer,
-                client,
-                ref,
-                currency,
-                quantity,
-                str(price),
-                issued,
-                due,
-                terms,
-            )
-            for col, (ext, data) in zip(st.columns(3), files.items()):
-                col.download_button(
-                    "Download " + ext.upper(),
-                    data,
-                    kind + "." + ext,
-                    {
-                        "md": "text/markdown",
-                        "html": "text/html",
-                        "pdf": "application/pdf",
-                    }[ext],
+        state.asset = asset
+        state.answer = "Created " + asset.path + " · " + topic
+        score, _ = org.evaluate(asset.content)
+        org.record(o, cmd, score, 1, start)
+    elif action == "Ask":
+        result = asyncio.run(o.run(topic))
+        state.answer = reading.clean_output(result.output)
+        state.score = result.score
+    elif action == "Knowledge vault":
+        state.query = topic
+    elif action == "Thesis report":
+        from agents import autonomous_biostats_scientist as bio
+
+        start = time.monotonic()
+        state.clinical_sample = True
+        df, log = bio.clean(bio.sample())
+        info, _ = bio.analyze(df, "arm", "response")
+        state.sample_word = bio.chapter(info, log, o.rag, o.lake)
+        state.answer = f"Synthetic cohort · {info['test']} · n = {info['n']} · p = {info['p']:.5g}. Review assumptions in Thesis lab."
+        org.record(o, cmd, 100 if state.sample_word.startswith(b"PK") else 0, 1, start)
+    elif action in CARDS and action not in (
+        "Laptop status",
+        "Daily missions",
+        "ECG practice",
+    ):
+        state.score, state.answer = asyncio.run(org.execute(o, cmd))
+    if action == "ABG review":
+        state.calculator = "abg"
+
+
+def queue(action, topic=""):
+    state.queued = Command(action, topic)
+
+
+def run_tile(text):
+    try:
+        state.queued = route_command(text)
+    except ValueError as exc:
+        state.voice_alert = str(exc)
+
+
+def answer_panel():
+    if state.get("answer"):
+        with st.container(border=True):
+            st.caption(
+                state.action
+                + (
+                    " · Structural check " + str(state.score) + "/100"
+                    if "score" in state
+                    else ""
                 )
-    with st.expander("Payout estimate and online ledger"):
-        platform = st.selectbox("Platform", list(ops.FEES))
-        unit, p, f = ops.FEES[platform]
-        gross = st.number_input("Gross " + unit, min_value=0.0)
-        fx = st.number_input(
-            "INR per USD · enter verified rate", min_value=0.0, format="%.6f"
-        )
-        pct = st.number_input(
-            "Platform and processing %", 0.0, 100.0, float(p), key=platform + "rate"
-        )
-        fixed = st.number_input(
-            "Fixed fee " + unit, min_value=0.0, value=float(f), key=platform + "fixed"
-        )
-        costs = st.number_input("Other direct costs " + unit, min_value=0.0)
-        tax = st.number_input("Tax on fees %", 0.0, 100.0)
-        spread = (
-            st.number_input("Additional FX deduction %", 0.0, 99.99)
-            if unit == "USD"
-            else 0.0
-        )
-        st.caption(
-            "Editable estimates. Use zero FX deduction when the settlement rate includes it. No payment is processed."
-        )
-        tx = st.text_input("Unique receipt ID")
-        product = st.checkbox("Digital product")
-        if gross and fx:
-            entry = engine.payout(
-                platform, *map(str, [gross, fx, pct, fixed, costs, tax, spread])
             )
-            st.text(
-                f"Fees {unit} {entry.fees} · Net INR {entry.net_inr} / USD {entry.net_usd}"
-            )
-            if st.button(
-                "Record settled revenue", disabled=not (tx.strip() and client.strip())
-            ):
-                if engine.record(
-                    tx, client, "Digital product" if product else service, entry
-                ):
-                    st.success("Recorded")
-                else:
-                    st.warning("Receipt already recorded")
-        rows = o.lake.query("SELECT * FROM online_revenue ORDER BY created_at DESC")
-        if rows:
-            frame = pd.DataFrame(
-                rows,
-                columns=[
-                    "Receipt",
-                    "Client",
-                    "Service",
-                    "Platform",
-                    "Currency",
-                    "Gross",
-                    "Fees",
-                    "Costs",
-                    "FX",
-                    "INR",
-                    "USD",
-                    "Recorded",
-                ],
-            )
-            st.dataframe(frame)
-            st.download_button(
-                "Export ledger JSON",
-                frame.to_json(orient="records", date_format="iso"),
-                "revenue.json",
-            )
-    with st.expander("Outreach and portfolio"):
-        for channel, copy in engine.outreach(service, client, issuer).items():
-            st.text(channel)
-            st.code(copy, language=None, wrap_lines=True)
-        contact = st.text_input(
-            "Public inquiry email · optional", engine.public_config()["email"]
-        )
-        st.caption(
-            "With an email address, the page opens an addressed draft. Otherwise it downloads a private brief."
-        )
-        st.download_button(
-            "Download portfolio page",
-            engine.landing(contact),
-            "index.html",
-            "text/html",
-        )
-    with st.expander("Defensive review · your own files"):
-        file = st.file_uploader(
-            "Decoded manifest, text or photo", type=["xml", "txt", "png", "jpg", "jpeg"]
-        )
-        vector = st.text_input(
-            "CVSS 3.1 vector", "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
-        )
-        if st.button("Review"):
-            findings = []
-            if file:
-                data = bounded(file.getvalue())
-                if file.name.lower().endswith(".xml"):
-                    findings = ops.manifest(data)
-                elif file.name.lower().endswith(".txt"):
-                    findings = ops.secrets(data.decode())
-                else:
-                    st.download_button("Clean image", ops.strip_exif(data), "clean.png")
-            score, md, page = ops.audit(findings, vector)
-            st.text(md)
-            st.download_button("HTML", page, "review.html")
-            st.download_button("Markdown", md, "review.md")
-    with st.expander("India · procedural reference"):
-        st.caption(
-            "NI Act 138/142 · assumes valid presentation, service and continuing nonpayment. Confirm dates with counsel."
-        )
-        dates = [
-            st.date_input(label)
-            for label in [
-                "Bank information received",
-                "Notice dispatched",
-                "Notice served",
-            ]
-        ]
-        if st.button("Calculate ordinary dates"):
-            reading.show_fields(ops.timeline(*dates))
-        st.download_button("BNSS and CPC checklists", ops.CHECKLIST, "checklists.txt")
+            st.text(state.answer)
+            if state.get("score", 100) < 80:
+                st.warning(
+                    "Review the result and add stronger sources before using it."
+                )
+            if "asset" in state:
+                asset = state.asset
+                a, b = st.columns(2)
+                a.download_button(
+                    "Download " + Path(asset.path).name,
+                    asset.content,
+                    Path(asset.path).name,
+                    on_click="ignore",
+                )
+                b.download_button(
+                    "Export repository ZIP",
+                    asset.archive(),
+                    "genesis-export.zip",
+                    on_click="ignore",
+                )
+                if asset.path.startswith("docs/tools/"):
+                    st.iframe(asset.content, height=470, alt="Calculator preview")
+            elif state.action == "Thesis report":
+                st.download_button(
+                    "Download synthetic Results chapter",
+                    state.sample_word,
+                    "sample-results.docx",
+                    on_click="ignore",
+                )
+            else:
+                st.download_button(
+                    "Save result", state.answer, "result.txt", on_click="ignore"
+                )
+            st.button("Dismiss", on_click=clear_answer)
 
 
-def main() -> None:
-    st.set_page_config(page_title="MANAS-CIEL", layout="wide")
+def clear_answer():
+    for key in ("answer", "score", "asset", "sample_word", "action"):
+        state.pop(key, None)
+
+
+def deck(o):
+    st.subheader("100 shortcuts · ఒక్క క్లిక్")
+    st.caption(
+        "Run a tile with the current topic. Speak a command followed by your topic to change it."
+    )
+    topic = st.text_input(
+        "Working topic", state.get("topic") or missions(o.lake)[0].topic, max_chars=300
+    )
+    chosen = (
+        st.pills(
+            "Choose a deck",
+            DECKS,
+            default=DECKS[0],
+            key="deck",
+            label_visibility="collapsed",
+        )
+        or DECKS[0]
+    )
+    cols = st.columns(3)
+    for i, card in enumerate(c for c in SHORTCUTS if c["deck"] == chosen):
+        cols[i % 3].button(
+            f"{card['id']:02d}  {card['title']} · {card['aliases'][1]}",
+            key=f"tile{card['id']}",
+            on_click=queue,
+            args=(card["title"], topic),
+            width="stretch",
+            help=card["prompt"].replace("{topic}", topic),
+        )
+
+
+def gate_card(o):
+    day = datetime.now(ZoneInfo("Asia/Kolkata")).date()
+    with st.container(border=True):
+        st.markdown("**Daily Sunk-Cost & Comfort-Trap Gate**")
+        st.caption(
+            f"{day} IST · Would I choose this again today? Am I avoiding a useful test by repeating easy work?"
+        )
+        selected = ""
+        for col, name in zip(st.columns(3), ["Continue", "Change course", "Stop"]):
+            if col.button(name, key="gate_" + name, width="stretch"):
+                selected = name
+        choice, advice = daily_gate(o.rag, day, selected)
+        if choice:
+            st.caption(choice + " · " + advice)
+
+
+def media(o):
+    medvisual_cinema_studio.render(
+        state.get("topic", "") if state.get("action") == "Medical cinema" else ""
+    )
+    panels.render_media(state.get("topic", ""), o)
+
+
+def genesis(o):
+    gate_card(o)
+    st.caption(
+        "Say “New tool project cost equals hours times rate plus fees” or “కొత్త షార్ట్‌కట్” followed by your idea."
+    )
+    idea = st.text_input("Idea or formula", state.get("topic", ""), max_chars=300)
+    st.caption(
+        "Use up to eight named inputs with + − × ÷. A title alone selects a matching formula or quantity × unit value. Check the displayed equation before use."
+    )
+    for col, action in zip(st.columns(3), HATCH):
+        col.button(action, on_click=queue, args=(action, idea), width="stretch")
+    st.subheader("Saved shortcuts")
+    for tile in tiles(o.rag):
+        st.button(
+            tile["title"],
+            key="saved" + tile["id"],
+            on_click=run_tile,
+            args=(tile["title"],),
+        )
+    st.caption(
+        "Owner tiles persist in SQLite. Export demo tiles before leaving this session."
+    )
+
+
+def command_center(o):
+    st.caption(state.feed_note)
+    for col, action in zip(
+        st.columns(4),
+        ("Voice shortcuts", "Six thinking hats", "4D chessboard", "New tool"),
+    ):
+        col.button(
+            action, on_click=queue, args=(action,), width="stretch", key="fast" + action
+        )
+    left, right = st.columns([1.05, 1], gap="large")
+    with left:
+        st.subheader("Agent map")
+        st.caption(
+            "Click a node to open its workspace. Scores check structure, not factual accuracy."
+        )
+        status, events = org.events(o.lake)
+        selected = st.plotly_chart(
+            org.chart(status),
+            key="agents" + str(state.get("chart_id", 0)),
+            on_select="rerun",
+            selection_mode="points",
+            config={"displayModeBar": False},
+        )
+        if selected.selection.points:
+            idx = selected.selection.points[-1].get("customdata")
+            if isinstance(idx, int) and 0 <= idx < 6:
+                state.chart_id = state.get("chart_id", 0) + 1
+                state.next_view = org.DESTINATIONS[idx]
+                st.rerun()
+        st.caption("Activity · latest 18 runs")
+        with st.container(height=120):
+            for row in events or [
+                "Listening for your first command · 6 specialists ready"
+            ]:
+                st.text(row)
+        gate_card(o)
+    with right:
+        st.subheader("Today’s missions")
+        st.caption("Approve to generate a draft. Nothing is posted or sent.")
+        for i, m in enumerate(
+            missions(o.lake, datetime.now(ZoneInfo("Asia/Kolkata")).date())
+        ):
+            with st.container(border=True):
+                st.markdown("**" + m.title + "**")
+                st.text(m.topic)
+                st.caption(m.reason)
+                a, b = st.columns([2, 1])
+                a.button(
+                    "Approve & Execute",
+                    key=f"approve{i}",
+                    on_click=queue,
+                    args=(m.command, m.topic),
+                    width="stretch",
+                )
+                b.link_button("Source ↗", m.source, width="stretch")
+
+
+def laptop(o):
+    st.subheader("Windows · Owner Local Mode")
+    st.write(
+        "Extract the ZIP, then double-click START_VOICE_LAPTOP.bat. The voice pad runs on your Windows laptop. Check its status and task history there."
+    )
+    st.link_button("Open local voice pad ↗", "http://127.0.0.1:8765")
+    st.caption(
+        "A cloud session cannot inspect your desktop. Local dictation, clipboard and screenshots stay under the control of the installed kit."
+    )
+
+
+def tools(o):
+    slug = (
+        st.pills(
+            "Calculator",
+            list(TOOLS),
+            format_func=lambda k: TOOLS[k][0].split("|")[0],
+            default="abg",
+            key="calculator",
+        )
+        or "abg"
+    )
+    embed(f"tools/{slug}.html", 850)
+
+
+def embed(path, height):
+    st.link_button("Open full screen ↗", BASE + path)
+    st.iframe(
+        embedded_ecg()
+        if path == "ecg.html"
+        else (ROOT / "docs" / path)
+        .read_text("utf8")
+        .replace('href="../ai.html#', 'href="' + BASE + "ai.html#"),
+        height=height,
+        alt=path,
+    )
+
+
+def authenticate():
+    password = os.getenv("MANAS_OWNER_PASSWORD", "")
+    local = Path(".streamlit/secrets.toml")
+    if not password and local.exists():
+        password = str(
+            tomllib.loads(local.read_text("utf8")).get("MANAS_OWNER_PASSWORD", "")
+        )
+    password = password or dotenv_values(".env", interpolate=False).get(
+        "MANAS_OWNER_PASSWORD"
+    )
+    if password:
+        key = st.sidebar.text_input("Owner password", type="password")
+        if not hmac.compare_digest(key.encode(), password.encode()):
+            st.info(
+                "Owner access required. Use your password manager or the mouse pad."
+            )
+            bridge("")
+            return None
+        st.sidebar.caption(
+            "Owner workspace · prompts and retrieved material may be sent to configured providers."
+        )
+        return resources()
+    st.sidebar.caption(
+        "Isolated session · export drafts before leaving. Use de-identified or synthetic data."
+    )
+    if "demo" not in state:
+        lake = Lakehouse(":memory:")
+        settings = Settings(**{k: "" for k in Settings.model_fields})
+        state.demo = ManasOrchestrator(
+            HybridRAG(":memory:"), lake, LLMRouter(lake, settings)
+        )
+    return state.demo
+
+
+def main():
+    st.set_page_config(
+        page_title="MANAS-CIEL · Genesis Apex", layout="wide", page_icon="◈"
+    )
     st.markdown(
-        "<style>div[data-testid=stMetric]{background:#111827;padding:14px;border-top:2px solid #10b981;border-radius:10px}div[data-testid=stMetricValue]{font-size:1.35rem}</style>",
+        """<style>
+    .stMainBlockContainer{max-width:1370px;padding-top:3.5rem}
+    [data-testid=stMetric]{background:#101d2d;color:#eaf5fa;padding:12px;border-top:2px solid #43c7ac;border-radius:10px}
+    [data-testid=stMetric] *{color:#eaf5fa!important}
+    [data-testid=stMetricValue]{font-size:1.32rem} .stButton button,.stDownloadButton button{min-height:44px}
+    h1{font-size:1.8rem!important;letter-spacing:-.04em} h3{font-size:1.22rem!important}
+    </style>""",
         unsafe_allow_html=True,
     )
-    st.sidebar.title("MANAS-CIEL")
-    from creator_studio.hub import render_earning_command_hub
-
+    st.sidebar.title("◈ MANAS-CIEL")
+    engine = authenticate()
+    if not engine:
+        return
+    if "voice_alert" in state:
+        st.warning(state.pop("voice_alert"))
+    # Public links may select a tile but never execute a tool or contact a provider.
+    tile_id = st.query_params.get("tile", "")
+    if (
+        tile_id
+        and tile_id != state.get("seen_tile")
+        and tile_id in {str(c["id"]) for c in SHORTCUTS}
+    ):
+        state.seen_tile = tile_id
+        state.workspace = "Voice shortcuts"
+        state.deck = SHORTCUTS[int(tile_id) - 1]["deck"]
+    if "queued" in state:
+        try:
+            with st.spinner("Working · సిద్ధం చేస్తున్నాం…"):
+                dispatch(engine, state.pop("queued"))
+        except ValueError as err:
+            st.warning(str(err))
+    if "next_view" in state:
+        state.workspace = state.pop("next_view")
     views = {
         "Command center": home,
-        "Knowledge vault": vault,
-        "Thesis lab": lab,
+        "Voice shortcuts": deck,
+        "Heart & ECG": lambda _: embed("ecg.html", 1130),
+        "Micro tools": tools,
+        "Thesis lab": lambda o: panels.render_clinical(state.get("topic", ""), o),
         "Shorts factory": media,
+        "Online services & ops": lambda o: panels.render_ops(state.get("topic", ""), o),
+        "Genesis": genesis,
+        "Knowledge vault": vault,
+        "Laptop": laptop,
         "Creator Studio": lambda _: render_earning_command_hub(),
         "Video editor": lambda _: creator.studio(),
-        "Online services & ops": operations,
     }
-    view = st.sidebar.radio("Workspace", list(views), key="workspace")
-    st.sidebar.caption(
-        "Owner mode uses configured providers for objectives and retrieved context. Demo sessions run without model keys."
+    view = st.sidebar.radio(
+        "Workspace", list(views), key="workspace", on_change=clear_answer
     )
-    st.title(view)
-    try:
-        import hmac
-        import os
-
-        password = os.getenv("MANAS_OWNER_PASSWORD", "")
-        if not password and Path(".streamlit/secrets.toml").exists():
-            import tomllib
-
-            password = str(
-                tomllib.loads(Path(".streamlit/secrets.toml").read_text("utf8")).get(
-                    "MANAS_OWNER_PASSWORD", ""
-                )
-            )
-        if password:
-            key = st.sidebar.text_input("Owner password", type="password")
-            if not hmac.compare_digest(key.encode(), password.encode()):
-                st.info("Enter the owner password to open this workspace.")
-                return
-            engine = resources()
-        else:
-            st.sidebar.caption(
-                "Demo · isolated session. Export records before closing."
-            )
-            if "demo" not in st.session_state:
-                from core.config import Settings
-                from core.llm_router import LLMRouter
-
-                lake = Lakehouse(":memory:")
-                local = Settings(**{k: "" for k in Settings.model_fields})
-                st.session_state.demo = ManasOrchestrator(
-                    HybridRAG(":memory:"), lake, LLMRouter(lake, local)
-                )
-            engine = st.session_state.demo
-        if view in ("Command center", "Shorts factory"):
-            feeds(engine)
-        views[view](engine)
-    except Exception as err:
-        st.error(
-            f"Unable to complete ({type(err).__name__}). Check input format, data variation and configuration."
+    st.sidebar.link_button("Public hub ↗", BASE)
+    brand, kit = st.columns([1.2, 1])
+    brand.markdown(
+        "**◈ &nbsp; MANAS-CIEL OS** &nbsp; / &nbsp; v5.0 &nbsp; · &nbsp; GENESIS APEX"
+    )
+    kit.download_button(
+        "📥 Download Laptop Voice & Autopilot Kit (ZIP)",
+        kit_zip(),
+        "manas-laptop-kit.zip",
+        "application/zip",
+        on_click="ignore",
+        width="stretch",
+    )
+    ready, total = engine.router.availability()
+    label = f"{ready}/{total} online routes available" if total else "Keyless mode"
+    st.progress(
+        (ready + 1) / (total + 1),
+        text=f"Quota Shield  ·  Local ready  ·  {label}  ·  Route availability",
+    )
+    spoken = bridge(state.get("answer", ""))
+    if spoken:
+        run_tile(spoken)
+        st.rerun()
+    with st.expander("Audio upload · Groq Whisper  /  activity log"):
+        st.caption(
+            "Browser speech may use an online recognition service. Avoid sensitive material. Uploaded audio goes to Groq only when you select Transcribe."
         )
+        if engine.router.cfg.GROQ_API_KEYS or engine.router.cfg.GROQ_API_KEY:
+            audio = st.file_uploader(
+                "Speech recording",
+                type=["wav", "mp3", "m4a", "ogg", "webm", "flac", "mp4"],
+            )
+            lang = st.radio("Recording language", ["te", "en"], horizontal=True)
+            if st.button("Transcribe & run", disabled=not audio):
+                try:
+                    run_tile(
+                        asyncio.run(
+                            engine.router.transcribe(
+                                audio.getvalue(),
+                                Path(audio.name).suffix[1:].lower(),
+                                lang,
+                            )
+                        )
+                    )
+                    st.rerun()
+                except ValueError as exc:
+                    st.warning(str(exc))
+        else:
+            st.caption(
+                "Audio upload needs Groq in the private owner workspace. The mouse deck runs locally."
+            )
+        for row in engine.lake.query(
+            "SELECT provider,status,round(latency_ms) FROM telemetry ORDER BY created_at DESC LIMIT 8"
+        ):
+            st.text(f"{row[0]} · {row[1]} · {row[2]:.0f} ms")
+    answer_panel()
+    st.title(view)
+    if view in ("Command center", "Shorts factory") or "feed_stamp" not in state:
+        feeds(engine)
+    views[view](engine)
 
 
 if __name__ == "__main__":

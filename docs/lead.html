@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Ten browser tools for study and work · MANAS-CIEL</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#103f42,transparent 60%),#08111f;color:#f1f7ff;font:18px/1.6 system-ui;min-height:100vh;display:grid;place-items:center}
+main{padding:clamp(24px,6vw,65px);max-width:780px;width:100%;overflow-wrap:anywhere}
+header{display:flex;align-items:center;gap:12px;color:#65eac4;letter-spacing:.16em;font-size:13px;font-weight:750}
+header:before{content:"";width:25px;height:25px;border:2px solid;border-radius:6px;transform:rotate(30deg)}
+h1{font-size:clamp(38px,7vw,68px);line-height:1.1;letter-spacing:-.03em;margin-bottom:20px}
+p,small{color:#c1cfde}section{border-block:1px solid #2c4456;margin:30px 0;padding:20px 0}
+a,button{display:inline-block;font:inherit;font-weight:650;cursor:pointer;border-radius:12px;padding:14px 22px;text-decoration:none;max-width:100%;overflow-wrap:anywhere}
+a{background:#69ebbd;color:#08211c}button{background:#162e3e;border:1px solid #538077;color:#c0ffe8}
+a:hover,button:hover{filter:brightness(1.18)}:focus-visible{outline:3px solid #ffc769;outline-offset:5px}output{display:block;margin-top:6px;color:#83ecd0}
+</style></head><body><main>
+<header>MANAS-CIEL / FREE ACCESS</header>
+<h1>Ten browser tools for study and work</h1>
+<p>Open the resource directly. No sign-up or comment required.</p>
+<a href="https://skillupdateupdate-ctrl.github.io/manas-ciel-os/tools/">Open resource <span aria-hidden="true">↗</span></a>
+<section><h2>Comment <span id="key">TOOLS</span></h2>
+<p>Want to discuss it? Copy the keyword and post it under the original video. Replies are manual.</p>
+<button id="copy">Copy TOOLS</button><output id="status" aria-live="polite"></output></section>
+<small lang="te">లింక్ తెరవడానికి కామెంట్ అవసరం లేదు.</small>
+</main><script>
+document.getElementById('copy').onclick=async()=>{
+const key=document.getElementById('key'), status=document.getElementById('status');
+try{await navigator.clipboard.writeText(key.textContent);status.textContent='Copied.'}
+catch{const range=document.createRange();range.selectNodeContents(key);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);status.textContent='Selected. Use the Copy menu.'}
+};
+</script></body></html>

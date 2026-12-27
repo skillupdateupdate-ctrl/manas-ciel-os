@@ -1,0 +1,1202 @@
+[
+  {
+    "id": 1,
+    "deck": "Explain",
+    "title": "Plain language",
+    "aliases": [
+      "plain language",
+      "సులభంగా చెప్పు",
+      "shortcut 1",
+      "షార్ట్‌కట్ 1"
+    ],
+    "prompt": "Explain {topic} to a first-time learner. Start with the problem it addresses, define one unfamiliar term and end with a teach-back question."
+  },
+  {
+    "id": 2,
+    "deck": "Explain",
+    "title": "First principles",
+    "aliases": [
+      "first principles",
+      "మూల సూత్రాలు",
+      "shortcut 2",
+      "షార్ట్‌కట్ 2"
+    ],
+    "prompt": "Break {topic} into necessary inputs, constraints and outputs. Change one input and identify the first observable effect."
+  },
+  {
+    "id": 3,
+    "deck": "Explain",
+    "title": "Teach back",
+    "aliases": [
+      "teach back",
+      "తిరిగి నేర్పు",
+      "shortcut 3",
+      "షార్ట్‌కట్ 3"
+    ],
+    "prompt": "Teach {topic} in three sentences without jargon. Ask the learner to repeat the mechanism and correct one likely misconception."
+  },
+  {
+    "id": 4,
+    "deck": "Explain",
+    "title": "Step by step",
+    "aliases": [
+      "step by step",
+      "దశల వారీగా",
+      "shortcut 4",
+      "షార్ట్‌కట్ 4"
+    ],
+    "prompt": "Turn {topic} into a numbered walkthrough. Give a prerequisite, one action per step and a visible sign of success."
+  },
+  {
+    "id": 5,
+    "deck": "Explain",
+    "title": "Analogy",
+    "aliases": [
+      "analogy",
+      "పోలిక చెప్పు",
+      "shortcut 5",
+      "షార్ట్‌కట్ 5"
+    ],
+    "prompt": "Explain {topic} through a familiar process. Map the parts one by one and name where the analogy fails."
+  },
+  {
+    "id": 6,
+    "deck": "Explain",
+    "title": "Compare concepts",
+    "aliases": [
+      "compare concepts",
+      "భావనలు పోల్చు",
+      "shortcut 6",
+      "షార్ట్‌కట్ 6"
+    ],
+    "prompt": "Compare {topic} against the closest familiar alternative. Contrast purpose, cost, failure mode and one deciding question."
+  },
+  {
+    "id": 7,
+    "deck": "Explain",
+    "title": "Evidence ladder",
+    "aliases": [
+      "evidence ladder",
+      "ఆధారాలు చూపు",
+      "shortcut 7",
+      "షార్ట్‌కట్ 7"
+    ],
+    "prompt": "Rank evidence for {topic} by directness, recency and study design. Separate observations from assumptions and list what remains unknown."
+  },
+  {
+    "id": 8,
+    "deck": "Explain",
+    "title": "Myth check",
+    "aliases": [
+      "myth check",
+      "అపోహలు",
+      "shortcut 8",
+      "షార్ట్‌కట్ 8"
+    ],
+    "prompt": "Identify a common claim about {topic}. Quote the strongest available evidence and avoid a verdict when a source is missing."
+  },
+  {
+    "id": 9,
+    "deck": "Explain",
+    "title": "Visual map",
+    "aliases": [
+      "visual map",
+      "పటం చూపు",
+      "shortcut 9",
+      "షార్ట్‌కట్ 9"
+    ],
+    "prompt": "Map {topic} left to right as input → transformation → output. Put assumptions above the arrows and failure checks below."
+  },
+  {
+    "id": 10,
+    "deck": "Explain",
+    "title": "Quick glossary",
+    "aliases": [
+      "quick glossary",
+      "పదకోశం",
+      "shortcut 10",
+      "షార్ట్‌కట్ 10"
+    ],
+    "prompt": "Extract important terms from {topic}. For each give a plain definition, a concrete usage and a commonly confused term."
+  },
+  {
+    "id": 11,
+    "deck": "Outreach/Email",
+    "title": "Cold email",
+    "aliases": [
+      "cold email",
+      "పరిచయ మెయిల్",
+      "shortcut 11",
+      "షార్ట్‌కట్ 11"
+    ],
+    "prompt": "Subject — A small pilot for {topic}\nHello, would a reviewed one-page example of {topic} help your team? I can start with public material and agree on scope before any paid work."
+  },
+  {
+    "id": 12,
+    "deck": "Outreach/Email",
+    "title": "Follow up",
+    "aliases": [
+      "follow up",
+      "మళ్ళీ మెయిల్",
+      "shortcut 12",
+      "షార్ట్‌కట్ 12"
+    ],
+    "prompt": "Hello, following up on {topic}. I can send a short sample or close the request if priorities have changed. Which works better?"
+  },
+  {
+    "id": 13,
+    "deck": "Outreach/Email",
+    "title": "Warm intro",
+    "aliases": [
+      "warm intro",
+      "పరిచయం చేయి",
+      "shortcut 13",
+      "షార్ట్‌కట్ 13"
+    ],
+    "prompt": "Could you introduce me to the person reviewing {topic}? Please forward only if useful. I have a focused pilot to discuss."
+  },
+  {
+    "id": 14,
+    "deck": "Outreach/Email",
+    "title": "Discovery note",
+    "aliases": [
+      "discovery note",
+      "అవసరాలు అడుగు",
+      "shortcut 14",
+      "షార్ట్‌కట్ 14"
+    ],
+    "prompt": "Before scoping {topic}, who will use it, what should they be able to do afterwards and which deadline matters most?"
+  },
+  {
+    "id": 15,
+    "deck": "Outreach/Email",
+    "title": "Subject lines",
+    "aliases": [
+      "subject lines",
+      "విషయ పంక్తులు",
+      "shortcut 15",
+      "షార్ట్‌కట్ 15"
+    ],
+    "prompt": "A pilot for {topic} • One decision about {topic} • Can we simplify {topic}? Test one change at a time and track qualified replies."
+  },
+  {
+    "id": 16,
+    "deck": "Outreach/Email",
+    "title": "Meeting recap",
+    "aliases": [
+      "meeting recap",
+      "సమావేశ సారాంశం",
+      "shortcut 16",
+      "షార్ట్‌కట్ 16"
+    ],
+    "prompt": "Thanks for discussing {topic}. Please confirm the acceptance criteria, the reviewer and the target date before I begin."
+  },
+  {
+    "id": 17,
+    "deck": "Outreach/Email",
+    "title": "Scope change",
+    "aliases": [
+      "scope change",
+      "పరిధి మార్పు",
+      "shortcut 17",
+      "షార్ట్‌కట్ 17"
+    ],
+    "prompt": "The new request affects the agreed scope of {topic}. We can swap a lower-priority item or estimate the addition separately. Which do you prefer?"
+  },
+  {
+    "id": 18,
+    "deck": "Outreach/Email",
+    "title": "Payment reminder",
+    "aliases": [
+      "payment reminder",
+      "చెల్లింపు గుర్తు",
+      "shortcut 18",
+      "షార్ట్‌కట్ 18"
+    ],
+    "prompt": "Could you confirm the payment status for {topic}? I can resend the verified invoice and due date through the agreed channel."
+  },
+  {
+    "id": 19,
+    "deck": "Outreach/Email",
+    "title": "Feedback request",
+    "aliases": [
+      "feedback request",
+      "అభిప్రాయం అడుగు",
+      "shortcut 19",
+      "షార్ట్‌కట్ 19"
+    ],
+    "prompt": "After reviewing {topic}, where did you hesitate? One screenshot with private details removed would help me reproduce the issue."
+  },
+  {
+    "id": 20,
+    "deck": "Outreach/Email",
+    "title": "Partnership pitch",
+    "aliases": [
+      "partnership pitch",
+      "భాగస్వామ్యం",
+      "shortcut 20",
+      "షార్ట్‌కట్ 20"
+    ],
+    "prompt": "Could we co-create a short demo of {topic}? Let us agree on review rights, attribution and distribution before recording."
+  },
+  {
+    "id": 21,
+    "deck": "Outreach/Email",
+    "title": "Close the loop",
+    "aliases": [
+      "close the loop",
+      "ముగింపు మెయిల్",
+      "shortcut 21",
+      "షార్ట్‌కట్ 21"
+    ],
+    "prompt": "I will close the open request for {topic} for now. If it becomes useful later, reply with the deliverable and preferred date."
+  },
+  {
+    "id": 22,
+    "deck": "Viral/Shorts",
+    "title": "Give me hooks",
+    "aliases": [
+      "give me hooks",
+      "హూక్ ఇవ్వు",
+      "shortcut 22",
+      "షార్ట్‌కట్ 22"
+    ],
+    "prompt": "Create five Telugu and English curiosity hooks for {topic}. Make each opening concrete and avoid promising an outcome."
+  },
+  {
+    "id": 23,
+    "deck": "Viral/Shorts",
+    "title": "Open call script",
+    "aliases": [
+      "open call script",
+      "ఓపెన్ కాల్ స్క్రిప్ట్",
+      "shortcut 23",
+      "షార్ట్‌కట్ 23"
+    ],
+    "prompt": "Write a disclosed sponsor demonstration for {topic} with comparable before and after footage, review points and a rights checklist."
+  },
+  {
+    "id": 24,
+    "deck": "Viral/Shorts",
+    "title": "Short script",
+    "aliases": [
+      "short script",
+      "షార్ట్ స్క్రిప్ట్",
+      "shortcut 24",
+      "షార్ట్‌కట్ 24"
+    ],
+    "prompt": "0–3 s — What makes {topic} hard to check?\n3–12 s — Show one input and its result.\n12–22 s — Repeat with a changed input.\n22–25 s — Save the comparison."
+  },
+  {
+    "id": 25,
+    "deck": "Viral/Shorts",
+    "title": "Storyboard",
+    "aliases": [
+      "storyboard",
+      "దృశ్య కథ",
+      "shortcut 25",
+      "షార్ట్‌కట్ 25"
+    ],
+    "prompt": "For {topic}, open on the outcome, cut to a close-up of the starting point, show one meaningful change and return to the opening frame."
+  },
+  {
+    "id": 26,
+    "deck": "Viral/Shorts",
+    "title": "Arrow breakdown",
+    "aliases": [
+      "arrow breakdown",
+      "బాణం విశ్లేషణ",
+      "shortcut 26",
+      "షార్ట్‌కట్ 26"
+    ],
+    "prompt": "Mark the exact frame where {topic} changes. Place a high-contrast arrow beside the evidence and remove it before the next action."
+  },
+  {
+    "id": 27,
+    "deck": "Viral/Shorts",
+    "title": "Thumbnail",
+    "aliases": [
+      "thumbnail",
+      "ముఖచిత్రం",
+      "shortcut 27",
+      "షార్ట్‌కట్ 27"
+    ],
+    "prompt": "Split the frame around {topic}. Put one legible detail on the left, the verified result on the right and a three-word question above."
+  },
+  {
+    "id": 28,
+    "deck": "Viral/Shorts",
+    "title": "Caption pack",
+    "aliases": [
+      "caption pack",
+      "శీర్షికలు ఇవ్వు",
+      "shortcut 28",
+      "షార్ట్‌కట్ 28"
+    ],
+    "prompt": "What changed in {topic}? • Check the input first. • Compare both results. • ఏం మారిందో గమనించండి. Time captions to the spoken phrases."
+  },
+  {
+    "id": 29,
+    "deck": "Viral/Shorts",
+    "title": "Retention audit",
+    "aliases": [
+      "retention audit",
+      "ప్రేక్షకుల సమీక్ష",
+      "shortcut 29",
+      "షార్ట్‌కట్ 29"
+    ],
+    "prompt": "For {topic}, mark the first visible result, first unexplained term and longest static segment. Compare those timestamps with real drop-off data."
+  },
+  {
+    "id": 30,
+    "deck": "Viral/Shorts",
+    "title": "Loop ending",
+    "aliases": [
+      "loop ending",
+      "లూప్ ముగింపు",
+      "shortcut 30",
+      "షార్ట్‌కట్ 30"
+    ],
+    "prompt": "Finish {topic} on the same framing as the start. Ask “What did we change?” and cut before the opening demonstration repeats."
+  },
+  {
+    "id": 31,
+    "deck": "Viral/Shorts",
+    "title": "Demo shot list",
+    "aliases": [
+      "demo shot list",
+      "డెమో షాట్లు",
+      "shortcut 31",
+      "షార్ట్‌కట్ 31"
+    ],
+    "prompt": "Capture {topic} as a locked wide shot, input close-up, uncut operation, result close-up and side-by-side replay. Mask personal information."
+  },
+  {
+    "id": 32,
+    "deck": "Viral/Shorts",
+    "title": "Comment keyword",
+    "aliases": [
+      "comment keyword",
+      "కామెంట్ పదం",
+      "shortcut 32",
+      "షార్ట్‌కట్ 32"
+    ],
+    "prompt": "Want the checklist for {topic}? Comment GUIDE or open the linked resource directly. State how delivery works and avoid collecting unnecessary details."
+  },
+  {
+    "id": 33,
+    "deck": "Viral/Shorts",
+    "title": "Channel variants",
+    "aliases": [
+      "channel variants",
+      "ఛానల్ రూపాలు",
+      "shortcut 33",
+      "షార్ట్‌కట్ 33"
+    ],
+    "prompt": "Reframe {topic} as a question for Shorts, a five-card walkthrough for Instagram and a methods note for LinkedIn. Keep one consistent claim."
+  },
+  {
+    "id": 34,
+    "deck": "Think & Decide",
+    "title": "SWOT",
+    "aliases": [
+      "swot",
+      "స్వాట్ చెప్పు",
+      "shortcut 34",
+      "షార్ట్‌కట్ 34"
+    ],
+    "prompt": "Assess {topic} across internal strengths and weaknesses, external opportunities and threats. Pair each risk with a test."
+  },
+  {
+    "id": 35,
+    "deck": "Think & Decide",
+    "title": "Six thinking hats",
+    "aliases": [
+      "six thinking hats",
+      "ఆరు టోపీలు",
+      "shortcut 35",
+      "షార్ట్‌కట్ 35"
+    ],
+    "prompt": "Examine {topic} separately through evidence, intuition, caution, benefits, creative alternatives and decision control."
+  },
+  {
+    "id": 36,
+    "deck": "Think & Decide",
+    "title": "4D chessboard",
+    "aliases": [
+      "4d chessboard",
+      "నాలుగు కోణాలు",
+      "shortcut 36",
+      "షార్ట్‌కట్ 36"
+    ],
+    "prompt": "Map {topic} across people, resources, timing and second-order effects. Include a counter-move, fallback and exit rule in every dimension."
+  },
+  {
+    "id": 37,
+    "deck": "Think & Decide",
+    "title": "Pre mortem",
+    "aliases": [
+      "pre mortem",
+      "ముందస్తు వైఫల్యం",
+      "shortcut 37",
+      "షార్ట్‌కట్ 37"
+    ],
+    "prompt": "Assume {topic} failed in thirty days. Test for unclear ownership, insufficient demand and missing input data. Choose a warning sign and mitigation."
+  },
+  {
+    "id": 38,
+    "deck": "Think & Decide",
+    "title": "Decision matrix",
+    "aliases": [
+      "decision matrix",
+      "నిర్ణయ పట్టిక",
+      "shortcut 38",
+      "షార్ట్‌కట్ 38"
+    ],
+    "prompt": "Score {topic} and the current process from 1–5 on evidence, effort and reversibility. Double the evidence weight and test whether the ranking changes."
+  },
+  {
+    "id": 39,
+    "deck": "Think & Decide",
+    "title": "Root cause",
+    "aliases": [
+      "root cause",
+      "మూల కారణం",
+      "shortcut 39",
+      "షార్ట్‌కట్ 39"
+    ],
+    "prompt": "Find the first reproducible failure in {topic}. Ask why each preceding dependency failed and stop where the evidence runs out."
+  },
+  {
+    "id": 40,
+    "deck": "Think & Decide",
+    "title": "Opportunity cost",
+    "aliases": [
+      "opportunity cost",
+      "అవకాశ వ్యయం",
+      "shortcut 40",
+      "షార్ట్‌కట్ 40"
+    ],
+    "prompt": "Compare a day spent on {topic} with the best displaced task. Measure the delay, cash cost and recoverable learning."
+  },
+  {
+    "id": 41,
+    "deck": "Think & Decide",
+    "title": "Red team",
+    "aliases": [
+      "red team",
+      "వ్యతిరేక వాదన",
+      "shortcut 41",
+      "షార్ట్‌కట్ 41"
+    ],
+    "prompt": "State the strongest objection to {topic}. Identify an assumption that could invalidate it and a low-cost test to settle the disagreement."
+  },
+  {
+    "id": 42,
+    "deck": "Think & Decide",
+    "title": "Inversion",
+    "aliases": [
+      "inversion",
+      "తలకిందులు",
+      "shortcut 42",
+      "షార్ట్‌కట్ 42"
+    ],
+    "prompt": "List ways to make {topic} unusable, starting with hidden steps and missing feedback. Reverse each into a quality control."
+  },
+  {
+    "id": 43,
+    "deck": "Think & Decide",
+    "title": "Second order",
+    "aliases": [
+      "second order",
+      "తదుపరి ప్రభావం",
+      "shortcut 43",
+      "షార్ట్‌కట్ 43"
+    ],
+    "prompt": "After {topic} succeeds, who receives more work? Model the queue, the feedback delay and the next bottleneck."
+  },
+  {
+    "id": 44,
+    "deck": "Think & Decide",
+    "title": "Scenario planning",
+    "aliases": [
+      "scenario planning",
+      "సంభావ్య పరిస్థితులు",
+      "shortcut 44",
+      "షార్ట్‌కట్ 44"
+    ],
+    "prompt": "For {topic}, plan for zero demand, steady demand and a sudden spike. Set an early signal and a capacity response for each."
+  },
+  {
+    "id": 45,
+    "deck": "Think & Decide",
+    "title": "Bias audit",
+    "aliases": [
+      "bias audit",
+      "పక్షపాతం",
+      "shortcut 45",
+      "షార్ట్‌కట్ 45"
+    ],
+    "prompt": "Find selection bias, anchoring and missing counterexamples in {topic}. Seek one disconfirming observation before deciding."
+  },
+  {
+    "id": 46,
+    "deck": "Think & Decide",
+    "title": "Reversible pilot",
+    "aliases": [
+      "reversible pilot",
+      "చిన్న ప్రయోగం",
+      "shortcut 46",
+      "షార్ట్‌కట్ 46"
+    ],
+    "prompt": "Test {topic} with a single consenting reviewer, a fixed time limit and a reversible draft. Continue only after a successful repeat."
+  },
+  {
+    "id": 47,
+    "deck": "Think & Decide",
+    "title": "Priority filter",
+    "aliases": [
+      "priority filter",
+      "ప్రాధాన్యత",
+      "shortcut 47",
+      "షార్ట్‌కట్ 47"
+    ],
+    "prompt": "Sort the work in {topic} by urgency and impact. Schedule important work first, defer cosmetic changes and remove duplicate tasks."
+  },
+  {
+    "id": 48,
+    "deck": "Work/Proposals",
+    "title": "Proposal",
+    "aliases": [
+      "proposal",
+      "ప్రతిపాదన",
+      "shortcut 48",
+      "షార్ట్‌కట్ 48"
+    ],
+    "prompt": "For {topic}, offer one reviewed prototype, a delivery note and one revision. Confirm inputs, acceptance criteria, price and date in writing."
+  },
+  {
+    "id": 49,
+    "deck": "Work/Proposals",
+    "title": "Invoice",
+    "aliases": [
+      "invoice",
+      "ఇన్వాయిస్",
+      "shortcut 49",
+      "షార్ట్‌కట్ 49"
+    ],
+    "prompt": "Prepare a draft for {topic}. Reconcile units × unit price with the agreed currency, receipt reference, applicable tax and due date."
+  },
+  {
+    "id": 50,
+    "deck": "Work/Proposals",
+    "title": "Project brief",
+    "aliases": [
+      "project brief",
+      "పని వివరణ",
+      "shortcut 50",
+      "షార్ట్‌కట్ 50"
+    ],
+    "prompt": "Deliver {topic} for one named audience. Define the visible outcome, non-goals, source material and final reviewer."
+  },
+  {
+    "id": 51,
+    "deck": "Work/Proposals",
+    "title": "Milestone plan",
+    "aliases": [
+      "milestone plan",
+      "మైలురాళ్లు",
+      "shortcut 51",
+      "షార్ట్‌కట్ 51"
+    ],
+    "prompt": "Split {topic} into input verification, first working sample, review window and final handover. Require sign-off before expanding scope."
+  },
+  {
+    "id": 52,
+    "deck": "Work/Proposals",
+    "title": "Requirements",
+    "aliases": [
+      "requirements",
+      "అవసరాలు",
+      "shortcut 52",
+      "షార్ట్‌కట్ 52"
+    ],
+    "prompt": "Write acceptance tests for {topic} as Given a valid input, When the action runs, Then the visible result matches the reference. Add an invalid case."
+  },
+  {
+    "id": 53,
+    "deck": "Work/Proposals",
+    "title": "Risk register",
+    "aliases": [
+      "risk register",
+      "ప్రమాదాల జాబితా",
+      "shortcut 53",
+      "షార్ట్‌కట్ 53"
+    ],
+    "prompt": "For {topic}, record dependency failure, privacy exposure and delayed review. Assign each a likelihood, impact, owner and early warning."
+  },
+  {
+    "id": 54,
+    "deck": "Work/Proposals",
+    "title": "Handover",
+    "aliases": [
+      "handover",
+      "అప్పగింత",
+      "shortcut 54",
+      "షార్ట్‌కట్ 54"
+    ],
+    "prompt": "Deliver {topic} with the editable source, a dated export, a reproducible example and a recovery step. Confirm the recipient can reopen it."
+  },
+  {
+    "id": 55,
+    "deck": "Work/Proposals",
+    "title": "Weekly update",
+    "aliases": [
+      "weekly update",
+      "వారపు నివేదిక",
+      "shortcut 55",
+      "షార్ట్‌కట్ 55"
+    ],
+    "prompt": "Report progress on {topic} under completed evidence, pending decisions, blockers and next delivery. Include only verified work."
+  },
+  {
+    "id": 56,
+    "deck": "Work/Proposals",
+    "title": "Pricing options",
+    "aliases": [
+      "pricing options",
+      "ధర ఎంపికలు",
+      "shortcut 56",
+      "షార్ట్‌కట్ 56"
+    ],
+    "prompt": "Quote {topic} in three scopes — sample only, reviewed delivery and ongoing support. Separate usage rights from production effort."
+  },
+  {
+    "id": 57,
+    "deck": "Work/Proposals",
+    "title": "Client checklist",
+    "aliases": [
+      "client checklist",
+      "క్లయింట్ జాబితా",
+      "shortcut 57",
+      "షార్ట్‌కట్ 57"
+    ],
+    "prompt": "For {topic}, confirm authorized inputs, output format, deadline, reviewer, correction window and payment milestones before starting."
+  },
+  {
+    "id": 58,
+    "deck": "Work/Proposals",
+    "title": "Meeting agenda",
+    "aliases": [
+      "meeting agenda",
+      "చర్చ అజెండా",
+      "shortcut 58",
+      "షార్ట్‌కట్ 58"
+    ],
+    "prompt": "Use 15 minutes for {topic} — 3 for the decision, 5 for evidence, 5 for options and 2 for owner and due date."
+  },
+  {
+    "id": 59,
+    "deck": "MBBS Clinical",
+    "title": "Thesis report",
+    "aliases": [
+      "thesis report",
+      "థీసిస్ రిపోర్ట్",
+      "shortcut 59",
+      "షార్ట్‌కట్ 59"
+    ],
+    "prompt": "Prepare the Results chapter for {topic}. Document exclusions, group sizes, missing values, distribution checks and limitations."
+  },
+  {
+    "id": 60,
+    "deck": "MBBS Clinical",
+    "title": "Clinical vignette",
+    "aliases": [
+      "clinical vignette",
+      "క్లినికల్ ప్రశ్న",
+      "shortcut 60",
+      "షార్ట్‌కట్ 60"
+    ],
+    "prompt": "Create an educational vignette for {topic} with one discriminating clue, one best answer and a reason for excluding each distractor."
+  },
+  {
+    "id": 61,
+    "deck": "MBBS Clinical",
+    "title": "ECG practice",
+    "aliases": [
+      "ecg practice",
+      "ఈసీజీ సాధన",
+      "shortcut 61",
+      "షార్ట్‌కట్ 61"
+    ],
+    "prompt": "Review {topic} on a simulated strip. Check calibration, regularity, rate, P–QRS relationship, intervals and morphology in order."
+  },
+  {
+    "id": 62,
+    "deck": "MBBS Clinical",
+    "title": "ABG review",
+    "aliases": [
+      "abg review",
+      "ఏబీజీ విశ్లేషణ",
+      "shortcut 62",
+      "షార్ట్‌కట్ 62"
+    ],
+    "prompt": "For an educational {topic} example, identify pH direction, primary change and expected compensation. Verify units and flag mixed patterns."
+  },
+  {
+    "id": 63,
+    "deck": "MBBS Clinical",
+    "title": "Sample size",
+    "aliases": [
+      "sample size",
+      "నమూనా పరిమాణం",
+      "shortcut 63",
+      "షార్ట్‌కట్ 63"
+    ],
+    "prompt": "For {topic}, distinguish precision from power. State confidence level, anticipated proportion, margin and attrition separately."
+  },
+  {
+    "id": 64,
+    "deck": "MBBS Clinical",
+    "title": "Differential table",
+    "aliases": [
+      "differential table",
+      "తేడాల పట్టిక",
+      "shortcut 64",
+      "షార్ట్‌కట్ 64"
+    ],
+    "prompt": "Study {topic} by grouping possibilities by mechanism. Compare discriminating findings, uncertainty and what requires supervision."
+  },
+  {
+    "id": 65,
+    "deck": "MBBS Clinical",
+    "title": "Drug mechanism",
+    "aliases": [
+      "drug mechanism",
+      "ఔషధ చర్య",
+      "shortcut 65",
+      "షార్ట్‌కట్ 65"
+    ],
+    "prompt": "For {topic}, connect target → physiological change → expected effect → important adverse effect. Verify each link in a current reference."
+  },
+  {
+    "id": 66,
+    "deck": "MBBS Clinical",
+    "title": "Recall cards",
+    "aliases": [
+      "recall cards",
+      "గుర్తింపు కార్డులు",
+      "shortcut 66",
+      "షార్ట్‌కట్ 66"
+    ],
+    "prompt": "Turn {topic} into recall cards asking for mechanism, key clue, exception and evidence source. Review after 1, 3, 7 and 21 days."
+  },
+  {
+    "id": 67,
+    "deck": "MBBS Clinical",
+    "title": "Evidence appraisal",
+    "aliases": [
+      "evidence appraisal",
+      "పరిశోధన సమీక్ష",
+      "shortcut 67",
+      "షార్ట్‌కట్ 67"
+    ],
+    "prompt": "For {topic}, extract population, comparison, outcome, effect size and uncertainty. Check allocation, attrition and applicability."
+  },
+  {
+    "id": 68,
+    "deck": "MBBS Clinical",
+    "title": "OSCE rehearsal",
+    "aliases": [
+      "osce rehearsal",
+      "ఓఎస్సీఈ",
+      "shortcut 68",
+      "షార్ట్‌కట్ 68"
+    ],
+    "prompt": "Rehearse {topic} as a supervised station. Introduce the task, ask consent, demonstrate a structured explanation and check understanding."
+  },
+  {
+    "id": 69,
+    "deck": "MBBS Clinical",
+    "title": "Journal club",
+    "aliases": [
+      "journal club",
+      "జర్నల్ క్లబ్",
+      "shortcut 69",
+      "షార్ట్‌కట్ 69"
+    ],
+    "prompt": "Discuss {topic} under research question, design, absolute effect, confidence interval, bias and one unresolved question."
+  },
+  {
+    "id": 70,
+    "deck": "Writing/SEO",
+    "title": "SEO outline",
+    "aliases": [
+      "seo outline",
+      "వ్యాస రూపురేఖ",
+      "shortcut 70",
+      "షార్ట్‌కట్ 70"
+    ],
+    "prompt": "Structure {topic} around search intent. Answer the main question first, show a worked example and end with limitations and source links."
+  },
+  {
+    "id": 71,
+    "deck": "Writing/SEO",
+    "title": "Meta description",
+    "aliases": [
+      "meta description",
+      "మెటా వివరణ",
+      "shortcut 71",
+      "షార్ట్‌కట్ 71"
+    ],
+    "prompt": "Explore {topic} with a practical example, clear inputs and a quick way to check the result. Review the assumptions before sharing."
+  },
+  {
+    "id": 72,
+    "deck": "Writing/SEO",
+    "title": "FAQ",
+    "aliases": [
+      "faq",
+      "తరచు ప్రశ్నలు",
+      "shortcut 72",
+      "షార్ట్‌కట్ 72"
+    ],
+    "prompt": "What is {topic}? Who needs it? Which inputs matter? How do I check the result? Where can I verify the source?"
+  },
+  {
+    "id": 73,
+    "deck": "Writing/SEO",
+    "title": "Headline variants",
+    "aliases": [
+      "headline variants",
+      "శీర్షిక మార్పులు",
+      "shortcut 73",
+      "షార్ట్‌కట్ 73"
+    ],
+    "prompt": "How to check {topic} • {topic} in three steps • What changes the result of {topic}? Compare clarity on a narrow screen."
+  },
+  {
+    "id": 74,
+    "deck": "Writing/SEO",
+    "title": "Article opening",
+    "aliases": [
+      "article opening",
+      "వ్యాసం మొదలు",
+      "shortcut 74",
+      "షార్ట్‌కట్ 74"
+    ],
+    "prompt": "A result is easier to trust when you can trace it back to the input. Here is how to examine {topic} one decision at a time."
+  },
+  {
+    "id": 75,
+    "deck": "Writing/SEO",
+    "title": "Edit for clarity",
+    "aliases": [
+      "edit for clarity",
+      "స్పష్టత",
+      "shortcut 75",
+      "షార్ట్‌కట్ 75"
+    ],
+    "prompt": "Edit {topic} by putting the main verb first, replacing vague quantities with sourced values and removing unsupported superlatives."
+  },
+  {
+    "id": 76,
+    "deck": "Writing/SEO",
+    "title": "Localize",
+    "aliases": [
+      "localize",
+      "స్థానిక భాష",
+      "shortcut 76",
+      "షార్ట్‌కట్ 76"
+    ],
+    "prompt": "For {topic}, preserve units and names, pair each English term with a Telugu explanation and test the wording with a native reader."
+  },
+  {
+    "id": 77,
+    "deck": "Writing/SEO",
+    "title": "Internal links",
+    "aliases": [
+      "internal links",
+      "అంతర్గత లింకులు",
+      "shortcut 77",
+      "షార్ట్‌కట్ 77"
+    ],
+    "prompt": "Connect {topic} to one prerequisite, one practical tool and one next lesson. Use descriptive anchor text and verify each destination."
+  },
+  {
+    "id": 78,
+    "deck": "Writing/SEO",
+    "title": "Source audit",
+    "aliases": [
+      "source audit",
+      "మూలాలు తనిఖీ",
+      "shortcut 78",
+      "షార్ట్‌కట్ 78"
+    ],
+    "prompt": "For {topic}, pair each number with a primary source and date. Remove claims with missing support and mark disputed points."
+  },
+  {
+    "id": 79,
+    "deck": "Writing/SEO",
+    "title": "Newsletter",
+    "aliases": [
+      "newsletter",
+      "వార్తాలేఖ",
+      "shortcut 79",
+      "షార్ట్‌కట్ 79"
+    ],
+    "prompt": "This week we are examining {topic}. Try changing just one input, record what changes and share the question that remains."
+  },
+  {
+    "id": 80,
+    "deck": "Writing/SEO",
+    "title": "Schema plan",
+    "aliases": [
+      "schema plan",
+      "స్కీమా పథకం",
+      "shortcut 80",
+      "షార్ట్‌కట్ 80"
+    ],
+    "prompt": "For {topic}, select a schema type matching the visible page. Include the canonical URL, title and language. Omit unverified ratings."
+  },
+  {
+    "id": 81,
+    "deck": "Role-Play/Negotiation",
+    "title": "Buyer interview",
+    "aliases": [
+      "buyer interview",
+      "కొనుగోలుదారు",
+      "shortcut 81",
+      "షార్ట్‌కట్ 81"
+    ],
+    "prompt": "Buyer — “Why should I try {topic}?” Seller — “Which part of your current process takes longest? We can test that step first.”"
+  },
+  {
+    "id": 82,
+    "deck": "Role-Play/Negotiation",
+    "title": "Price objection",
+    "aliases": [
+      "price objection",
+      "ధర అభ్యంతరం",
+      "shortcut 82",
+      "షార్ట్‌కట్ 82"
+    ],
+    "prompt": "“That is over budget.” “Which outcome of {topic} matters most? I can quote a smaller pilot and keep the review step.”"
+  },
+  {
+    "id": 83,
+    "deck": "Role-Play/Negotiation",
+    "title": "Scope boundary",
+    "aliases": [
+      "scope boundary",
+      "పని హద్దు",
+      "shortcut 83",
+      "షార్ట్‌కట్ 83"
+    ],
+    "prompt": "“Can you add this today?” “I can estimate it separately or swap it for a lower priority part of {topic}. Which fits?”"
+  },
+  {
+    "id": 84,
+    "deck": "Role-Play/Negotiation",
+    "title": "Deadline negotiation",
+    "aliases": [
+      "deadline negotiation",
+      "గడువు చర్చ",
+      "shortcut 84",
+      "షార్ట్‌కట్ 84"
+    ],
+    "prompt": "“We need {topic} tomorrow.” “I can prioritize a verified sample first. Which sections must be ready for review?”"
+  },
+  {
+    "id": 85,
+    "deck": "Role-Play/Negotiation",
+    "title": "Interview coach",
+    "aliases": [
+      "interview coach",
+      "ఇంటర్వ్యూ సాధన",
+      "shortcut 85",
+      "షార్ట్‌కట్ 85"
+    ],
+    "prompt": "Interviewer — “Walk me through {topic}.” Answer with the problem, your own action, a measurable result and a limitation."
+  },
+  {
+    "id": 86,
+    "deck": "Role-Play/Negotiation",
+    "title": "Rights negotiation",
+    "aliases": [
+      "rights negotiation",
+      "హక్కుల చర్చ",
+      "shortcut 86",
+      "షార్ట్‌కట్ 86"
+    ],
+    "prompt": "For {topic}, ask which channels, territory and ad period are required. Price renewals separately and retain a written removal process."
+  },
+  {
+    "id": 87,
+    "deck": "Role-Play/Negotiation",
+    "title": "Difficult feedback",
+    "aliases": [
+      "difficult feedback",
+      "కఠిన స్పందన",
+      "shortcut 87",
+      "షార్ట్‌కట్ 87"
+    ],
+    "prompt": "“The result is confusing.” “Which part of {topic} lost you first? I will reproduce that step and send a focused correction.”"
+  },
+  {
+    "id": 88,
+    "deck": "Role-Play/Negotiation",
+    "title": "Teach a skeptic",
+    "aliases": [
+      "teach a skeptic",
+      "సందేహం తీర్చు",
+      "shortcut 88",
+      "షార్ట్‌కట్ 88"
+    ],
+    "prompt": "“How do I know {topic} works?” “Let us agree on one measurable outcome and compare the same case before and after.”"
+  },
+  {
+    "id": 89,
+    "deck": "Role-Play/Negotiation",
+    "title": "Walk away",
+    "aliases": [
+      "walk away",
+      "విరమణ",
+      "shortcut 89",
+      "షార్ట్‌కట్ 89"
+    ],
+    "prompt": "“Can we skip review?” “I cannot release {topic} without checking it. We can reduce scope or pause until review is possible.”"
+  },
+  {
+    "id": 90,
+    "deck": "Growth/Systems",
+    "title": "Evolve",
+    "aliases": [
+      "evolve",
+      "మెరుగుపరచు",
+      "shortcut 90",
+      "షార్ట్‌కట్ 90"
+    ],
+    "prompt": "Find the most repeated manual step in {topic}. Prototype one shortcut, time it against the baseline and retain a rollback."
+  },
+  {
+    "id": 91,
+    "deck": "Growth/Systems",
+    "title": "New tool",
+    "aliases": [
+      "new tool",
+      "కొత్త టూల్ చెయ్యి",
+      "shortcut 91",
+      "షార్ట్‌కట్ 91"
+    ],
+    "prompt": "Build a standalone utility for {topic} with editable inputs, local computation and a checkable output."
+  },
+  {
+    "id": 92,
+    "deck": "Growth/Systems",
+    "title": "New shortcut",
+    "aliases": [
+      "new shortcut",
+      "కొత్త షార్ట్‌కట్",
+      "shortcut 92",
+      "షార్ట్‌కట్ 92"
+    ],
+    "prompt": "Create a reusable action for {topic}. Preserve the original spoken intent and include a repeatable quality check."
+  },
+  {
+    "id": 93,
+    "deck": "Growth/Systems",
+    "title": "Lead page",
+    "aliases": [
+      "lead page",
+      "లీడ్ పేజీ",
+      "shortcut 93",
+      "షార్ట్‌కట్ 93"
+    ],
+    "prompt": "Create a standalone resource page for {topic}. Offer a direct link and state exactly what the reader receives."
+  },
+  {
+    "id": 94,
+    "deck": "Growth/Systems",
+    "title": "Laptop status",
+    "aliases": [
+      "laptop status",
+      "లాప్‌టాప్ స్టేటస్",
+      "shortcut 94",
+      "షార్ట్‌కట్ 94"
+    ],
+    "prompt": "Check the local bridge for {topic}. Verify connection, queue status and last completed job on the Windows device."
+  },
+  {
+    "id": 95,
+    "deck": "Growth/Systems",
+    "title": "Automation map",
+    "aliases": [
+      "automation map",
+      "ఆటోమేషన్ పటం",
+      "shortcut 95",
+      "షార్ట్‌కట్ 95"
+    ],
+    "prompt": "Map {topic} as trigger, validated input, bounded action, output and failure alert. Make repeated deliveries idempotent."
+  },
+  {
+    "id": 96,
+    "deck": "Growth/Systems",
+    "title": "Weekly experiment",
+    "aliases": [
+      "weekly experiment",
+      "వారపు ప్రయోగం",
+      "shortcut 96",
+      "షార్ట్‌కట్ 96"
+    ],
+    "prompt": "For {topic}, choose one audience and compare two opening questions over a week. Record qualified responses against total views."
+  },
+  {
+    "id": 97,
+    "deck": "Growth/Systems",
+    "title": "Measure growth",
+    "aliases": [
+      "measure growth",
+      "వృద్ధి కొలత",
+      "shortcut 97",
+      "షార్ట్‌కట్ 97"
+    ],
+    "prompt": "Track {topic} through views, resource opens, qualified inquiries and completed deliveries. Compare conversion rates on equal windows."
+  },
+  {
+    "id": 98,
+    "deck": "Growth/Systems",
+    "title": "Capacity plan",
+    "aliases": [
+      "capacity plan",
+      "సామర్థ్య పథకం",
+      "shortcut 98",
+      "షార్ట్‌కట్ 98"
+    ],
+    "prompt": "Estimate how many units of {topic} fit into available hours after review and contingency. Stop intake before the queue exceeds that limit."
+  },
+  {
+    "id": 99,
+    "deck": "Growth/Systems",
+    "title": "Quality gate",
+    "aliases": [
+      "quality gate",
+      "నాణ్యత తనిఖీ",
+      "shortcut 99",
+      "షార్ట్‌కట్ 99"
+    ],
+    "prompt": "Before releasing {topic}, reopen the export, verify references, remove identifiers and reproduce the main result on another device."
+  },
+  {
+    "id": 100,
+    "deck": "Growth/Systems",
+    "title": "Daily missions",
+    "aliases": [
+      "daily missions",
+      "రోజువారీ పనులు",
+      "shortcut 100",
+      "షార్ట్‌కట్ 100"
+    ],
+    "prompt": "Review recent signals for {topic}, choose three different deliverables and prepare drafts for approval."
+  }
+]

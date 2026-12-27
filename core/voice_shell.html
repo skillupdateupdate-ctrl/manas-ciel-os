@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en-IN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice shortcuts · MANAS-CIEL</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{background:radial-gradient(900px 500px at 70% 0,#133446,transparent),#091220;color:#e6f4ff;margin:0;font:16px/1.6 system-ui}
+main{max-width:1000px;margin:auto;padding:24px clamp(14px,4vw,40px) 60px}a{color:#78e8c9;text-decoration:none}h1{letter-spacing:-.045em;font-size:clamp(34px,6vw,56px);margin:28px 0 0}
+p{margin:3px 0 18px;color:#bccee1}nav,#decks{display:flex;gap:10px;align-items:center;flex-wrap:wrap}nav{justify-content:space-between}#decks{margin:24px 0 18px}
+button{color:#e2f4ff;background:#122438;padding:12px 15px;border:1px solid #34556c;border-radius:12px;font:600 15px/1.45 system-ui;cursor:pointer}button[aria-pressed=true]{background:#83f8d6;color:#081b20}
+#tiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px), 1fr))}#tiles button{text-align:left;padding:17px}#tiles span{display:block;font-size:14px;color:#8edac9}
+button:hover,:focus-visible{outline:2px solid #70eec3}#copyPanel{background:#112034;border:1px solid #35536b;margin-top:18px;padding:18px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+#result{display:block;margin-bottom:12px}#copyPanel button{margin-right:15px}
+</style></head>
+<body><main><nav><a href="index.html">◈ &nbsp; MANAS-CIEL</a><a href="laptop-kit.zip" download>↓ Windows voice kit</a><a href="https://manas-ciel-os.streamlit.app/">Full workspace →</a></nav>
+<h1>Voice shortcuts</h1>
+<p>100 prompts · 9 decks · తెలుగు + English. Speak a command with your topic or tap a tile. These drafts stay here. Your browser may send microphone audio to a speech service.</p>
+@@BRIDGE@@
+<div id="copyPanel" hidden><output id="result" aria-live="polite"></output><button id="copy">Copy prompt</button><a href="https://manas-ciel-os.streamlit.app/" id="workspace">Open workspace →</a></div>
+<div id="decks" aria-label="Choose deck"></div><div id="tiles"></div>
+@@TOGGLE@@
+</main>
+<script type="module">
+@@VOICEJS@@
+const cards=@@CARDS@@, aliases=@@ALIASES@@;
+const el=id=>document.getElementById(id);
+const input=document.querySelector('.vb input'),status=document.querySelector('.vb output'),data={answer:''};
+function choose(c,topic){
+ const target=topic||'a voice-controlled study planner';
+ el('copy').textContent='Copy prompt';data.answer=c?c.prompt.replaceAll('{topic}',()=>target):target;
+ el('result').textContent=data.answer;el('copyPanel').hidden=false;
+ el('workspace').href=c?.title==='ECG practice'?'ecg.html':c?.title==='Laptop status'?'laptop-kit.zip':c?.title==='ABG review'?'tools/abg.html':'https://manas-ciel-os.streamlit.app/'+(c?'?tile='+c.id:'');
+ el('workspace').textContent=c?.title==='Laptop status'?'Get laptop kit ↓':c?.title==='ECG practice'?'Open ECG →':c?.title==='ABG review'?'Open calculator →':'Open workspace →';
+ status.textContent=c?c.title:'Custom topic';el('copyPanel').scrollIntoView({block:'nearest'});
+}
+function execute(_,text){
+ const s=text.normalize('NFC').replace(/[\u200c\u200d]/g,'').trim().replace(/[.!?।]+$/g,'');
+ const low=s.toLowerCase(), key=Object.keys(aliases).sort((a,b)=>b.length-a.length).find(a=>low===a||low.startsWith(a+' '));
+ const card=key?cards.find(c=>c.title===aliases[key]):null;
+ const topic=card?s.slice(key.length).trim().replace(/^(?:for|on|about) /i,''):s;
+ input.value=topic;choose(card,topic);
+}
+voice({parentElement:document,data,setTriggerValue:execute});
+el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(data.answer);el('copy').textContent='Copied ✓'}catch{el('copy').textContent='Use the browser copy menu'}};
+function show(deck){
+ el('tiles').replaceChildren();
+ for(const d of el('decks').children)d.setAttribute('aria-pressed',String(d.textContent===deck));
+ for(const c of cards.filter(c=>c.deck===deck)){
+   const btn=document.createElement('button'),te=document.createElement('span');te.lang='te';te.textContent=c.aliases[1];
+   btn.append(String(c.id).padStart(2,'0')+'  '+c.title,te);
+   btn.onclick=()=>{el('copy').textContent='Copy prompt';choose(c,input.value.trim())};el('tiles').append(btn)
+ }
+}
+for(const deck of new Set(cards.map(c=>c.deck))){
+ const b=document.createElement('button');b.textContent=deck;b.onclick=()=>show(deck);el('decks').append(b)
+}
+show(cards[0].deck)
+</script></body></html>

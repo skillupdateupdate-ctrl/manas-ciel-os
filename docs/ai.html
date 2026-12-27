@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Optional AI · MANAS-CIEL</title>
+<style>body{background:#0a1421;color:#edf5f8;font:17px/1.6 system-ui;margin:6vh auto;max-width:740px;padding:18px}a{color:#80edcd}p{color:#c2dae7}button,select{border:1px solid #427182;border-radius:11px;background:#162c40;color:inherit;cursor:pointer;padding:12px;font:inherit}button{color:#081b21;background:#80edcd;font-weight:600}output,blockquote{display:block;white-space:pre-wrap;background:#142537;margin:24px 0;padding:20px;border-radius:12px;overflow-wrap:anywhere}output:empty{display:none}</style></head>
+<body><a href="index.html">◈ MANAS-CIEL</a><h1>User-Pays AI Mode</h1>
+<p>Optional. Puter may ask you to sign in or charge your account. Never enter passwords, private or patient data. This page accepts only preset public questions. Review the prompt and your <a href="https://puter.com/" rel="noopener noreferrer" target="_blank">Puter account</a> first.</p>
+<label>Answer language <select id="language"><option>English</option><option>Telugu</option><option>Hindi</option><option>Indonesian</option></select></label>
+<blockquote id="question"></blockquote>
+<button id="send">Send to Puter · uses your credits</button>
+<output role="status" id="reply"></output>
+<p>Verify any AI response with a trusted reference. This is educational material only. Close this tab to finish.</p>
+<script>
+const names={"abg": "ABG & Winter\u2019s formula", "egfr": "Kidney function \u00b7 eGFR & CrCl", "bmi": "Adult BMI & BMR", "payout": "USD to INR \u00b7 freelance payout", "emi": "Loan EMI & SIP projection", "gst": "GST & profit margin", "json": "JSON formatter & validator", "words": "Word & token counter", "seo": "SEO meta & JSON-LD generator", "entropy": "Shannon password entropy", "index": "choosing a calculator for an educational example", "voice": "preparing a bilingual voice shortcut"};
+const key=location.hash.slice(1),name=Object.hasOwn(names,key)?names[key]:names.index;
+history.replaceState(null,'',location.pathname);
+const send=document.getElementById('send'), reply=document.getElementById('reply'), language=document.getElementById('language'), q=document.getElementById('question');
+function refresh(){q.textContent='In '+language.value+', explain '+name+' with one fictional, non-sensitive example. State the assumptions and one limitation. Do not provide personal medical advice. Keep it under 120 words.'}
+refresh();language.onchange=refresh;
+send.onclick=async()=>{
+ send.disabled=language.disabled=true;reply.textContent='Connecting to Puter…';
+ try{
+  if(!window.puter)await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://js.puter.com/v2/';s.referrerPolicy='no-referrer';s.onload=resolve;s.onerror=reject;document.head.append(s)});
+  const response=await window.puter.ai.chat(q.textContent,{max_tokens:320});
+  const result=response?.message?.content;
+  reply.textContent=Array.isArray(result)?result.map(x=>x.text||'').join(' '):result||String(response);
+ }catch{reply.textContent='Request unavailable or cancelled. You can close this tab and use the local tools.'}
+ finally{send.disabled=language.disabled=false}
+};
+</script></body></html>

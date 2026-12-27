@@ -4,769 +4,879 @@
     "category": "Cloud infrastructure",
     "title": "Colab GPU runtime",
     "tool": "Open colab.research.google.com and run a small CPU baseline before requesting an accelerator. Save outputs before disconnect.",
-    "use_case": "Runtime comparison"
+    "use_case": "Runtime comparison",
+    "check": "Open the saved artifact on another device and verify access restrictions."
   },
   "002": {
     "id": "002",
     "category": "Cloud infrastructure",
     "title": "Kaggle notebooks",
     "tool": "Open kaggle.com/code and check the available accelerator allowance. Publish only synthetic examples.",
-    "use_case": "Reproducible notebook"
+    "use_case": "Reproducible notebook",
+    "check": "Open the saved artifact on another device and verify access restrictions."
   },
   "003": {
     "id": "003",
     "category": "Cloud infrastructure",
     "title": "Hugging Face Spaces",
     "tool": "Choose a CPU demo at huggingface.co/spaces and check current hardware terms before enabling ZeroGPU.",
-    "use_case": "Public demo brief"
+    "use_case": "Public demo brief",
+    "check": "Open the saved artifact on another device and verify access restrictions."
   },
   "004": {
     "id": "004",
     "category": "Cloud infrastructure",
     "title": "GitHub Actions cron",
     "tool": "Open Actions → Daily autopilot, review the workflow and inspect its most recent run.",
-    "use_case": "Daily briefing log"
+    "use_case": "Daily briefing log",
+    "check": "Open the saved artifact on another device and verify access restrictions."
   },
   "005": {
     "id": "005",
     "category": "Cloud infrastructure",
     "title": "Streamlit Community Cloud",
     "tool": "Check the deployed branch, dependency logs and session isolation at share.streamlit.io.",
-    "use_case": "Deployment checklist"
+    "use_case": "Deployment checklist",
+    "check": "Open the saved artifact on another device and verify access restrictions."
   },
   "006": {
     "id": "006",
     "category": "Cloud infrastructure",
     "title": "GitHub Pages portfolio",
     "tool": "Review docs/index.html and the sample downloads for private information.",
-    "use_case": "Portfolio preview"
+    "use_case": "Portfolio preview",
+    "check": "Open the saved artifact on another device and verify access restrictions."
   },
   "007": {
     "id": "007",
     "category": "Cloud infrastructure",
     "title": "Cloudflare Workers and Pages",
     "tool": "Preview a static page on pages.cloudflare.com and check request limits before publishing.",
-    "use_case": "Edge hosting plan"
+    "use_case": "Edge hosting plan",
+    "check": "Open the saved artifact on another device and verify access restrictions."
   },
   "008": {
     "id": "008",
     "category": "Cloud infrastructure",
     "title": "Codespaces",
     "tool": "Check included hours and storage before opening github.com/codespaces. Stop unused sessions.",
-    "use_case": "Development budget"
+    "use_case": "Development budget",
+    "check": "Open the saved artifact on another device and verify access restrictions."
   },
   "009": {
     "id": "009",
     "category": "Cloud infrastructure",
     "title": "Cloudflare Tunnel",
     "tool": "Review identity controls and access scope before sharing a private demo. Keep records private.",
-    "use_case": "Access review"
+    "use_case": "Access review",
+    "check": "Open the saved artifact on another device and verify access restrictions."
   },
   "010": {
     "id": "010",
     "category": "Cloud infrastructure",
     "title": "Turnstile and Cap",
     "tool": "Design a form with server verification, minimum retention and an accessible fallback.",
-    "use_case": "Form acceptance checklist"
+    "use_case": "Form acceptance checklist",
+    "check": "Open the saved artifact on another device and verify access restrictions."
   },
   "011": {
     "id": "011",
     "category": "Media and Shorts",
     "title": "Five-part yt-script",
     "tool": "Draft two openings, a turn, evidence beats, a payoff and one closing question.",
-    "use_case": "Short outline"
+    "use_case": "Short outline",
+    "check": "Verify timing, source rights and legibility on a small screen."
   },
   "012": {
     "id": "012",
     "category": "Media and Shorts",
     "title": "21-formula HookScore",
     "tool": "Compare five opening lines for curiosity, brevity, stakes and alignment. Scores are editorial heuristics.",
-    "use_case": "Hook shortlist"
+    "use_case": "Hook shortlist",
+    "check": "Verify timing, source rights and legibility on a small screen."
   },
   "013": {
     "id": "013",
     "category": "Media and Shorts",
     "title": "ON SCREEN pacing",
     "tool": "Check each four-second visual against the spoken line and the SRT.",
-    "use_case": "Shot list"
+    "use_case": "Shot list",
+    "check": "Verify timing, source rights and legibility on a small screen."
   },
   "014": {
     "id": "014",
     "category": "Media and Shorts",
     "title": "తెలుగు + English localization",
     "tool": "Select bilingual mode and read every line aloud. Keep technical terms consistent.",
-    "use_case": "Bilingual script"
+    "use_case": "Bilingual script",
+    "check": "Verify timing, source rights and legibility on a small screen."
   },
   "015": {
     "id": "015",
     "category": "Media and Shorts",
     "title": "Vertical cinematography",
     "tool": "Review the 9:16 prompts for action, lens, light, framing and fictional subjects.",
-    "use_case": "Prompt pack"
+    "use_case": "Prompt pack",
+    "check": "Verify timing, source rights and legibility on a small screen."
   },
   "016": {
     "id": "016",
     "category": "Media and Shorts",
     "title": "Voiceover and TTS",
     "tool": "Record your voice or use a licensed narration track. Check Telugu names before attaching audio.",
-    "use_case": "Narration review"
+    "use_case": "Narration review",
+    "check": "Verify timing, source rights and legibility on a small screen."
   },
   "017": {
     "id": "017",
     "category": "Media and Shorts",
     "title": "Timed captions",
     "tool": "Paste one reviewed line per beat. Check the rendered timing against the voiceover.",
-    "use_case": "SRT and caption review"
+    "use_case": "SRT and caption review",
+    "check": "Verify timing, source rights and legibility on a small screen."
   },
   "018": {
     "id": "018",
     "category": "Media and Shorts",
     "title": "FFmpeg vertical editing",
     "tool": "Upload owned MP4 footage or use a title card. Choose trim, beat duration and sound. Render and preview.",
-    "use_case": "Edited MP4"
+    "use_case": "Edited MP4",
+    "check": "Verify timing, source rights and legibility on a small screen."
   },
   "019": {
     "id": "019",
     "category": "Media and Shorts",
     "title": "Seamless replay",
     "tool": "Read the last line into the first and compare the opening and closing frames.",
-    "use_case": "Loop edit"
+    "use_case": "Loop edit",
+    "check": "Verify timing, source rights and legibility on a small screen."
   },
   "020": {
     "id": "020",
     "category": "Media and Shorts",
     "title": "Thumbnail and metadata",
     "tool": "Write a short accurate title, one visual focus and a question. Compare two options.",
-    "use_case": "Publishing brief"
+    "use_case": "Publishing brief",
+    "check": "Verify timing, source rights and legibility on a small screen."
   },
   "021": {
     "id": "021",
     "category": "AI orchestration",
     "title": "Provider availability and failover",
-    "tool": "Check Last route after a custom goal. Inspect retry telemetry privately.",
-    "use_case": "Routing log"
+    "tool": "Review Quota Shield, then compare the last provider status with the offline result. Check that a rate-limited key cools down without exposing its value.",
+    "use_case": "Routing log",
+    "check": "Test a missing input and document the fallback."
   },
   "022": {
     "id": "022",
     "category": "AI orchestration",
     "title": "Gemini and AI Studio",
     "tool": "Use a public abstract for a summary and cross-check each statement against the source.",
-    "use_case": "Citation audit"
+    "use_case": "Citation audit",
+    "check": "Test a missing input and document the fallback."
   },
   "023": {
     "id": "023",
     "category": "AI orchestration",
-    "title": "Groq structured drafts",
-    "tool": "Review generated classifications against a small labeled example before reuse.",
-    "use_case": "Classification check"
+    "title": "Groq structured drafts and Whisper",
+    "tool": "Test a short consented Telugu recording. Select te and compare the recognized command with the intended tile. Check names and numbers manually.",
+    "use_case": "Speech recognition audit",
+    "check": "Test a missing input and document the fallback."
   },
   "024": {
     "id": "024",
     "category": "AI orchestration",
     "title": "OpenRouter fallback",
     "tool": "Review the selected model, limits and data policy before using a hosted route.",
-    "use_case": "Provider comparison"
+    "use_case": "Provider comparison",
+    "check": "Test a missing input and document the fallback."
   },
   "025": {
     "id": "025",
     "category": "AI orchestration",
     "title": "Pydantic validation",
     "tool": "Compare the required schema to the actual structured response and reject missing fields.",
-    "use_case": "Validation checklist"
+    "use_case": "Validation checklist",
+    "check": "Test a missing input and document the fallback."
   },
   "026": {
     "id": "026",
     "category": "AI orchestration",
     "title": "Open-weight model evaluation",
     "tool": "Compare licensed models on a fictional writing task with the same rubric and input.",
-    "use_case": "Model comparison"
+    "use_case": "Model comparison",
+    "check": "Test a missing input and document the fallback."
   },
   "027": {
     "id": "027",
     "category": "AI orchestration",
     "title": "Cyclic agent orchestration",
     "tool": "Run a custom goal and examine retrieval, generation, critic feedback and retries.",
-    "use_case": "Execution trace"
+    "use_case": "Execution trace",
+    "check": "Test a missing input and document the fallback."
   },
   "028": {
     "id": "028",
     "category": "AI orchestration",
     "title": "MCP permissions",
     "tool": "List required read scopes, allowed tools, consent boundaries and revocation steps.",
-    "use_case": "Connector review"
+    "use_case": "Connector review",
+    "check": "Test a missing input and document the fallback."
   },
   "029": {
     "id": "029",
     "category": "AI orchestration",
     "title": "Quota budgeting",
     "tool": "Reserve model calls for synthesis. Compare requests and latency against deterministic processing.",
-    "use_case": "Usage budget"
+    "use_case": "Usage budget",
+    "check": "Test a missing input and document the fallback."
   },
   "030": {
     "id": "030",
     "category": "AI orchestration",
     "title": "Offline operation",
     "tool": "Try a synthetic task without keys and note the difference between templates and generated text.",
-    "use_case": "Fallback demonstration"
+    "use_case": "Fallback demonstration",
+    "check": "Test a missing input and document the fallback."
   },
   "031": {
     "id": "031",
     "category": "Data and retrieval",
     "title": "Document chunking",
     "tool": "Index a public text and inspect source IDs and boundaries across headings.",
-    "use_case": "Chunk audit"
+    "use_case": "Chunk audit",
+    "check": "Trace one result to the original source and record its date."
   },
   "032": {
     "id": "032",
     "category": "Data and retrieval",
     "title": "FTS5 BM25",
     "tool": "Search an exact term and inspect the lexical rank.",
-    "use_case": "Keyword evidence"
+    "use_case": "Keyword evidence",
+    "check": "Trace one result to the original source and record its date."
   },
   "033": {
     "id": "033",
     "category": "Data and retrieval",
     "title": "TF-IDF cosine retrieval",
     "tool": "Compare the same question with alternate phrasing and inspect vector rank.",
-    "use_case": "Similarity comparison"
+    "use_case": "Similarity comparison",
+    "check": "Trace one result to the original source and record its date."
   },
   "034": {
     "id": "034",
     "category": "Data and retrieval",
     "title": "Reciprocal rank fusion",
     "tool": "Compare lexical and vector ranks with the sum of 1/(60 + rank) for each matching list.",
-    "use_case": "Ranking explanation"
+    "use_case": "Ranking explanation",
+    "check": "Trace one result to the original source and record its date."
   },
   "035": {
     "id": "035",
     "category": "Data and retrieval",
     "title": "Knowledge graph",
     "tool": "Link two study concepts, label the relationship and inspect the graph.",
-    "use_case": "Concept map"
+    "use_case": "Concept map",
+    "check": "Trace one result to the original source and record its date."
   },
   "036": {
     "id": "036",
     "category": "Data and retrieval",
     "title": "DuckDB and Parquet",
     "tool": "Compare dashboard counts with the exported analytical table before reuse.",
-    "use_case": "Data reconciliation"
+    "use_case": "Data reconciliation",
+    "check": "Trace one result to the original source and record its date."
   },
   "037": {
     "id": "037",
     "category": "Data and retrieval",
     "title": "Dirty data hygiene",
     "tool": "Load synthetic hospital rows and inspect units, missing values and cleaning logs.",
-    "use_case": "Hygiene report"
+    "use_case": "Hygiene report",
+    "check": "Trace one result to the original source and record its date."
   },
   "038": {
     "id": "038",
     "category": "Data and retrieval",
     "title": "Statistical selection",
     "tool": "Check design, independence, Shapiro-Wilk and Levene output before interpreting Welch, Mann-Whitney, ANOVA or Kruskal-Wallis.",
-    "use_case": "Methods review"
+    "use_case": "Methods review",
+    "check": "Trace one result to the original source and record its date."
   },
   "039": {
     "id": "039",
     "category": "Data and retrieval",
     "title": "PubMed E-utilities",
     "tool": "Refresh feeds and verify the PMID, study design and limitations of a retrieved abstract.",
-    "use_case": "Literature note"
+    "use_case": "Literature note",
+    "check": "Trace one result to the original source and record its date."
   },
   "040": {
     "id": "040",
     "category": "Data and retrieval",
-    "title": "CISA KEV",
-    "tool": "Check an official advisory against an owned software inventory and record remediation status.",
-    "use_case": "Patch reminder"
+    "title": "Public advisories and patch review",
+    "tool": "Read CISA KEV guidance against the inventory of devices you administer. Verify applicable vendor patches and record deployment dates.",
+    "use_case": "Patch register",
+    "check": "Trace one result to the original source and record its date."
   },
   "041": {
     "id": "041",
     "category": "Online services",
     "title": "MD/MS thesis biostatistics",
     "tool": "Review design and Cochran assumptions with a supervisor. Use the synthetic sample to test cleaning and summary tables.",
-    "use_case": "Analysis demonstration"
+    "use_case": "Analysis demonstration",
+    "check": "Agree on the review criteria before delivering a sample."
   },
   "042": {
     "id": "042",
     "category": "Online services",
     "title": "Word Results chapter",
     "tool": "Export Table 1, plots and statistics. Compare denominators with the source and flag exclusions.",
-    "use_case": "DOCX draft"
+    "use_case": "DOCX draft",
+    "check": "Agree on the review criteria before delivering a sample."
   },
   "043": {
     "id": "043",
     "category": "Online services",
     "title": "Clinical vignette MCQs",
     "tool": "Review five questions, rationales, distractors and reference links before sharing with a teacher.",
-    "use_case": "MCQ review sheet"
+    "use_case": "MCQ review sheet",
+    "check": "Agree on the review criteria before delivering a sample."
   },
   "044": {
     "id": "044",
     "category": "Online services",
     "title": "Focused microclass",
     "tool": "Set one objective, show a worked example and end with a check question.",
-    "use_case": "Teaching outline"
+    "use_case": "Teaching outline",
+    "check": "Agree on the review criteria before delivering a sample."
   },
   "045": {
     "id": "045",
     "category": "Online services",
     "title": "Pocket study handbook",
     "tool": "Organize exam concepts by mechanism, exception and source. Keep clinical decisions outside this aid.",
-    "use_case": "Revision handout"
+    "use_case": "Revision handout",
+    "check": "Agree on the review criteria before delivering a sample."
   },
   "046": {
     "id": "046",
     "category": "Online services",
     "title": "30-day workbook",
     "tool": "Choose a topic and start date. Track recall, errors and next reviews for a month.",
-    "use_case": "Printable tracker"
+    "use_case": "Printable tracker",
+    "check": "Agree on the review criteria before delivering a sample."
   },
   "047": {
     "id": "047",
     "category": "Online services",
     "title": "NTRUHS PYQ frequency",
     "tool": "Count questions by subject, year and mark weight using authorized papers. Keep missing years visible.",
-    "use_case": "Frequency report"
+    "use_case": "Frequency report",
+    "check": "Agree on the review criteria before delivering a sample."
   },
   "048": {
     "id": "048",
     "category": "Online services",
     "title": "Teaching video editing",
     "tool": "Use simulation footage with documented rights. Remove identifiers before any upload.",
-    "use_case": "Captioned teaching clip"
+    "use_case": "Captioned teaching clip",
+    "check": "Agree on the review criteria before delivering a sample."
   },
   "049": {
     "id": "049",
     "category": "Online services",
     "title": "Browser micro-tools",
-    "tool": "Plan a single-purpose formatter with example input, validation and a privacy note.",
-    "use_case": "Micro-tool specification"
+    "tool": "Select an interface language in Micro tools. Check a known input and one invalid case before exporting an example.",
+    "use_case": "Localized calculator check",
+    "check": "Agree on the review criteria before delivering a sample."
   },
   "050": {
     "id": "050",
     "category": "Online services",
     "title": "Proposal and invoice",
     "tool": "Define scope and milestones. Review client and currency fields before downloading the draft.",
-    "use_case": "Document pack"
+    "use_case": "Document pack",
+    "check": "Agree on the review criteria before delivering a sample."
   },
   "051": {
     "id": "051",
     "category": "Online services",
     "title": "International fee comparison",
     "tool": "Compare entered fees and FX assumptions with the actual statement. Confirm classifications with a qualified adviser.",
-    "use_case": "Scenario worksheet"
+    "use_case": "Scenario worksheet",
+    "check": "Compare the export with the reference example."
   },
   "052": {
     "id": "052",
     "category": "Online services",
     "title": "EdTech and PG communication",
     "tool": "Use a synthetic example and personalize a review request without claiming unverified qualifications.",
-    "use_case": "Message draft"
+    "use_case": "Message draft",
+    "check": "Compare the export with the reference example."
   },
   "053": {
     "id": "053",
     "category": "Online services",
     "title": "Telegram briefing",
     "tool": "Review the daily briefing and private bot configuration. Keep tokens out of public logs.",
-    "use_case": "Digest preview"
+    "use_case": "Digest preview",
+    "check": "Compare the export with the reference example."
   },
   "054": {
     "id": "054",
     "category": "Online services",
     "title": "Portfolio and project brief",
     "tool": "Check public links and downloadable examples without publishing personal contact details.",
-    "use_case": "Portfolio checklist"
+    "use_case": "Portfolio checklist",
+    "check": "Compare the export with the reference example."
   },
   "055": {
     "id": "055",
     "category": "Online services",
     "title": "Demand validation",
     "tool": "Compare completed samples, feedback and repeat interest before spending money.",
-    "use_case": "Feedback log"
+    "use_case": "Feedback log",
+    "check": "Compare the export with the reference example."
   },
   "056": {
     "id": "056",
     "category": "Interactive tools",
     "title": "Three.js anatomy",
     "tool": "Plan a labeled, rotatable teaching model and provide a text equivalent.",
-    "use_case": "Viewer storyboard"
+    "use_case": "Viewer storyboard",
+    "check": "Compare the export with the reference example."
   },
   "057": {
     "id": "057",
     "category": "Interactive tools",
     "title": "ECG waveform simulation",
-    "tool": "Label synthetic traces clearly and distinguish examples from live measurements.",
-    "use_case": "Teaching storyboard"
+    "tool": "Open Heart & ECG. Compare normal conduction, a delayed AV node and complete block. Count P waves independently of QRS complexes on simulated paper.",
+    "use_case": "Rhythm comparison",
+    "check": "Compare the export with the reference example."
   },
   "058": {
     "id": "058",
     "category": "Interactive tools",
     "title": "Clinical score documentation",
     "tool": "Record intended population, exclusions, units and validation source for each study tool.",
-    "use_case": "Reference audit"
+    "use_case": "Reference audit",
+    "check": "Compare the export with the reference example."
   },
   "059": {
     "id": "059",
     "category": "Interactive tools",
     "title": "Survival and ROC",
     "tool": "Document event definitions, censoring, test split and thresholds before reviewing Kaplan-Meier and AUC plots.",
-    "use_case": "Analysis protocol"
+    "use_case": "Analysis protocol",
+    "check": "Compare the export with the reference example."
   },
   "060": {
     "id": "060",
     "category": "Interactive tools",
     "title": "Photopea and vector design",
     "tool": "Lay out a vertical cover with legible text and verify usage rights.",
-    "use_case": "Cover brief"
+    "use_case": "Cover brief",
+    "check": "Compare the export with the reference example."
   },
   "061": {
     "id": "061",
     "category": "Interactive tools",
     "title": "PDF toolkit",
     "tool": "Check page order and searchable text before exporting an owned document to PDF.",
-    "use_case": "Document checklist"
+    "use_case": "Document checklist",
+    "check": "Confirm that a local copy can be restored without publishing it."
   },
   "062": {
     "id": "062",
     "category": "Interactive tools",
     "title": "Obsidian and Joplin",
     "tool": "Link Markdown notes by topic and check privacy settings before sync.",
-    "use_case": "Study map"
+    "use_case": "Study map",
+    "check": "Confirm that a local copy can be restored without publishing it."
   },
   "063": {
     "id": "063",
     "category": "Interactive tools",
     "title": "LocalSend and Syncthing",
     "tool": "Compare an exported test file and its restored copy on trusted devices.",
-    "use_case": "Restore log"
+    "use_case": "Restore log",
+    "check": "Confirm that a local copy can be restored without publishing it."
   },
   "064": {
     "id": "064",
     "category": "Interactive tools",
     "title": "Password vault and 2FA",
     "tool": "Review recovery options and unique credentials privately. Never enter secrets into a plan.",
-    "use_case": "Account checklist"
+    "use_case": "Account checklist",
+    "check": "Confirm that a local copy can be restored without publishing it."
   },
   "065": {
     "id": "065",
     "category": "Interactive tools",
     "title": "Network privacy",
     "tool": "Compare provider policies, device updates and account protections for shared connections.",
-    "use_case": "Privacy review"
+    "use_case": "Privacy review",
+    "check": "Confirm that a local copy can be restored without publishing it."
   },
   "066": {
     "id": "066",
     "category": "Interactive tools",
     "title": "Kdenlive and Audacity",
     "tool": "For long edits, prepare a desktop timeline and review audio peaks. Use the browser editor for short previews.",
-    "use_case": "Edit decision list"
+    "use_case": "Edit decision list",
+    "check": "Confirm that a local copy can be restored without publishing it."
   },
   "067": {
     "id": "067",
     "category": "Interactive tools",
     "title": "HandBrake compression",
     "tool": "Compare a short compressed clip with the original for text clarity and file size.",
-    "use_case": "Compression comparison"
+    "use_case": "Compression comparison",
+    "check": "Confirm that a local copy can be restored without publishing it."
   },
   "068": {
     "id": "068",
     "category": "Interactive tools",
     "title": "Windows file search",
     "tool": "Organize owned work by date and project and verify repeatable retrieval.",
-    "use_case": "Archive index"
+    "use_case": "Archive index",
+    "check": "Confirm that a local copy can be restored without publishing it."
   },
   "069": {
     "id": "069",
     "category": "Interactive tools",
     "title": "Virtual machine isolation",
     "tool": "Use an isolated practice OS for benign compatibility tests with a disposable snapshot.",
-    "use_case": "Compatibility report"
+    "use_case": "Compatibility report",
+    "check": "Confirm that a local copy can be restored without publishing it."
   },
   "070": {
     "id": "070",
     "category": "Interactive tools",
     "title": "Android browser workflow",
     "tool": "Use the mobile dashboard, save an export and verify it opens without terminal software.",
-    "use_case": "Mobile readiness check"
+    "use_case": "Mobile readiness check",
+    "check": "Confirm that a local copy can be restored without publishing it."
   },
   "071": {
     "id": "071",
     "category": "Android and API defense",
     "title": "Android build inventory",
     "tool": "Record owner, release identifier, package name and approved review scope.",
-    "use_case": "Scope record"
+    "use_case": "Scope record",
+    "check": "Retain only redacted findings on systems you own or administer."
   },
   "072": {
     "id": "072",
     "category": "Android and API defense",
     "title": "AndroidManifest.xml review",
     "tool": "Use the authorized XML tool to review release configuration and exported component declarations.",
-    "use_case": "Manifest findings"
+    "use_case": "Manifest findings",
+    "check": "Retain only redacted findings on systems you own or administer."
   },
   "073": {
     "id": "073",
     "category": "Android and API defense",
     "title": "Android secret hygiene",
     "tool": "Review your own source with the redacting checker. Refer suspected exposure to the owner for rotation.",
-    "use_case": "Redacted summary"
+    "use_case": "Redacted summary",
+    "check": "Retain only redacted findings on systems you own or administer."
   },
   "074": {
     "id": "074",
     "category": "Android and API defense",
     "title": "Signing assurance",
     "tool": "Compare the owner-provided signing record with approved release documentation.",
-    "use_case": "Release checklist"
+    "use_case": "Release checklist",
+    "check": "Retain only redacted findings on systems you own or administer."
   },
   "075": {
     "id": "075",
     "category": "Android and API defense",
     "title": "Logging and storage",
     "tool": "Review retention, redaction and sensitive-data handling in design documents.",
-    "use_case": "Privacy findings"
+    "use_case": "Privacy findings",
+    "check": "Retain only redacted findings on systems you own or administer."
   },
   "076": {
     "id": "076",
     "category": "Android and API defense",
     "title": "TLS assurance",
     "tool": "Review platform trust policy, certificate renewal ownership and failure handling.",
-    "use_case": "Transport checklist"
+    "use_case": "Transport checklist",
+    "check": "Retain only redacted findings on systems you own or administer."
   },
   "077": {
     "id": "077",
     "category": "Android and API defense",
     "title": "BOLA defense",
     "tool": "Document per-object authorization decisions for each role. Identifiers alone cannot grant permission.",
-    "use_case": "Access matrix"
+    "use_case": "Access matrix",
+    "check": "Retain only redacted findings on systems you own or administer."
   },
   "078": {
     "id": "078",
     "category": "Android and API defense",
     "title": "Authentication and JWT",
     "tool": "Document trusted issuers, intended audiences, expiration and session revocation.",
-    "use_case": "Identity checklist"
+    "use_case": "Identity checklist",
+    "check": "Retain only redacted findings on systems you own or administer."
   },
   "079": {
     "id": "079",
     "category": "Android and API defense",
     "title": "API field minimization",
     "tool": "Specify allowed request and response fields by role and exclude internal data.",
-    "use_case": "Schema review"
+    "use_case": "Schema review",
+    "check": "Retain only redacted findings on systems you own or administer."
   },
   "080": {
     "id": "080",
     "category": "Android and API defense",
     "title": "Rate limits and SSRF defense",
     "tool": "Document request budgets, outbound destination policy and redirect controls.",
-    "use_case": "Resource policy"
+    "use_case": "Resource policy",
+    "check": "Retain only redacted findings on systems you own or administer."
   },
   "081": {
     "id": "081",
     "category": "Web hardening",
-    "title": "Owned asset register",
-    "tool": "Reconcile supplied service inventories with responsible owners and review dates.",
-    "use_case": "Asset register"
+    "title": "OSINT · owned asset register",
+    "tool": "Review your public portfolio for stale links and accidentally published contact information. Record source, date and corrective action.",
+    "use_case": "Public footprint checklist",
+    "check": "Record scope, remediation owner and retest evidence."
   },
   "082": {
     "id": "082",
     "category": "Web hardening",
     "title": "Publication exposure review",
     "tool": "Review public file permissions and approved publication lists before release.",
-    "use_case": "Privacy checklist"
+    "use_case": "Privacy checklist",
+    "check": "Record scope, remediation owner and retest evidence."
   },
   "083": {
     "id": "083",
     "category": "Web hardening",
     "title": "Git history hygiene",
     "tool": "Review repository secret alerts, revocation evidence and preventive checks.",
-    "use_case": "Rotation record"
+    "use_case": "Rotation record",
+    "check": "Record scope, remediation owner and retest evidence."
   },
   "084": {
     "id": "084",
     "category": "Web hardening",
     "title": "SQL injection prevention",
     "tool": "Review parameter binding and fixed identifier lists in your own code.",
-    "use_case": "Database review"
+    "use_case": "Database review",
+    "check": "Record scope, remediation owner and retest evidence."
   },
   "085": {
     "id": "085",
     "category": "Web hardening",
     "title": "XSS and HTTP headers",
     "tool": "Review output encoding, CSP and supported browser protections.",
-    "use_case": "Rendering checklist"
+    "use_case": "Rendering checklist",
+    "check": "Record scope, remediation owner and retest evidence."
   },
   "086": {
     "id": "086",
     "category": "Web hardening",
     "title": "Service and TLS governance",
     "tool": "Compare approved service configuration reports with current organizational policy.",
-    "use_case": "Exception log"
+    "use_case": "Exception log",
+    "check": "Record scope, remediation owner and retest evidence."
   },
   "087": {
     "id": "087",
     "category": "Web hardening",
     "title": "EXIF metadata removal",
     "tool": "Strip metadata from a copy of an owned image and inspect the result before release.",
-    "use_case": "Sanitized image"
+    "use_case": "Sanitized image",
+    "check": "Record scope, remediation owner and retest evidence."
   },
   "088": {
     "id": "088",
     "category": "Web hardening",
     "title": "WebView hardening",
     "tool": "Review navigation allowlists, file access defaults and native bridge permissions.",
-    "use_case": "WebView review"
+    "use_case": "WebView review",
+    "check": "Record scope, remediation owner and retest evidence."
   },
   "089": {
     "id": "089",
     "category": "Web hardening",
     "title": "Idempotency and concurrency",
     "tool": "Specify unique request IDs, transactional writes and repeat-request behavior.",
-    "use_case": "Consistency checklist"
+    "use_case": "Consistency checklist",
+    "check": "Record scope, remediation owner and retest evidence."
   },
   "090": {
     "id": "090",
     "category": "Web hardening",
     "title": "CVSS v3.1 reporting",
     "tool": "Use a reviewer-supplied vector and record context, impact, mitigation and residual risk.",
-    "use_case": "Markdown audit"
+    "use_case": "Markdown audit",
+    "check": "Record scope, remediation owner and retest evidence."
   },
   "091": {
     "id": "091",
     "category": "MBBS and vision",
     "title": "Autonomic pharmacology",
     "tool": "Compare cholinergic and anticholinergic mechanisms including atropine using assigned references.",
-    "use_case": "Recall matrix"
+    "use_case": "Recall matrix",
+    "check": "Use a current educational source and list its limitations."
   },
   "092": {
     "id": "092",
     "category": "MBBS and vision",
     "title": "Shock pharmacology",
     "tool": "Contrast receptor actions and adverse effects of vasopressors for exam revision only.",
-    "use_case": "Mechanism table"
+    "use_case": "Mechanism table",
+    "check": "Use a current educational source and list its limitations."
   },
   "093": {
     "id": "093",
     "category": "MBBS and vision",
     "title": "Antimicrobial pharmacology",
     "tool": "Compare beta-lactams, aminoglycosides and glycopeptides by target and toxicity.",
-    "use_case": "Drug-class flashcards"
+    "use_case": "Drug-class flashcards",
+    "check": "Use a current educational source and list its limitations."
   },
   "094": {
     "id": "094",
     "category": "MBBS and vision",
     "title": "Apoptosis and necrosis",
     "tool": "Contrast intrinsic and extrinsic signaling, then classify tissue injury examples.",
-    "use_case": "Pathway diagram"
+    "use_case": "Pathway diagram",
+    "check": "Use a current educational source and list its limitations."
   },
   "095": {
     "id": "095",
     "category": "MBBS and vision",
     "title": "Microcytic anemia",
     "tool": "Organize iron studies, red cell indices and confounders. Avoid single-number diagnosis.",
-    "use_case": "Differential study table"
+    "use_case": "Differential study table",
+    "check": "Use a current educational source and list its limitations."
   },
   "096": {
     "id": "096",
     "category": "MBBS and vision",
     "title": "OpenCV cell morphology",
     "tool": "Compare synthetic circles by area and circularity. Document image artifacts and validation limits.",
-    "use_case": "Geometry exercise"
+    "use_case": "Geometry exercise",
+    "check": "Use a current educational source and list its limitations."
   },
   "097": {
     "id": "097",
     "category": "MBBS and vision",
     "title": "Sterilization concepts",
     "tool": "Compare the roles of physical, chemical and biological indicators in textbook descriptions.",
-    "use_case": "Concept card"
+    "use_case": "Concept card",
+    "check": "Use a current educational source and list its limitations."
   },
   "098": {
     "id": "098",
     "category": "MBBS and vision",
     "title": "Biomedical waste",
     "tool": "Find current local guidance and identify the official responsible for clarification.",
-    "use_case": "Policy index"
+    "use_case": "Policy index",
+    "check": "Use a current educational source and list its limitations."
   },
   "099": {
     "id": "099",
     "category": "MBBS and vision",
     "title": "Forensic pathology",
     "tool": "Compare postmortem changes and list uncertainties that limit timing estimates.",
-    "use_case": "Viva preparation"
+    "use_case": "Viva preparation",
+    "check": "Use a current educational source and list its limitations."
   },
   "100": {
     "id": "100",
     "category": "MBBS and vision",
     "title": "Toxicology",
     "tool": "Group antidote mechanisms by drug class and note exceptions for supervised study.",
-    "use_case": "Mechanism review"
+    "use_case": "Mechanism review",
+    "check": "Use a current educational source and list its limitations."
   },
   "101": {
     "id": "101",
     "category": "Planning and recall",
     "title": "Windows recovery",
     "tool": "Verify backups, accessibility and vendor support before any repair or configuration change.",
-    "use_case": "Recovery checklist"
+    "use_case": "Recovery checklist",
+    "check": "Repeat the task independently and record any missed steps."
   },
   "102": {
     "id": "102",
     "category": "Planning and recall",
     "title": "Laptop capacity planning",
-    "tool": "Measure peak workload and compare RAM, storage and repairability before replacing equipment.",
-    "use_case": "Capacity estimate"
+    "tool": "Measure Windows memory use of the voice bridge and browser separately in Task Manager. Compare idle use with a transcription session.",
+    "use_case": "Measured resource budget",
+    "check": "Repeat the task independently and record any missed steps."
   },
   "103": {
     "id": "103",
     "category": "Planning and recall",
     "title": "Separate project ledger",
     "tool": "Reconcile project receipts and expenses separately from personal records using anonymized IDs.",
-    "use_case": "Ledger summary"
+    "use_case": "Ledger summary",
+    "check": "Repeat the task independently and record any missed steps."
   },
   "104": {
     "id": "104",
     "category": "Planning and recall",
     "title": "GGUF memory planning",
     "tool": "Compare model file size, runtime overhead, context and measured available memory.",
-    "use_case": "Resource budget"
+    "use_case": "Resource budget",
+    "check": "Repeat the task independently and record any missed steps."
   },
   "105": {
     "id": "105",
     "category": "Planning and recall",
     "title": "Print-ready HTML",
     "tool": "Open an exported HTML report and check A4 print preview, headings and page breaks.",
-    "use_case": "PDF proof"
+    "use_case": "PDF proof",
+    "check": "Repeat the task independently and record any missed steps."
   },
   "106": {
     "id": "106",
     "category": "Planning and recall",
-    "title": "Fragrance ratio mathematics",
-    "tool": "Explore the 55/30/15 split as a percentage exercise on paper only.",
-    "use_case": "Ratio worksheet"
+    "title": "Voice-to-tool design",
+    "tool": "Say New tool project cost equals hours times rate plus fees. Change one input, compare with a hand calculation and download the standalone HTML.",
+    "use_case": "Checked project calculator",
+    "check": "Repeat the task independently and record any missed steps."
   },
   "107": {
     "id": "107",
     "category": "Planning and recall",
     "title": "Indian statutory procedure",
     "tool": "Review NI Act 138 dates, BNSS 175(3) and CPC Order 39 with an advocate. Preserve actual notice dates.",
-    "use_case": "Deadline worksheet"
+    "use_case": "Deadline worksheet",
+    "check": "Repeat the task independently and record any missed steps."
   },
   "108": {
     "id": "108",
     "category": "Planning and recall",
-    "title": "Six Hats and four moves",
-    "tool": "Review facts, feelings, risks, benefits, alternatives and next action. Map reaction, consequence and end state.",
-    "use_case": "Decision memo"
+    "title": "Six Thinking Hats and 4D Chessboard",
+    "tool": "Check facts, reactions, risks, benefits, alternatives and decision control independently. For each of people, resources, timing and consequences, list the likely response and exit rule.",
+    "use_case": "Decision memo",
+    "check": "Repeat the task independently and record any missed steps."
   },
   "109": {
     "id": "109",
     "category": "Planning and recall",
     "title": "Spaced recall",
     "tool": "Schedule mechanism, clue, action and exception prompts for days 1, 3, 7 and 21.",
-    "use_case": "Revision calendar"
+    "use_case": "Revision calendar",
+    "check": "Repeat the task independently and record any missed steps."
   },
   "110": {
     "id": "110",
     "category": "Planning and recall",
     "title": "Five-hour portfolio sprint",
     "tool": "Allocate one hour each for scoping, building, export, quality review and feedback. Record the next change.",
-    "use_case": "Project plan"
+    "use_case": "Project plan",
+    "check": "Repeat the task independently and record any missed steps."
   }
 }

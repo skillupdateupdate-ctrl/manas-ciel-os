@@ -9,3 +9,5 @@ maxUploadSize=25
 headless=true
 [client]
 showErrorDetails="none"
+[browser]
+gatherUsageStats=false

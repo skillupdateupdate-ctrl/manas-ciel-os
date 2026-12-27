@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
+<title>Arrow editor · MANAS-CIEL</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e4effc;background:#071220;font:16px/1.5 system-ui}main{max-width:940px;margin:auto;padding:3vw;display:grid;gap:2rem;grid-template-columns:minmax(230px,2fr) 3fr}
+h1{line-height:1.15;font-size:clamp(25px,4vw,42px);margin:14px 0;overflow-wrap:anywhere}h2{font-size:20px;margin:12px 0}p{color:#bed0e2;margin:12px 0}
+header{font:bold 13px/1.4 system-ui;letter-spacing:.15em;color:#66e7bf}
+figure{position:relative;isolation:isolate;margin:0;aspect-ratio:9/16;max-height:82vh;align-self:start;justify-self:center;width:100%;max-width:46vh;overflow:hidden;background:linear-gradient(#24415960 1px,transparent 1px),linear-gradient(90deg,#24415960 1px,transparent 1px),#101e32;background-size:10% 5%;border:1px solid #2f4c63;border-radius:13px}
+video,svg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}svg{cursor:crosshair;touch-action:manipulation}figcaption{position:absolute;bottom:15%;left:10%;width:80%;text-align:center;background:#051424dd;border-radius:6px;padding:8px;pointer-events:none;font-weight:700}
+nav{display:flex;gap:8px;flex-wrap:wrap}button,label{display:inline-block;padding:10px 14px;border:1px solid #3c667c;background:#16304b;color:#dff9ff;border-radius:10px;cursor:pointer;font:600 15px/1.5 system-ui}
+button:hover,label:hover,button:focus-visible,label:focus-within{outline:2px solid #ffe193}
+button[aria-current="step"],#export{background:#68e9c1;color:#0b2125}
+input[type=file]{width:1px;height:1px;opacity:0;position:absolute}input[type=range]{accent-color:#61e6bb;width:100%;height:34px;cursor:pointer}output{font:600 16px/2 monospace;color:#98f5d8}small{display:block;margin-top:10px;color:#b6cce2}section{min-width:0}#steps{margin:16px 0}
+@media(max-width:650px){main{grid-template-columns:1fr;gap:.8rem;padding:4vw}figure{max-height:39vh;max-width:22vh}figcaption{font-size:11px}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<main>
+<figure>
+<video muted playsinline></video>
+<svg viewBox="0 0 1080 1920" aria-label="Click to position the arrow" role="img">
+<defs><marker id="tip" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path fill="#ffe36b" d="M0,0 L6,3 L0,6 z"/></marker></defs>
+<line stroke="#091624" stroke-width="24" stroke-linecap="round"/>
+<line stroke="#ffe36b" stroke-width="14" stroke-linecap="round" marker-end="url(#tip)"/>
+<circle fill="none" stroke="#fff" stroke-width="5" r="40"/>
+</svg>
+<figcaption></figcaption>
+</figure>
+<section>
+<header>MANAS-CIEL / ARROW EDITOR</header>
+<h1></h1>
+<nav><label>Choose local video<input type="file" accept="video/*"></label><button id="export">Save edited EDL</button></nav>
+<small id="note" role="status">Optional. Your media stays on this device. Use authorized footage without personal information.</small>
+<h2></h2>
+<output></output>
+<input type="range" min="0" step="1" value="0" aria-label="Frame">
+<nav><button id="prev">−1 frame</button><button id="next">+1 frame</button><button id="reset">Reset arrow</button></nav>
+<nav id="steps" aria-label="Jump to shot"></nav>
+<p>Pick a shot and click the picture to set its arrow tip. Each arrow draws over eight frames. The exported EDL includes the new positions in comments.</p>
+<small>The plan uses 20 seconds on a 1080 × 1920 canvas. Use the matching constant frame rate. Browser seeks are approximate. Confirm frame alignment in your editor.</small>
+</section>
+</main>
+<script>
+'use strict';
+const plan=/*PLAN*/null;
+if(plan){
+const $=s=>document.querySelector(s), video=$('video'), slide=$('input[type=range]'), note=$('#note');
+const events=plan.events.map(c=>({...c}));
+let current=events[0], src;
+$('h1').textContent=plan.topic;
+slide.max=20*plan.fps-1;
+for (const [i,c] of events.entries()){
+ const b=document.createElement('button');
+ b.textContent='Shot '+(i+1); b.onclick=()=>seek(c.first+7); $('#steps').append(b);
+}
+function seek(frame){
+ slide.value=frame; frame=Number(slide.value);
+ current=events.find(c=>frame>=c.first&&frame<c.end);
+ const c=current, t=Math.min(1,(frame-c.first+1)/8);
+ const x1=c.origin,y1=Math.max(40,c.y-180),x2=x1+(c.x-x1)*t,y2=y1+(c.y-y1)*t;
+ for(const line of document.querySelectorAll('line')){
+  for(const [key,value] of Object.entries({x1,y1,x2,y2})) line.setAttribute(key,value);
+ }
+ $('circle').setAttribute('cx',c.x);$('circle').setAttribute('cy',c.y);
+ $('h2').textContent=c.visual; $('figcaption').textContent=c.caption;
+ $('output').textContent='Frame '+frame+' · '+(frame/plan.fps).toFixed(3)+' s · '+plan.fps+' fps';
+ document.querySelectorAll('#steps button').forEach((b,i)=>b.setAttribute('aria-current',c===events[i]?'step':'false'));
+ if(video.readyState>=1){
+  const seconds=(frame+0.1)/plan.fps;
+  if(seconds<video.duration){ video.currentTime=seconds;video.hidden=false;note.textContent='Local video · '+video.duration.toFixed(2)+' s'; }
+  else{video.hidden=true;note.textContent='No footage at this frame.';}
+ }
+}
+$('input[type=file]').onchange=e=>{
+ const file=e.target.files[0];if(!file)return;
+ if(src) URL.revokeObjectURL(src);
+ src=URL.createObjectURL(file);video.src=src;
+};
+video.onloadedmetadata=()=>seek(slide.value);
+video.onerror=()=>{note.textContent='This browser cannot play the selected file.';video.hidden=true;};
+slide.oninput=()=>seek(slide.value);
+$('#next').onclick=()=>seek(Number(slide.value)+1);
+$('#prev').onclick=()=>seek(Number(slide.value)-1);
+$('#reset').onclick=()=>{Object.assign(current,plan.events[events.indexOf(current)]);seek(slide.value);};
+$('svg').onclick=e=>{
+ const pos=e.currentTarget.getBoundingClientRect();
+ current.x=Math.round(1080*(e.clientX-pos.left)/pos.width);
+ current.y=Math.round(1920*(e.clientY-pos.top)/pos.height);
+ current.origin=current.x>540?200:840;seek(slide.value);
+};
+$('#export').onclick=()=>{
+ const lines=plan.lines.slice();
+ for(const c of events){
+  lines[c.line]='* ARROW ('+c.origin+','+Math.max(40,c.y-180)+') -> ('+c.x+','+c.y+') | DRAW frames '+c.first+'-'+(c.first+7)+' | HOLD '+(c.first+8)+'-'+(c.end-1);
+ }
+ const a=document.createElement('a');a.download='edited.edl';a.href=URL.createObjectURL(new Blob([lines.join('\n')+'\n'],{type:'text/plain'}));
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+seek(7);
+}
+</script></body></html>

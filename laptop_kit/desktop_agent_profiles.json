@@ -1,0 +1,21 @@
+{
+  "opensky": {
+    "name": "OpenSky",
+    "source": "https://github.com/saadkamal/opensky",
+    "setup": "https://github.com/saadkamal/opensky#download",
+    "windows": "x64 Setup • publisher reports signed builds. Verify the Windows digital signature.",
+    "cloud": "In Setup choose Use an API key and Google or OpenRouter. Leave local model downloads off. Keep action previews on.",
+    "shortcut": "Opensky.lnk"
+  },
+  "freefall": {
+    "name": "Freefall",
+    "source": "https://github.com/walidboulanouar/freefall",
+    "setup": "https://github.com/walidboulanouar/freefall/releases/latest",
+    "windows": "x64 MSI • Windows preview. Upstream reports unsigned builds. Review release checksums and provenance. Respect Windows warnings.",
+    "cloud": "Use Gemini with GEMINI_API_KEY and the local decision engine. Review screen sharing each session. Stop any other Freefall brain before launching.",
+    "shortcut": "Freefall.lnk",
+    "provider": "gemini:gemini-2.5-flash",
+    "decider": "local",
+    "mcp_background_note": "Freefall supports MCP over stdio through freefall mcp. Background mode can act on a target app under its safety checks. Windows support is in preview. This kit launches a dry run only and does not enable an MCP server or unattended desktop access."
+  }
+}

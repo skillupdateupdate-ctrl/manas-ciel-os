@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SEO meta &amp; JSON-LD generator · MANAS-CIEL</title>
+<meta name="description" content="Review the page metadata before inserting it in the HTML head. HTTPS links only.">
+<link rel="canonical" href="https://skillupdateupdate-ctrl.github.io/manas-ciel-os/tools/seo.html">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#70ebc5;--bg:#0b1220;--line:#304157;--sub:#b9cae0}
+body{margin:0;color:#f5f8ff;background:radial-gradient(ellipse at 95% 0%,#153847,transparent 52%),var(--bg);font:16px/1.55 system-ui,sans-serif;min-height:100vh}
+main{max-width:1000px;margin:auto;padding:22px clamp(14px,4vw,40px)}
+nav,#lang,#keys,footer,.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}nav{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:18px}
+a{text-decoration:none;color:var(--mint)}.mark{font:bold .9em monospace;letter-spacing:2px}
+h1{font-size:clamp(28px,5vw,49px);line-height:1.28;margin:27px 0 10px;letter-spacing:-.03em}
+p{color:var(--sub);max-width:74ch;margin-top:4px}
+button,.card,input,textarea{font:inherit;font-weight:550;color:inherit;border:1px solid var(--line);border-radius:11px;background:#152437;min-height:44px;padding:7px 13px}
+button,.card{cursor:pointer}button:hover,.card:hover,:focus-visible{outline:2px solid var(--mint);outline-offset:1px}
+[aria-pressed=true],.main{background:var(--mint);color:#0a2827}
+#lang button{font-size:14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:22px 0}
+.panel,.card{border-radius:19px;border:1px solid var(--line);background:#111c2d;padding:clamp(14px,2.5vw,26px)}
+.card{display:flex;align-items:center;gap:17px;color:inherit}.card b,h2{font:bold .92em monospace;letter-spacing:.08em;color:var(--mint);text-transform:uppercase}
+.card span{margin-left:auto;color:var(--mint)}h2{margin:0 0 15px}label{display:block;margin:15px 0 4px;font-size:.95rem;color:var(--sub)}
+textarea,input{background:#091420;width:100%;min-width:0;flex:1}textarea{resize:vertical;min-height:90px;font-weight:400}
+#pad{margin-top:16px;background:#091420;padding:12px;border-radius:14px}#pad p{margin:.4em 0 0;font-size:.78rem}
+#keys{gap:4px;margin-top:6px}#keys button{flex:auto;padding:4px 8px;min-width:34px}
+footer{margin-top:17px}output{display:block;color:#d6e7ff;overflow-wrap:anywhere}
+strong{color:var(--mint);display:block;font-size:1.7rem;font-variant-numeric:tabular-nums;margin-bottom:16px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.92rem;max-height:45vh;overflow:auto}
+#med{color:#ffce96}#result{background:linear-gradient(160deg,#12283a,#101c2d)}
+@media(max-width:700px){.grid{grid-template-columns:1fr}#lang{gap:3px}#lang button{padding:5px 8px}}
+@media print{nav,#pad,footer,button{display:none}body,body *{background:white!important;color:black!important}pre{max-height:none;overflow:visible}}
+</style>
+</head>
+<body><main>
+<nav><a class="mark" href="../index.html">◈ MANAS-CIEL</a><div id="lang"></div></nav>
+<h1 id="title">SEO meta &amp; JSON-LD generator</h1><p id="note">Review the page metadata before inserting it in the HTML head. HTTPS links only.</p><p id="med"></p>
+<div class="grid" id="layout"></div><a href="index.html" id="back"></a>
+</main>
+<script>
+'use strict';
+const data={"slug": "seo", "titles": ["SEO meta & JSON-LD generator", "SEO మెటా & JSON-LD తయారీ", "SEO मेटा और JSON-LD जनरेटर", "Generator meta SEO & JSON-LD"], "notes": ["Review the page metadata before inserting it in the HTML head. HTTPS links only.", "HTML head లో చేర్చే ముందు వివరాలు చూడండి. HTTPS లింకులు మాత్రమే.", "HTML head में जोड़ने से पहले जाँचें। केवल HTTPS लिंक।", "Tinjau metadata sebelum memasukkannya ke head HTML. Hanya tautan HTTPS."], "languages": ["English", "తెలుగు", "हिन्दी", "Bahasa Indonesia"], "ui": {"back": ["All tools", "అన్ని సాధనాలు", "सभी टूल", "Semua alat"], "reset": ["Reset example", "ఉదాహరణను తిరిగి పెట్టు", "उदाहरण रीसेट करें", "Atur ulang contoh"], "copy": ["Copy result", "ఫలితం కాపీ చేయి", "परिणाम कॉपी करें", "Salin hasil"], "copied": ["Copied", "కాపీ అయింది", "कॉपी हुआ", "Disalin"], "copyError": ["Select the result to copy", "కాపీ కోసం ఫలితాన్ని ఎంచుకోండి", "कॉपी के लिए परिणाम चुनें", "Pilih hasil untuk menyalin"], "output": ["Result", "ఫలితం", "परिणाम", "Hasil"], "input": ["Inputs", "వివరాలు", "इनपुट", "Masukan"], "clear": ["Clear", "తుడిచివేయి", "मिटाएँ", "Hapus"], "paste": ["Paste", "అతికించు", "चिपकाएँ", "Tempel"], "space": ["Space", "ఖాళీ", "स्पेस", "Spasi"], "close": ["Done", "పూర్తి", "पूर्ण", "Selesai"], "speak": ["Dictate", "మాట్లాడండి", "बोलें", "Dikte"], "micError": ["Use the keypad or paste", "కీప్యాడ్ వాడండి లేదా అతికించండి", "कीपैड या पेस्ट इस्तेमाल करें", "Gunakan papan tombol atau tempel"], "voice": ["Voice may use an online service. Use public examples only.", "వాయిస్ ఆన్‌లైన్ సేవను వాడవచ్చు. బహిరంగ ఉదాహరణలే వాడండి.", "आवाज़ ऑनलाइन भेजी जा सकती है। केवल सार्वजनिक उदाहरण दें।", "Suara dapat dikirim ke layanan daring. Hanya gunakan contoh publik."], "invalid": ["Check inputs and units", "వివరాలు, ప్రమాణాలు చూడండి", "इनपुट व इकाई जाँचें", "Periksa masukan dan satuan"], "clinical": ["For education only. Do not use for diagnosis or treatment.", "విద్య కోసం మాత్రమే. నిర్ధారణ లేదా చికిత్సకు వాడవద్దు.", "केवल शिक्षा के लिए। निदान या उपचार हेतु नहीं।", "Hanya untuk pendidikan. Bukan untuk diagnosis atau terapi."], "male": ["Male", "పురుషుడు", "पुरुष", "Laki-laki"], "female": ["Female", "స్త్రీ", "महिला", "Perempuan"], "print": ["Print", "ప్రింట్", "प्रिंट", "Cetak"]}, "fields": [{"labels": ["Title", "శీర్షిక", "शीर्षक", "Judul"], "value": "MANAS-CIEL · ECG Lab", "step": "text"}, {"labels": ["Description", "వివరణ", "विवरण", "Deskripsi"], "value": "Explore cardiac conduction with interactive rhythm strips.", "step": "text"}, {"labels": ["Page URL", "పేజీ URL", "पृष्ठ URL", "URL halaman"], "value": "https://skillupdateupdate-ctrl.github.io/manas-ciel-os/ecg.html", "step": "text"}], "labels": [["HTML snippet", "HTML కోడ్", "HTML कोड", "Cuplikan HTML"]]};
+const id=name=>document.getElementById(name), locales=['en-IN','te-IN','hi-IN','id-ID'];
+// Streamlit srcdoc iframes have no Pages-relative URL.
+if(typeof window!=='undefined'&&window.self!==window.top){
+  document.querySelector('a.mark').removeAttribute('href');
+  id('back').hidden=true;
+}
+let lang=0,values=(data.fields||[]).map(f=>String(f.value));
+try{lang=Math.max(0,locales.indexOf(localStorage.getItem('cielLocale')))}catch(e){}
+const t=key=>data.ui[key][lang], label=i=>data.labels[i][lang];
+function add(parent,tag,text,cls){
+  const el=document.createElement(tag);
+  if(cls)el.className=cls;
+  if(text!=null)el.textContent=text;
+  parent.append(el);return el;
+}
+function button(parent,name,action,selected) {
+  const el=add(parent,'button',name);
+  if(selected!==undefined)el.setAttribute('aria-pressed',String(selected));
+  el.onclick=action;return el;
+}
+function valid(ok){if(!ok)throw Error('invalid')}
+function format(n){
+  if(typeof n!=='number')return n;
+  valid(Number.isFinite(n));
+  return n.toLocaleString(locales[lang],{maximumFractionDigits:3});
+}
+// Keep duplicate keys and exact numeric lexemes. Validate before indenting.
+function pretty(source){
+  JSON.parse(source);
+  let depth=0, result='', quoted=false, escape=false, last='';
+  for(const c of source){
+    if(quoted){
+      result+=c;
+      if(c==='"'&&!escape)quoted=false;
+      escape=c==='\\'&&!escape;
+      continue;
+    }
+    if(/\s/.test(c))continue;
+    if(c==='}'||c===']'){
+      depth--;
+      if(!'{['.includes(last))result+='\n'+'  '.repeat(depth);
+    }else if(last&&'{[,'.includes(last))result+='\n'+'  '.repeat(depth);
+    if(c==='{'||c==='[')valid(++depth<=128);
+    if(c==='"')quoted=true;
+    result+=c===':'?': ':c;last=c;
+    valid(result.length<2000000);
+  }
+  return result;
+}
+function compute(raw){
+  let [a,b,c,d,e]=raw.map(Number);
+  const rows=(...answers)=>answers.map((r,i)=>[label(i),format(r)]);
+  if(data.fields[0].step!=='text')valid(raw.every(v=>v.trim()!==''&&Number.isFinite(+v)&&+v>=0&&+v<=1e13));
+  switch(data.slug){
+    case 'abg':
+      valid(a>=6&&a<=8&&b>0&&c>0&&d>0&&e>0);
+      if(a>=7.35||c>=22)return [[label(0),format(d-c-e)],[label(1),label(3)]];
+      return rows(d-c-e,format(1.5*c+6)+' – '+format(1.5*c+10),b-1.5*c-8);
+    case 'egfr': {
+      valid(a>=18&&a<=120&&b>0&&d>0);
+      const r=d/(c ? .7 : .9);
+      return rows(142*Math.min(r,1)**(c?-.241:-.302)*Math.max(r,1)**-1.2*.9938**a*(c?1.012:1),
+                  (140-a)*b/(72*d)*(c ? .85 : 1));
+    }
+    case 'bmi':
+      valid(a>=18&&a<=120&&b>0&&d>0);
+      return rows(b/(d/100)**2,10*b+6.25*d-5*a+(c?-161:5));
+    case 'payout':
+      valid(b>0&&c<=100);
+      return rows(a*b*(1-c/100)-d,a*b*c/100+d);
+    case 'emi': {
+      valid(c>0&&c<=100&&Number.isInteger(c*12)&&b<=100&&e<=100);
+      const n=c*12,r=b/1200,s=e/1200;
+      const monthly=r?a*r/(-Math.expm1(-n*Math.log1p(r))):a/n;
+      return rows(monthly,Math.max(0,monthly*n-a),s?d*Math.expm1(n*Math.log1p(s))/s:d*n);
+    }
+    case 'gst':
+      valid(a>0&&c<=100);
+      return rows(a*(1+c/100),a*c/100,(a-b)*100/a);
+    case 'json':
+      return rows(pretty(raw[0]));
+    case 'words':{
+      const chars=Array.from(raw[0]).length;
+      return rows((raw[0].match(/\S+/gu)||[]).length,chars,Math.ceil(chars/4));
+    }
+    case 'seo':{
+      const [title,description,url]=raw.map(v=>v.trim());
+      const parsed=new URL(url);
+      valid(title&&description&&parsed.protocol==='https:'&&!parsed.username&&!parsed.password);
+      const esc=v=>v.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+      const schema=JSON.stringify({'@context':'https://schema.org','@type':'WebPage',name:title,description,url:parsed.href},null,2).replaceAll('<','\\u003c');
+      return rows('<title>'+esc(title)+'</title>\n<meta name="description" content="'+esc(description)+'">\n<link rel="canonical" href="'+esc(parsed.href)+'">\n<script type="application/ld+json">\n'+schema+'\n<\/script>');
+    }
+    case 'entropy':{
+      const count=new Map(), chars=Array.from(raw[0]);
+      valid(chars.length>0);
+      for(const ch of chars)count.set(ch,(count.get(ch)||0)+1);
+      let bits=0;
+      for(const n of count.values()){const p=n/chars.length;bits-=p*Math.log2(p)}
+      return rows(bits,count.size);
+    }
+  }
+}
+function calculate(){
+  const box=id('out');box.replaceChildren();
+  try{
+    for(const [name,value] of compute(values)){
+      add(box,'div',name);
+      add(box,['json','seo'].includes(data.slug)?'pre':'strong',value);
+    }
+  }catch(error){box.textContent=data.slug==='json'&&error instanceof SyntaxError?label(1):t('invalid')}
+}
+function keypad(index){
+  const pad=id('pad'),field=id('f'+index),numeric=data.fields[index].step!=='text';
+  pad.hidden=false;pad.replaceChildren();
+  const row=add(pad,'div',null,'row');
+  const set=v=>{field.value=v.slice(0,field.maxLength);values[index]=field.value;calculate()};
+  button(row,t('clear'),()=>set(''));
+  button(row,'⌫',()=>set(Array.from(field.value).slice(0,-1).join('')));
+  button(row,t('paste'),async()=>{try{set(await navigator.clipboard.readText())}catch(e){field.focus()}});
+  button(row,t('close'),()=>{pad.hidden=true});
+  const keys=add(pad,'div');keys.id='keys';
+  function draw(upper){
+    keys.replaceChildren();
+    const alphabet='qwertyuiopasdfghjklzxcvbnm';
+    const keysText=numeric?'1234567890.-':(upper?alphabet.toUpperCase():alphabet)+'1234567890.,:;!?/-_+=@#%&"{}[]()<>\\';
+    for(const ch of keysText)button(keys,ch,()=>set(field.value+ch));
+    if(!numeric){
+      button(keys,'⇧',()=>draw(!upper));
+      button(keys,t('space'),()=>set(field.value+' '));
+      button(keys,'↵',()=>set(field.value+'\n'));
+    }
+  }
+  draw(false);
+  if(data.slug==='entropy')return;
+  const hint=add(pad,'p',t('voice'));
+  button(row,'🎙 '+t('speak'),()=>{
+    try{
+      const recognition=new (window.SpeechRecognition||window.webkitSpeechRecognition)();
+      recognition.lang=locales[lang];
+      recognition.onresult=e=>{const result=e.results[0][0].transcript;set(numeric?result.replace(',','.'):result)};
+      recognition.onerror=()=>{hint.textContent=t('micError')};
+      recognition.start();
+    }catch(e){hint.textContent=t('micError')}
+  });
+}
+function render(){
+  document.documentElement.lang=locales[lang];
+  document.title=data.titles[lang]+' · MANAS-CIEL';
+  id('title').textContent=data.titles[lang];id('note').textContent=data.notes[lang];
+  id('lang').replaceChildren();
+  data.languages.forEach((name,i)=>button(id('lang'),name,()=>{
+    lang=i;try{localStorage.setItem('cielLocale',locales[i])}catch(e){}
+    render();
+  },i===lang));
+  const host=id('layout');host.replaceChildren();
+  if(data.slug==='index'){
+    for(const [key,titles] of Object.entries(data.tools)){
+      const link=add(host,'a',null,'card');link.href=key+'.html';
+      add(link,'b',String(host.childElementCount).padStart(2,'0'));add(link,'div',titles[lang]);add(link,'span','↗');
+    }
+    return;
+  }
+  id('back').textContent='← '+t('back');
+  if(['abg','egfr','bmi'].includes(data.slug))id('med').textContent=t('clinical');
+  const panel=add(host,'section',null,'panel');add(panel,'h2',t('input'));
+  data.fields.forEach((f,i)=>{
+    const title=add(panel,'label',f.labels[lang]);
+    const row=add(panel,'div',null,'row');
+    if(f.step==='sex'){
+      ['male','female'].forEach((name,n)=>button(row,t(name),()=>{values[i]=String(n);render()},+values[i]===n));return;
+    }
+    const numeric=f.step!=='text';
+    const change=delta=>{field.value=String(+((+field.value||0)+delta).toFixed(6));values[i]=field.value;calculate()};
+    if(numeric)button(row,'−',()=>change(-f.step));
+    const field=add(row,numeric?'input':'textarea');
+    field.id='f'+i;title.htmlFor=field.id;field.value=values[i];
+    field.maxLength=numeric?20:100000;field.autocomplete='off';field.spellcheck=false;
+    field.inputMode='none';
+    field.onfocus=()=>keypad(i);field.onclick=()=>keypad(i);
+    field.oninput=()=>{values[i]=field.value;calculate()};
+    if(numeric)button(row,'+',()=>change(f.step));
+  });
+  const pad=add(panel,'div');pad.id='pad';pad.hidden=true;
+  button(add(panel,'footer'),t('reset'),()=>{values=data.fields.map(f=>String(f.value));render()});
+  const result=add(host,'section',null,'panel');result.id='result';
+  add(result,'h2',t('output'));add(result,'output').id='out';
+  const controls=add(result,'footer');
+  const copy=button(controls,t('copy'),async()=>{
+    try{
+      await navigator.clipboard.writeText(id('out').querySelector('pre')?.textContent||id('out').innerText);
+      copy.textContent=t('copied');setTimeout(()=>{copy.textContent=t('copy')},1800);
+    }catch(e){copy.textContent=t('copyError')}
+  });
+  copy.className='main';
+  button(controls,t('print'),()=>window.print());
+  calculate();
+}
+render();
+</script><section class="opt-ai" aria-label="Optional AI assistant" style="margin-top:24px;padding:16px;background:#101e30;border:1px solid #36556a;border-radius:16px;color:#d6e8ed;font:15px/1.6 system-ui">
+  <label style="display:flex;gap:12px;align-items:center;margin:0;color:#dcfff8;font-weight:700;cursor:pointer">
+    <input id="aiEnable" type="checkbox" role="switch" aria-describedby="aiNotice" style="flex:none;width:22px;height:22px;min-height:22px;accent-color:#62ebca">
+    Puter.js · User-Pays AI Mode
+  </label>
+  <p id="aiNotice" style="margin:10px 0;color:#c2d3e9">Optional and off by default. Puter may require sign-in and use your credits or charge your account. Never enter passwords, private or patient data. Only a public topic opens in the AI tab. No form values or speech are shared.</p>
+  <div id="aiConsent" hidden>
+    <a id="aiLaunch" href="../ai.html#seo" target="_blank" rel="noopener noreferrer" style="color:#91ffdf">Review public prompt in a separate tab →</a>
+    <small style="display:block">The AI tab loads https://js.puter.com/v2/ only after you choose to send. Close that tab to end the session.</small>
+  </div>
+</section>
+<script>
+(()=>{
+ const toggle=document.getElementById('aiEnable'), consent=document.getElementById('aiConsent');
+ toggle.checked=false;
+ toggle.onchange=()=>{consent.hidden=!toggle.checked};
+ window.addEventListener('pageshow',()=>{toggle.checked=false;consent.hidden=true});
+})();
+</script>
+</body></html>

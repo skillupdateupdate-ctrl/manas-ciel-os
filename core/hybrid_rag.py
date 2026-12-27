@@ -183,7 +183,8 @@ class HybridRAG:
             Path(__file__).with_name("previous_nodes.json").read_text("utf8")
         )
         with self.lock, self.db:
-            for i, digest in enumerate(previous, 1):
+            for index, digest in enumerate(previous):
+                i = index % 110 + 1
                 found = self.db.execute(
                     "SELECT source,domain FROM docs WHERE hash=?", (digest,)
                 ).fetchone()

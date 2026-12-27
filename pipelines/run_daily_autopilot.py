@@ -14,6 +14,7 @@ import httpx
 from agents.viral_media_swarm import ViralMediaSwarm
 from bot.telegram_gateway import Telegram
 from core.config import Settings
+from core.genesis_evolver import daily_html, missions
 from core.llm_router import LLMRouter
 from pipelines.etl_intelligence import RSS, HybridRAG, Intelligence, Lakehouse
 
@@ -68,6 +69,13 @@ async def run_daily(
                     ],
                 ]
             )
+        lines += ["## Draft missions for review"] + [
+            "    " + html.escape(f"{m.title} · {m.topic} · {m.source}")
+            for m in missions(lake, today)
+        ]
+        Path("outputs/daily_suggestions.html").write_text(
+            daily_html(lake, today), encoding="utf8"
+        )
         target.write_text("\n\n".join(lines) + "\n", encoding="utf8")
         if push and not offline:
             try:

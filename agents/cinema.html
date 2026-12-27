@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MedVisual · Storyboard</title>
+<style>
+*{box-sizing:border-box}:root{color-scheme:dark}body{background:#080f1c;color:#f4faff;margin:0;font:16px/1.45 system-ui;overflow-wrap:anywhere}
+main{display:grid;grid-template-columns:minmax(220px,275px) 1fr;gap:24px;align-items:center;max-width:980px;margin:0 auto;padding:12px}
+#stage{width:100%;aspect-ratio:9/16;isolation:isolate;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-around;background:radial-gradient(ellipse 80% 40% at center,#154465,#11243a 58%,#0c192e 100%);border:1px solid #375579;border-radius:24px;padding:14px;text-align:center;container-type:inline-size}
+#stage:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(#acdbff0a 0 1px,transparent 1px 30px),repeating-linear-gradient(90deg,#acdbff0a 0 1px,transparent 1px 30px)}
+#stage small{font:600 4cqw monospace;color:#91edd6;letter-spacing:1px}#stage footer{font-size:4cqw;color:#bbcfde}
+#hook{font-size:7cqw;font-weight:750;line-height:1.25;letter-spacing:-.025em}
+#explain{font-size:5.7cqw;line-height:1.35;min-height:28cqw;display:grid;align-items:center;color:#fff4be}
+canvas{display:block;width:100%;aspect-ratio:1.36}
+#track{font:600 13px monospace;color:#78eecb;letter-spacing:.07em}
+h1{font-size:clamp(22px,4vw,34px);margin:8px 0 14px;line-height:1.12;letter-spacing:-.035em}
+button{border:1px solid #395d77;background:#15314b;color:white;cursor:pointer;font:600 14px system-ui;border-radius:10px;min-height:44px;padding:8px 13px}
+button:hover,button:focus-visible{outline:2px solid #72e7b7}#play{background:#6bf0c9;color:#092122}
+p{color:#c1d1df}nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+input{width:100%;accent-color:#6ef2ce;margin:15px 0;height:22px}
+output{display:block;font:600 15px monospace;color:#bbd1ea}
+#list{display:flex;gap:4px;flex-wrap:wrap;margin-top:14px}#list button{min-width:32px;padding:4px 9px}
+[aria-current=true]{border-color:#84edca;background:#216752}
+@media(max-width:600px){main{display:flex;flex-direction:column;align-items:stretch;padding:6px;gap:10px}#stage{max-width:235px;margin:auto}#detail,#track,h1{display:none}#list{margin-top:5px}nav{gap:4px}button{padding:6px 9px}input{margin:6px 0}}
+</style>
+<main>
+<section id="stage"><small id="number"></small><div id="hook"></div>
+<canvas width="680" height="500" aria-label="Animated teaching diagram"></canvas>
+<div id="explain"></div><footer id="notice"></footer></section>
+<section>
+<div id="track"></div><h1 id="title"></h1>
+<output id="time"></output>
+<input type="range" id="scrub" min="0" step=".1" value="0" aria-label="Timeline">
+<nav><button id="back" aria-label="Previous scene">◀</button><button id="play">▶ Play</button><button id="next" aria-label="Next scene">▶</button><button id="reveal">Reveal</button></nav>
+<div id="list"></div>
+<p id="detail"></p>
+</section>
+</main>
+<script>
+'use strict';
+const story=@@STORY@@;
+const el=k=>document.getElementById(k),c=document.querySelector('canvas').getContext('2d');
+const mint='#77f1cd',sky='#7bceff',violet='#a297ff',gold='#ffce76',navy='#13263e',pi=Math.PI;
+const {beats}=story,end=beats.at(-1).end;
+el('track').textContent=story.track+' / 9:16';el('title').textContent=story.title;el('scrub').max=end;
+el('notice').textContent=story.notice;
+let t=0,base=0,playing=false,last=-1;
+function curve(color,width,...p){c.beginPath();c.moveTo(...p[0]);for(const v of p.slice(1))v.length<=3?c.lineTo(v[0],v[1]):c.bezierCurveTo(...v);c.strokeStyle=color;c.lineCap='round';c.lineJoin='round';c.lineWidth=width;c.stroke()}
+function oval(x,y,rx,ry,color,angle=0){c.beginPath();c.ellipse(x,y,rx,ry,angle,0,2*pi);c.fillStyle=color;c.fill()}
+function ball(x,y,r,color){let g=c.createRadialGradient(x-r*.34,y-r*.55,.3,x,y,r);g.addColorStop(0,'#ffffff');g.addColorStop(.26,color);g.addColorStop(1,navy);oval(x,y,r,r,g)}
+function poly(color,...p){c.beginPath();for(const [x,y] of p)c.lineTo(x,y);c.closePath();c.fillStyle=color;c.fill()}
+function arrow(x,y,dx,dy,color=mint){c.save();c.translate(x,y);c.rotate(Math.atan2(dy,dx));const s=Math.hypot(dx,dy);curve(color,4,[0,0],[s-8,0]);poly(color,[s,0],[s-14,-8],[s-14,8]);c.restore()}
+function wave(x,y,w,f,color){let p=[];for(let i=0;i<w;i+=2)p.push([x+i,y+Math.sin(i/8-f)*16*Math.sin(pi*i/w)]);curve(color,3,...p)}
+function label(s,x,y,col=mint){c.fillStyle=col;c.font='bold 14px system-ui';c.textAlign='center';c.fillText(s,x,y)}
+// A transparent mitral annulus and two curved leaflet surfaces, projected in 3D.
+function valve(u,idx){
+ const yaw=.32*Math.sin(u*.8),pitch=.32;
+ const proj=(x,y,z)=>{let xx=x*Math.cos(yaw)+z*Math.sin(yaw),zz=z*Math.cos(yaw)-x*Math.sin(yaw),s=460/(460+zz);
+ return [170+xx*s,104+(y*Math.cos(pitch)-zz*Math.sin(pitch))*s,zz]};
+ const open=story.mode!=='cutaway'?.5+.5*Math.sin(u*2):idx===1?1:idx===2?Math.max(0,1-u/3):.5+.5*Math.sin(u*2);
+ let mesh=[];
+ function point(side,i,j){const a=i*pi/24,v=j/11,edge=side*92*Math.sin(a),z=Math.cos(a)*68;return proj(edge*(1-v*(1-.72*open)),(42+30*open)*v*Math.sin(a)-10*Math.sin(v*pi),z*(1-.1*v))}
+ for(const side of [-1,1])for(let i=0;i<24;i++)for(let j=0;j<11;j++){
+  const quad=[point(side,i,j),point(side,i+1,j),point(side,i+1,j+1),point(side,i,j+1)];
+  mesh.push([quad.reduce((s,p)=>s+p[2],0),quad,'hsl('+(side===1?168:199)+' 63% '+(36+Math.sin(i/24*pi)*24+j*.8)+'%)'])
+ }
+ for(let i=0;i<10;i++){const a=pi+i*pi/9;curve('#608baa55',3,proj(92*Math.cos(a),-33,68*Math.sin(a)),proj(92*Math.cos(a),90,68*Math.sin(a)))}
+ for(const [,q,color] of mesh.sort((a,b)=>b[0]-a[0])){poly(color,...q);c.strokeStyle=color;c.lineWidth=1;c.stroke()}
+ const rim=[];for(let i=0;i<=60;i++)rim.push(proj(92*Math.sin(i*pi/30),0,68*Math.cos(i*pi/30)));curve('#d9f8ff',4,...rim);
+ for(let i=0;i<14;i++){const y=((u*76+i*37)%188)-65;if(open>.35||y<10){const v=proj((i%3-1)*17,y,Math.cos(i)*19);ball(v[0],v[1],4,sky)}}
+ label('LEFT ATRIUM',170,17);label('LEFT VENTRICLE',170,238,sky);arrow(45,open>.5?72:164,0,open>.5?72:-45,gold)
+}
+function diagram(b,u,i){
+ c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,340,250);const v=.5+.5*Math.sin(u*2.1);
+ if(b.diagram==='valve'){valve(u,i);return}
+ if(['receptor','signal','block'].includes(b.diagram)){
+  const battle=story.mode==='sakuga';
+  if(battle){for(let j=0;j<24;j++){const a=j*pi/12;curve('#98cbff42',1+j%3,[170+Math.cos(a)*200,120+Math.sin(a)*175],[170+Math.cos(a)*(113+v*15),120+Math.sin(a)*(113+v*15)])}}
+  curve('#3c638a',16,[18,168],[322,168]);curve(mint,18,[120,131],[148,185,192,185,220,131]);
+  const l=b.diagram==='signal'?Math.min(1,u/2):0,r=b.diagram==='block'?Math.min(1,u/2):0;
+  const left=83+87*l,top=72+(1-l)*v*14+l*57;
+  poly(gold,[left-32,top-23],[left+32,top-23],[left,top+32]);oval(left-9,top-6,4,5,navy);oval(left+9,top-6,4,5,navy);
+  const right=257-87*r,y=72+(1-r)*(1-v)*14+r*56;
+  poly(mint,[right-29,y-20],[right+29,y-20],[right+24,y+9],[right,y+28],[right-24,y+9]);oval(right-9,y-4,4,5,navy);oval(right+9,y-4,4,5,navy);
+  label('LUMA',left,top-35,gold);label('VELO',right,y-35);
+  if(l>0)wave(92,212,156,3*u,gold);else label(r?'INACTIVE':'RECEPTOR',170,215);
+ }else if(b.diagram==='pupil'||b.diagram==='lens'){
+  if(b.diagram==='pupil'){ball(170,125,108,sky);for(let j=0;j<56;j++){let a=2*pi*j/56;curve(j%2?mint:'#197f98',2,[170+Math.cos(a)*41,125+Math.sin(a)*41],[170+Math.cos(a)*83,125+Math.sin(a)*83])}
+  oval(170,125,55-33*v,55-33*v,'#071323');oval(143,90,13,11,'#fff9');ball(45,38,9+19*v,gold)}
+  else {oval(160,125,23+v*14,95,sky);for(let i of [-1,0,1])curve(gold,3,[15,125+i*82],[160,125+i*60],[310-v*36,125]);label('FOCUS',268,157)}
+ }else if(b.diagram==='lung'){
+  for(const s of [-1,1]){oval(170+s*62,132,45+v*8,60+v*15,sky,s*.17);curve(mint,11,[170,31],[170,90],[170+s*59,130]);arrow(170+s*14,16,0,48,gold)}
+  curve(gold,8,[40,225],[107,175+v*50,233,175+v*50,300,225])
+ }else if(b.diagram==='nerve'||b.diagram==='reflex'){
+  if(b.diagram==='nerve'){curve(gold,6,[12,127],[328,127]);for(let j=0;j<5;j++){c.fillStyle=sky;c.beginPath();c.roundRect(21+j*62,96,48,62,18);c.fill()}const x=14+62*(Math.floor(3*u)%6);ball(x,127,12,gold);arrow(x,42,0,44);label('MYELIN',166,194)}
+  else{oval(81,139,28,84,sky,-.3);curve(gold,6,[76,99],[202,12,255,43,256,126]);curve(mint,6,[256,126],[251,221,139,208,89,161]);ball(256,126,36,violet);arrow(150,65,49,-7,gold);arrow(193,195,-46,-6);label('RELAY',256,182);label('MUSCLE',76,242)}
+ }else if(b.diagram==='ear'||b.diagram==='wave'){
+  wave(6,110,102,5*u,sky);if(b.diagram==='wave'){curve(gold,7,[108,55],[325,91]);curve(gold,7,[108,165],[325,129]);wave(109,110,200,5*u,mint)}
+  else{oval(110+5*v,110,8,66,mint,.12);let pts=[[115,111],[141,70+7*v],[185,83],[210,130-9*v],[234,117]];curve(gold,9,...pts);for(let p of pts)ball(...p,10,gold);
+    let arr=[];for(let a=0;a<=pi*5;a+=.15)arr.push([278-Math.cos(a)*(47-2.6*a),117+Math.sin(a)*(47-2.6*a)]);curve(sky,7,...arr);label('VIBRATION',172,211)}
+ }else if(b.diagram==='heat'){
+  curve(gold,19,[35,199],[305,199]);oval(170,175,87-24*v,22,sky);for(let j=0;j<16;j++){ball(114+Math.sin(j*15)*85+50,167-(34*u+j*33)%144,6,sky)}arrow(298,155,0,-75,gold)
+ }else if(b.diagram==='kidney'){
+  curve(mint,8,[74,28],[74,219]);curve(mint,8,[184,28],[184,219]);for(let j=0;j<3;j++){const y=62+62*j;curve(navy,22,[158,y],[212,y]);arrow(148,y,130,0,sky);ball(147+(48*u+j*45)%120,y,9,sky)}
+ }else{
+  for(let row=0;row<2;row++){for(let n=0;n<(row?4:8);n++){const x=25+n*41,y=73+100*row;ball(x,y,18,n%4===3?'#617387':gold)}label(row?'3 / 4':'6 / 8',170,113+row*100)}
+ }
+}
+function fmt(n){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(Math.floor(n%60)).padStart(2,'0')}
+function index(){return Math.min(beats.length-1,Math.floor(t/12))}
+function draw(){
+ const i=index(),b=beats[i],u=t-b.start;
+ if(i!==last){el('hook').textContent=b.hook;el('number').textContent='MEDVISUAL    /    '+(i+1)+' OF '+beats.length;el('detail').textContent=b.visual;[...el('list').children].forEach((x,n)=>x.setAttribute('aria-current',String(n===i)));last=i}
+ el('time').textContent=fmt(t)+' / '+fmt(end);el('scrub').value=t;el('explain').textContent=u<4?'•   •   •':b.reveal;diagram(b,u,i)
+}
+function seek(n){t=Math.max(0,Math.min(end,n));base=performance.now()-1000*t;draw()}
+function stop(){playing=false;el('play').textContent='▶ Play'}
+function tick(now){if(!playing)return;t=Math.max(0,Math.min(end,(now-base)/1000));draw();if(t>=end)stop();else requestAnimationFrame(tick)}
+el('play').onclick=()=>{if(playing){stop();return}seek(t>=end?0:t);playing=true;el('play').textContent='Ⅱ Pause';requestAnimationFrame(tick)};
+el('scrub').oninput=e=>seek(+e.target.value);el('back').onclick=()=>seek(beats[Math.max(0,index()-1)].start);el('next').onclick=()=>seek(beats[(index()+1)%beats.length].start);el('reveal').onclick=()=>seek(beats[index()].start+4);
+beats.forEach((b,i)=>{let btn=document.createElement('button');btn.textContent=i+1;btn.onclick=()=>seek(b.start);el('list').append(btn)});
+draw();
+</script></html>

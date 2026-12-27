@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root{color-scheme:dark;--mint:#8ef1ce;--pale:#adc4d3;--line:#304153;--ink:#eaf4fb}
+*{box-sizing:border-box}body{background:radial-gradient(500px 250px at 80% -80px,#18443e,transparent),#0b1421;margin:auto;max-width:44rem;padding:16px;color:var(--ink);font:15px/1.45 system-ui,"Nirmala UI",sans-serif}
+header,nav,.row{display:flex;gap:8px;align-items:center}header{justify-content:space-between;margin-bottom:14px}
+small,.note{color:var(--pale);font-size:.83rem}h1{font-size:1rem;letter-spacing:.08em;margin:0}h1 span,.live{color:var(--mint)}h2{font-size:1rem;margin:.75rem 0 .3rem}
+button,a,.check{border:1px solid var(--line);color:inherit;background:#172639;border-radius:11px;min-height:45px;padding:9px;font:inherit;font-weight:550;cursor:pointer;text-decoration:none;text-align:center;display:flex;align-items:center;justify-content:center;gap:7px}
+button:hover,a:hover{background:#253d50;border-color:var(--mint)}
+button:disabled{opacity:.5}button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid #9db9ff}
+button.main{background:var(--mint);color:#092f28;border:1px solid transparent}
+button.main:hover{background:#b3ffe4}button[aria-pressed=true]{color:var(--mint);border-color:#519c91;background:#163231}
+nav{background:#09111d;border-radius:14px;padding:3px;display:grid;grid-template-columns:1fr 1fr}
+nav button{font-size:.94rem;border-color:transparent;background:transparent;padding:7px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.row>*{flex:1}textarea{width:100%;min-height:75px;resize:vertical;background:#101d2c;display:block;border-radius:12px;padding:10px;color:inherit;border:1px solid var(--line);font:inherit}
+p{margin:7px 0}.check{background:transparent;border:0;font-weight:400;color:var(--pale);padding:4px;justify-content:flex-start}
+input{width:20px;height:20px;accent-color:var(--mint)}details{border-top:1px solid var(--line);padding:4px 0;margin-top:12px}
+summary{cursor:pointer;font-weight:650;padding:12px 0;color:var(--mint)}
+#status{color:var(--mint);font-size:.92rem;min-height:1.6em;overflow-wrap:anywhere}
+#status.error{color:#ffb1b1}#task{word-break:break-word}#worker{margin:14px 0}
+[hidden]{display:none!important}.wide{grid-column:1/-1}.quiet{font-size:.84rem;color:var(--pale);background:transparent}
+@media(max-width:350px){body{padding:10px}button{font-size:.87rem}header small{font-size:.7rem}}
+</style></head><body>
+<header><div><h1><span>◉</span> MANAS / VOICE</h1><small>Owner Local Mode · 127.0.0.1</small></div><button id="stop" class="quiet">Stop kit</button></header>
+<nav><button id="dictate" aria-pressed="true">Dictate Anywhere</button><button id="actions" aria-pressed="false">Autonomous Action</button></nav>
+<div class="grid"><button id="te" class="main">🎤 తెలుగు</button><button id="en" class="main">🎤 English</button></div>
+<textarea id="task" rows="2" aria-label="Voice transcript" placeholder="Click a document, then speak here."></textarea>
+<p id="status" role="status" aria-live="polite">Connecting…</p>
+<div id="dictation">
+<div class="grid"><button data-run="paste" id="paste">Paste to document</button><button data-run="copy">Copy text</button></div>
+<label class="check"><input id="instant" type="checkbox">Paste automatically after each dictation</label>
+<p class="note" id="target">Select a document to begin.</p>
+</div>
+<div id="deck" hidden>
+<p class="note">Say “open tools”, “నోట్‌ప్యాడ్ తెరువు” or “make lead page” followed by a topic. For a draft, you can also dictate a topic and tap its button.</p>
+<div id="tiles" class="grid">
+<button data-run="notepad">Notepad</button><button data-run="calculator">Calculator</button>
+<button data-run="hub">Open hub</button><button data-run="tools">Open tools</button>
+<button data-run="ecg">ECG simulator</button><button data-run="whatsapp">WhatsApp Web</button>
+<button data-run="up">Scroll up</button><button data-run="down">Scroll down</button>
+<button data-run="shorts">Shorts draft</button><button data-run="lead">Lead page</button>
+<button data-run="inbox">CSV inbox</button><button data-run="clean">CSV → Word</button>
+<button data-run="screenshot">Save screen locally</button><button data-run="private">Private files</button>
+<button data-run="brief">Daily brief</button><button data-run="outputs">Outputs</button>
+</div>
+<details><summary>Build a mouse macro</summary>
+<p class="note">Add up to six steps. A scroll can be the final step only. This sequence stays in this browser and never accepts shell commands.</p>
+<div id="choices" class="grid"></div><p id="sequence"></p>
+<div class="row"><button id="play">Run sequence</button><button id="reset">Reset</button></div>
+</details>
+<details><summary>GitHub · public templates</summary>
+<p class="note">Sync uses its own mirror and Git for Windows. Push publishes only generated templates to main. Automatic sync is optional. Private files and dictated drafts stay here.</p>
+<div class="grid"><button data-run="github">View repository</button><button data-run="pull">Git pull</button>
+<button class="wide" data-run="install-git">Install Git via Windows App Installer</button>
+<button class="wide" data-run="push">Push public templates</button></div>
+<label class="check"><input type="checkbox" id="auto">Auto-push public templates when updated</label>
+</details>
+<details><summary>Optional local settings</summary>
+<p class="note">Choose a local .env text file containing your private Telegram bot token and chat ID or Gemini key. Credentials remain in memory until you stop the kit. Never dictate keys.</p>
+<button id="load">Choose settings file</button><input type="file" hidden id="file">
+</details>
+<details><summary>Optional desktop agents</summary>
+<p class="note">Cloud inference may incur provider charges and share screen data. Close sensitive windows. Review the publisher and permissions before installation.</p>
+<div id="profiles"></div>
+</details>
+</div>
+<div class="row"><button id="read" class="quiet">Read aloud</button><button id="clear" class="quiet">Clear text</button></div>
+<details><summary>Privacy &amp; controls</summary>
+<p class="note">మీ పత్రాన్ని ఎంచుకుని ఇక్కడ మాట్లాడండి. Paste నొక్కి ఫలితాన్ని చూడండి.</p>
+<p class="note">The browser may send speech online for recognition. Avoid private data. Paste replaces clipboard contents and never presses Enter. Check the active field. Use the editor’s Paste menu if needed.</p>
+<p class="note">The worker checks the public queue every three minutes. Closing this window leaves it running while awake. Stop kit ends the bridge and worker.</p>
+</details>
+<p class="note" id="worker"></p>
+<script nonce="__NONCE__">
+'use strict';
+const by=id=>document.getElementById(id), task=by('task');
+const token=location.hash.slice(1)||sessionStorage.getItem('session');
+if(token)sessionStorage.setItem('session',token);
+history.replaceState(null,'',location.pathname);
+let mode='dictate', target=null, lang='en-IN', mic=null, busy=false, stopped=false, profiles=false;
+const print=(note,error=false)=>{by('status').className=error?'error':'';by('status').textContent=note};
+async function api(action,text=task.value,windowId=target){
+ if(!token)throw Error('Reopen the Windows launcher.');
+ const res=await fetch('/action',{method:'POST',headers:{'Content-Type':'application/json','X-Owner-Key':token},
+ body:JSON.stringify({action,text,target:windowId})});
+ const msg=await res.json();
+ if(!res.ok)throw Error(msg.error);
+ return msg.result;
+}
+function createProfiles(data){
+ for(const [key,profile] of Object.entries(data)){
+  const title=document.createElement('h2'), description=document.createElement('p');
+  title.textContent=profile.name;
+  description.className='note';description.textContent=profile.windows+' '+profile.cloud;
+  const group=document.createElement('div');group.className='grid';
+  const setup=document.createElement('a');setup.href=profile.setup;setup.target='_blank';setup.rel='noopener noreferrer';setup.textContent='Official setup ↗';
+  const launch=document.createElement('button');launch.textContent=key==='freefall'?'Preview Notepad':'Launch installed';
+  launch.addEventListener('click',()=>run(key));
+  group.append(setup,launch);by('profiles').append(title,description,group);
+  if(key==='freefall'){
+   const hint=document.createElement('p');hint.className='note';
+   hint.textContent='Preview sends your dictated task and the selected Notepad screen to Gemini after consent. Use a clean document. Port 8799 · dry run only.';
+   by('profiles').append(hint);
+  }
+ }
+}
+async function status(){
+ if(stopped)return;
+ try{
+  const s=await api('status','',null);
+  if(stopped)return;
+  target=s.target;by('worker').textContent='Worker · '+s.worker;
+  by('target').textContent=target?'Previous window · '+target[2]:'Click inside Word, Notepad or a browser, then return here.';
+  by('paste').disabled=!target;
+  if(!busy)by('auto').checked=s.auto;
+  if(!profiles){createProfiles(s.profiles);profiles=true;print(s.windows?'Ready · మాట్లాడండి':'Desktop actions need Windows.')}
+ }catch(e){if(!stopped)print(token?'No connection. Reopen the launcher.':e.message,true)}
+}
+async function run(action,text=task.value,windowId=target){
+ if(busy||stopped)return false;
+ busy=true;print('Working…');
+ try{
+  const result=await api(action,text,windowId);
+  if(action==='stop'){stopped=true;if(mic)mic.abort()}
+  print(result);return true;
+ }catch(e){print(e.message,true);return false}
+ finally{busy=false;if(!stopped)status()}
+}
+function setMode(value){
+ if(mic)mic.abort();mode=value;
+ for(const item of ['dictate','actions'])by(item).setAttribute('aria-pressed',String(item===mode));
+ by('dictation').hidden=mode!=='dictate';by('deck').hidden=mode!=='actions';
+ task.placeholder=mode==='dictate'?'Click a document, then speak here.':'Say a command or a topic…';
+ print(mode==='dictate'?'Ready for dictation':'Ready for commands');
+}
+const aliases={
+ notepad:['open notepad','notepad','నోట్‌ప్యాడ్ తెరువు','నోట్ ప్యాడ్ తెరువు'],
+ calculator:['open calculator','calculator','కాలిక్యులేటర్ తెరువు'],
+ tools:['open tools','టూల్స్ తెరువు'],hub:['open hub','హబ్ తెరువు'],
+ ecg:['open ecg','open e c g','ఈసీజీ తెరువు'],whatsapp:['open whatsapp','వాట్సాప్ తెరువు'],
+ inbox:['open inbox','ఇన్‌బాక్స్ తెరువు'],clean:['clean csv','clean files','ఫైల్స్ క్లీన్ చెయ్యి'],
+ private:['private files','ప్రైవేట్ ఫైల్స్'],outputs:['open outputs','అవుట్‌పుట్స్ తెరువు'],
+ brief:['daily brief','రోజు నివేదిక'],pull:['git pull','గిట్ పుల్'],
+ up:['scroll up','పైకి'],down:['scroll down','కిందకి'],macro:['run macro','మాక్రో నడుపు']
+};
+function command(text,windowId){
+ const word=text.toLowerCase().trim().replace(/[.?!।]+$/u,'');
+ for(const [key,words] of Object.entries(aliases))if(words.includes(word)){
+  if(key==='macro')return play();
+  return run(key,text,windowId);
+ }
+ const match=text.match(/^(make lead page|lead page|లీడ్ పేజీ|make shorts|shorts|షార్ట్స్)\s+(.+)/iu);
+ if(match){task.value=match[2];return run(/lead|లీడ్/i.test(match[1])?'lead':'shorts',match[2])}
+ print('Topic saved. Tap a draft button or speak another command.');
+}
+async function speak(locale){
+ if(mic){mic.stop();return}
+ if(stopped||busy)return;
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Recognition){print('Speech unavailable in this browser. Use Edge or Chrome.',true);return}
+ lang=locale;const recognition=new Recognition(), originalMode=mode;
+ const windowId=(await api('status','',null)).target;
+ if(mode!==originalMode||mic||stopped)return;
+ mic=recognition;recognition.lang=locale;recognition.interimResults=false;recognition.maxAlternatives=1;
+ recognition.onresult=event=>{
+  if(mode!==originalMode||stopped)return;
+  task.value=event.results[0][0].transcript;print('Captured · '+locale);
+  if(mode==='actions')command(task.value,windowId);
+  else if(by('instant').checked)run('paste',task.value,windowId);
+ };
+ recognition.onerror=event=>print('Speech · '+event.error+' · Check microphone access.',true);
+ recognition.onend=()=>{mic=null};
+ try{print('Listening… tap the microphone to stop.');recognition.start()}
+ catch(e){mic=null;print(e.message,true)}
+}
+for(const [id,locale] of [['te','te-IN'],['en','en-IN']])by(id).onclick=()=>speak(locale).catch(e=>print(e.message,true));
+for(const id of ['dictate','actions'])by(id).onclick=()=>setMode(id);
+for(const b of document.querySelectorAll('[data-run]'))b.onclick=()=>run(b.dataset.run);
+by('load').onclick=()=>by('file').click();
+by('file').onchange=async event=>{
+ const file=event.target.files[0];event.target.value='';
+ if(!file)return;
+ if(file.size>16384)return print('Choose a settings file below 16 KiB.',true);
+ await run('load-settings',await file.text(),null);
+};
+by('clear').onclick=()=>{task.value='';print('Cleared')};
+by('read').onclick=()=>{speechSynthesis.cancel();const voice=new SpeechSynthesisUtterance(task.value||by('status').textContent);
+ voice.lang=lang;speechSynthesis.speak(voice)};
+by('auto').onchange=()=>run(by('auto').checked?'publish-on':'publish-off');
+by('stop').onclick=()=>run('stop');
+const choices=['notepad','calculator','hub','tools','ecg','brief','inbox','outputs','up','down'];
+let sequence=[];
+try{sequence=JSON.parse(localStorage.getItem('sequence')||'[]').filter(a=>choices.includes(a)).slice(0,6)}catch{sequence=[]}
+function refresh(){
+ by('sequence').textContent=sequence.join(' → ')||'No steps yet';
+ localStorage.setItem('sequence',JSON.stringify(sequence));
+}
+for(const action of choices){
+ const b=document.createElement('button');
+ b.textContent='+ '+document.querySelector('[data-run="'+action+'"]').textContent;
+ b.onclick=()=>{
+  if(sequence.length>=6||['up','down'].includes(sequence.at(-1)))return print('Reset the sequence to add more steps.',true);
+  sequence.push(action);refresh();
+ };
+ by('choices').append(b);
+}
+async function play(){
+ if(!sequence.length)return print('Build a sequence first.');
+ const original=target;
+ for(const action of [...sequence]){if(!await run(action,'',original))return}
+ print('Sequence finished.');
+}
+by('play').onclick=play;by('reset').onclick=()=>{sequence=[];refresh()};
+refresh();status();setInterval(status,2500);window.addEventListener('focus',status);
+</script></body></html>

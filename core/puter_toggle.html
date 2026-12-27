@@ -1,0 +1,19 @@
+<section class="opt-ai" aria-label="Optional AI assistant" style="margin-top:24px;padding:16px;background:#101e30;border:1px solid #36556a;border-radius:16px;color:#d6e8ed;font:15px/1.6 system-ui">
+  <label style="display:flex;gap:12px;align-items:center;margin:0;color:#dcfff8;font-weight:700;cursor:pointer">
+    <input id="aiEnable" type="checkbox" role="switch" aria-describedby="aiNotice" style="flex:none;width:22px;height:22px;min-height:22px;accent-color:#62ebca">
+    Puter.js · User-Pays AI Mode
+  </label>
+  <p id="aiNotice" style="margin:10px 0;color:#c2d3e9">Optional and off by default. Puter may require sign-in and use your credits or charge your account. Never enter passwords, private or patient data. Only a public topic opens in the AI tab. No form values or speech are shared.</p>
+  <div id="aiConsent" hidden>
+    <a id="aiLaunch" href="@@AIURL@@" target="_blank" rel="noopener noreferrer" style="color:#91ffdf">Review public prompt in a separate tab →</a>
+    <small style="display:block">The AI tab loads https://js.puter.com/v2/ only after you choose to send. Close that tab to end the session.</small>
+  </div>
+</section>
+<script>
+(()=>{
+ const toggle=document.getElementById('aiEnable'), consent=document.getElementById('aiConsent');
+ toggle.checked=false;
+ toggle.onchange=()=>{consent.hidden=!toggle.checked};
+ window.addEventListener('pageshow',()=>{toggle.checked=false;consent.hidden=true});
+})();
+</script>

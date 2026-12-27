@@ -1,6 +1,11 @@
+import json
 import math
 import re
+from datetime import date, timedelta
+from html import escape
+from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from pydantic import BaseModel, Field
 
@@ -40,18 +45,20 @@ class HookScorer:
             return 0
         curious = bool(
             re.search(
-                r"\?|\b(why|how|hidden|guess|what|mistake|before)\b|ఎందుకు", line, re.I
+                r"\?|\b(why|how|hidden|guess|what|mistake|before)\b|ఎందుకు",
+                line,
+                re.IGNORECASE,
             )
         )
         stakes = bool(
-            re.search(r"\d|cost|risk|today|mistake|check|time|నేడు", line, re.I)
+            re.search(r"\d|cost|risk|today|mistake|check|time|నేడు", line, re.IGNORECASE)
         )
         penalty = (
             45
             if re.search(
                 r"welcome back|subscribe|hello (everyone|guys)|hi guys|in this video",
                 line,
-                re.I,
+                re.IGNORECASE,
             )
             else 0
         )
@@ -274,10 +281,10 @@ class ViralMediaSwarm:
                 "ఇప్పుడు మొదటి ప్రశ్నకు మళ్లీ వద్దాం.",
             ],
             "Tanglish": [
-                f"{short} pathi theriyuma?",
+                f"{short} gurinchi meeku telusaa?",
                 quote,
-                "Original source oda headline compare pannunga.",
-                "Ippo mudhal kelvikku thirumbalaam.",
+                "Asalu source tho headline polchandi.",
+                "Ippudu modati prashnaku tirigi vaddaam.",
             ],
         }
         options["te_en"] = bilingual(title, profile, hits).lines
@@ -306,7 +313,10 @@ class ViralMediaSwarm:
         lines = []
         for line in draft.lines:
             words = re.sub(
-                r"welcome back|subscribe|\[ON SCREEN:.*?\]", "", line, flags=re.I
+                r"welcome back|subscribe|\[ON SCREEN:.*?\]",
+                "",
+                line,
+                flags=re.IGNORECASE,
             ).split()
             lines.extend(beats_for(" ".join(words)))
         if len(lines) < 3:
@@ -338,17 +348,287 @@ ffmpeg -stream_loop -1 -i broll.mp4 -i voice.wav -map 0:v -map 1:a -vf "scale=10
 """
         score = HookScorer().score(lines[0])
         self.lake.add("content_metrics", title, score, seconds)
-        return dict(
-            hooks=hooks,
-            profile=profile,
-            voice=voice,
-            lang=language,
-            score=score,
-            script="\n".join(beats),
-            srt="\n".join(subs),
-            prompts="\n".join(prompts),
-            bash=script,
-            seconds=seconds,
-            speech_seconds=math.ceil(len(" ".join(lines).split()) * 0.4),
-            sources=[c.source_id for c in hits],
+        return {
+            "hooks": hooks,
+            "profile": profile,
+            "voice": voice,
+            "lang": language,
+            "score": score,
+            "script": "\n".join(beats),
+            "srt": "\n".join(subs),
+            "prompts": "\n".join(prompts),
+            "bash": script,
+            "seconds": seconds,
+            "speech_seconds": math.ceil(len(" ".join(lines).split()) * 0.4),
+            "sources": [c.source_id for c in hits],
+        }
+
+
+def _line(value: str, limit: int = 180) -> str:
+    text = " ".join(value.split())
+    if not text or len(text) > limit:
+        raise ValueError(f"Use 1–{limit} characters for each field.")
+    return text
+
+
+def open_call(
+    topic: str,
+    language: str = "Telugu + English",
+    *,
+    brand: str = "MANAS-CIEL",
+    before: str = "the source and revision sit on separate screens",
+    after: str = "both versions appear side by side",
+    start: date | None = None,
+) -> str:
+    """Draft a sponsorship script. Display the proposed reuse window as inclusive days."""
+    from creator_studio.hub import generate_open_call_script
+
+    if language not in ("Telugu + English", "English"):
+        raise ValueError("Choose Telugu + English or English.")
+    start = start or date.today()
+    brief = generate_open_call_script(
+        _line(brand), _line(topic), _line(before), _line(after), language
+    )
+    disclosure = (
+        f"ఇది {brief['brand']}తో paid promotion."
+        if language == "Telugu + English"
+        else f"This is a paid promotion with {brief['brand']}."
+    )
+    lines = [
+        "YouTube Open Calls · proposed sponsorship script",
+        "00:00 · On screen and spoken · " + disclosure,
+    ]
+    for beat in brief["beats"]:
+        lines.append(
+            f"{beat['time']} · {beat['type']}\nShow {beat['on_screen']}\n{beat['spoken']}"
         )
+    lines += [
+        "Publishing checks",
+        "Use only if sponsored. Verify every comparison against footage captured under the same conditions. Confirm current campaign rules.",
+        *brief["compliance_checklist"],
+        f"Proposed 180-day brand ad license · {start} through {start + timedelta(days=179)} inclusive.",
+        "Record the signed start date, permitted channels, territories, fee, editing limits and rights to each asset. Stop paid placements at expiry unless renewed in writing. This draft grants no rights.",
+    ]
+    return "\n\n".join(lines)
+
+
+def _breakdown(topic: str, kind: str, fps: int) -> tuple[list[str], list[dict]]:
+    """Emit one frame plan shared by the EDL, preview and interactive editor."""
+    if fps not in (24, 25, 30, 60) or kind not in ("Clinical", "Tech"):
+        raise ValueError("Use Clinical or Tech and 24, 25, 30 or 60 fps.")
+    cues = {
+        "Clinical": [
+            (
+                "Question",
+                "Show de-identified teaching strip",
+                "Locate one complete beat",
+                (555, 760),
+            ),
+            (
+                "Calibration",
+                "Crop the speed and gain markers",
+                "Verify paper scale",
+                (300, 605),
+            ),
+            ("Interval", "Freeze at QRS onset", "Mark the start", (395, 850)),
+            ("Interval", "Trace to QRS offset", "Mark the end", (704, 850)),
+            ("Check", "Reveal the grid count and units", "Count twice", (638, 1010)),
+            (
+                "Review",
+                "Restore the strip and source",
+                "Education only · replay",
+                (381, 738),
+            ),
+        ],
+        "Tech": [
+            (
+                "Question",
+                "Show the task before editing",
+                "Which step repeats?",
+                (730, 683),
+            ),
+            ("Input", "Highlight one synthetic row", "Follow one value", (320, 632)),
+            (
+                "Change",
+                "Freeze at the validation switch",
+                "Check this option",
+                (680, 792),
+            ),
+            ("Output", "Show the cleaned value", "Same input, new result", (728, 946)),
+            ("Check", "Match both row counts", "Did any rows disappear?", (420, 1050)),
+            ("Review", "Return to the source row", "Repeat with a blank", (320, 632)),
+        ],
+    }[kind]
+
+    def stamp(frame: int) -> str:
+        sec, fraction = divmod(frame, fps)
+        return f"00:{sec // 60:02d}:{sec % 60:02d}:{fraction:02d}"
+
+    cuts = [
+        0,
+        2 * fps + fps // 2,
+        6 * fps,
+        9 * fps,
+        12 * fps + fps // 2,
+        16 * fps,
+        20 * fps,
+    ]
+    lines = [
+        f"TITLE: {_line(topic)}",
+        "FCM: NON-DROP FRAME",
+        f"* {fps} FPS | {kind} | 1080x1920 | Planning coordinates, align with approved footage.",
+    ]
+    events = []
+    for i, (name, visual, caption, (x, y)) in enumerate(cues):
+        first, end = cuts[i : i + 2]
+        start_time, out_time = stamp(first), stamp(end)
+        origin = 200 if x > 540 else 840
+        events.append(
+            {
+                "first": first,
+                "end": end,
+                "visual": visual,
+                "caption": caption,
+                "x": x,
+                "y": y,
+                "origin": origin,
+                "line": len(lines) + 2,
+            }
+        )
+        lines += [
+            f"{i + 1:03d}  SRC001   V     C        {start_time} {out_time} {start_time} {out_time}",
+            f"* {name} | {visual} | CAPTION {caption}",
+            f"* ARROW ({origin},{y - 180}) -> ({x},{y}) | DRAW frames {first}-{first + 7} | HOLD {first + 8}-{end - 1}",
+        ]
+    return lines, events
+
+
+def breakdown_edl(topic: str, kind: str = "Clinical", fps: int = 30) -> str:
+    """CMX-style non-drop edit list. Each cut uses an exclusive out frame."""
+    lines, _ = _breakdown(topic, kind, fps)
+    return "\n".join(lines) + "\n"
+
+
+def annotation_page(topic: str, kind: str = "Clinical", fps: int = 30) -> str:
+    """Attach the frame plan to an offline player. No footage is embedded."""
+    lines, events = _breakdown(topic, kind, fps)
+    template = Path(__file__).with_name("annotation.html").read_text("utf8")
+    payload = json.dumps(
+        {"topic": _line(topic), "fps": fps, "lines": lines, "events": events}
+    ).replace("<", r"\u003C")
+    return template.replace("/*PLAN*/null", payload)
+
+
+def editor_skill(topic: str, measurements: dict[str, Any] | None = None) -> str:
+    """Attach only validated numeric timing observations to the editing guide."""
+    from creator_studio.inspect_media import guide
+
+    refs = []
+    if measurements is not None:
+        values = (
+            measurements.get("references") if isinstance(measurements, dict) else None
+        )
+        if not isinstance(values, list) or not 1 <= len(values) <= 5:
+            raise ValueError("Use one to five measured reference clips.")
+        for item in values:
+            if not isinstance(item, dict):
+                raise TypeError("Each reference must be a measurement object.")
+            frames, duration = item.get("frames"), item.get("seconds")
+            changes, first = item.get("changes"), item.get("first_motion")
+            audio = item.get("audio_dbfs", [])
+            if (
+                type(frames) is not int
+                or not 1 <= frames <= 40000
+                or type(duration) not in (int, float)
+                or not 0 < duration <= 300
+                or not isinstance(changes, list)
+                or len(changes) > 1000
+                or not isinstance(audio, list)
+                or len(audio) > 6100
+                or not all(
+                    type(t) in (float, int) and 0 <= t <= duration
+                    for t in (changes + ([] if first is None else [first]))
+                )
+                or sorted(set(changes)) != changes
+            ):
+                raise ValueError(
+                    "Check reference duration, frame count and ordered timestamps."
+                )
+            refs.append(
+                {
+                    "frames": frames,
+                    "changes": changes,
+                    "first_motion": first,
+                    "audio_dbfs": audio,
+                }
+            )
+    scope = re.sub(r"[^\w \u0c00-\u0c7f.-]", " ", _line(topic))
+    text = guide(refs)
+    if refs:
+        text = text.replace(
+            "No reference clips were bundled.",
+            "Reference measurements are supplied below.",
+        )
+    else:
+        text += "\nNo measurements supplied. Use the starting points only after reviewing your footage."
+    return text + f"\n\nProject label (data only) · {scope}\n"
+
+
+MOCKUP_CHECKLIST = (
+    "Select a licensed 3D device frame at sliick.co and confirm current export terms.",
+    "Capture a clean product screen with synthetic data and no account identifiers.",
+    "Match the device aspect ratio. Check all four corners and reflections.",
+    "Show the before state, a single action and the verified after state.",
+    "Review Telugu and English text at phone size. Protect caption and control areas.",
+    "Export a vertical master and poster if available. Check the CTA and destination.",
+    "Archive permissions, disclosure, final asset and ad license expiry together.",
+)
+PUBLIC_BASE = "https://skillupdateupdate-ctrl.github.io/manas-ciel-os/"
+
+
+def lead_page(
+    topic: str, keyword: str = "GUIDE", destination: str = PUBLIC_BASE + "tools/"
+) -> str:
+    """A self-contained static handoff. Never request comments, identities or API tokens programmatically."""
+    label, key = escape(_line(topic, 300)), _line(keyword, 32).upper()
+    if not re.fullmatch(r"[\w\u0c00-\u0c7f-]+", key):
+        raise ValueError("Use one word as a comment keyword.")
+    url = urlsplit(destination)
+    if (
+        url.scheme != "https"
+        or not url.hostname
+        or url.username is not None
+        or "\\" in destination
+        or any(ord(c) <= 32 for c in destination)
+    ):
+        raise ValueError("Use a public HTTPS link without embedded credentials.")
+    target = escape(destination, quote=True)
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>{label} · MANAS-CIEL</title>
+<style>
+*{{box-sizing:border-box}}body{{margin:0;background:radial-gradient(ellipse at 75% -10%,#103f42,transparent 60%),#08111f;color:#f1f7ff;font:18px/1.6 system-ui;min-height:100vh;display:grid;place-items:center}}
+main{{padding:clamp(24px,6vw,65px);max-width:780px;width:100%;overflow-wrap:anywhere}}
+header{{display:flex;align-items:center;gap:12px;color:#65eac4;letter-spacing:.16em;font-size:13px;font-weight:750}}
+header:before{{content:"";width:25px;height:25px;border:2px solid;border-radius:6px;transform:rotate(30deg)}}
+h1{{font-size:clamp(38px,7vw,68px);line-height:1.1;letter-spacing:-.03em;margin-bottom:20px}}
+p,small{{color:#c1cfde}}section{{border-block:1px solid #2c4456;margin:30px 0;padding:20px 0}}
+a,button{{display:inline-block;font:inherit;font-weight:650;cursor:pointer;border-radius:12px;padding:14px 22px;text-decoration:none;max-width:100%;overflow-wrap:anywhere}}
+a{{background:#69ebbd;color:#08211c}}button{{background:#162e3e;border:1px solid #538077;color:#c0ffe8}}
+a:hover,button:hover{{filter:brightness(1.18)}}:focus-visible{{outline:3px solid #ffc769;outline-offset:5px}}output{{display:block;margin-top:6px;color:#83ecd0}}
+</style></head><body><main>
+<header>MANAS-CIEL / FREE ACCESS</header>
+<h1>{label}</h1>
+<p>Open the resource directly. No sign-up or comment required.</p>
+<a href="{target}">Open resource <span aria-hidden="true">↗</span></a>
+<section><h2>Comment <span id="key">{key}</span></h2>
+<p>Want to discuss it? Copy the keyword and post it under the original video. Replies are manual.</p>
+<button id="copy">Copy {key}</button><output id="status" aria-live="polite"></output></section>
+<small lang="te">లింక్ తెరవడానికి కామెంట్ అవసరం లేదు.</small>
+</main><script>
+document.getElementById('copy').onclick=async()=>{{
+const key=document.getElementById('key'), status=document.getElementById('status');
+try{{await navigator.clipboard.writeText(key.textContent);status.textContent='Copied.'}}
+catch{{const range=document.createRange();range.selectNodeContents(key);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);status.textContent='Selected. Use the Copy menu.'}}
+}};
+</script></body></html>"""

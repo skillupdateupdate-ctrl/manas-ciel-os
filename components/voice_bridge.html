@@ -1,0 +1,98 @@
+<style>
+.vb{font:16px/1.5 system-ui,sans-serif;color:#e6f4ff;display:grid;gap:10px}
+.vb *{box-sizing:border-box}.vb header,.vb nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vb header{justify-content:space-between}.vb output{color:#a6c2d1;font-size:14px;overflow-wrap:anywhere}
+.vb button,.vb input{font:inherit;color:inherit;border:1px solid #30506b;border-radius:12px;background:#12253a;padding:12px}
+.vb button{font-weight:650;cursor:pointer;flex:1;white-space:nowrap}
+.vb input{width:100%;background:#091524;min-width:0}
+.vb button:hover,.vb button:focus-visible,.vb input:focus-visible{outline:2px solid #63e6ca}
+.vb button[data-run]{background:#68edc8;color:#05241f}.vb button[aria-pressed=true]{color:#ffd896;border-color:#ffa96d}
+.vb small{color:#8bded0;letter-spacing:.12em;font-weight:700}
+@media(max-width:530px){.vb button{font-size:14px;padding:12px 6px;flex:1 0 44%}}
+</style>
+<div class="vb">
+<header><small>VOICE COMMANDER</small><output role="status" aria-live="polite">Ready · సిద్ధం</output></header>
+<nav>
+<button data-lang="te-IN" lang="te">🎤 Speak Telugu</button>
+<button data-lang="en-IN">🎤 Speak English</button>
+<button data-read>🔊 Read Aloud</button>
+<button data-run>⚡ Run Now</button>
+</nav>
+<input type="text" maxlength="4000" placeholder="హూక్ ఇవ్వు  ·  Six hats for my project  ·  New tool budget" aria-label="Spoken command">
+</div>
+<script type="module">
+export default function voice({parentElement, setTriggerValue, data}) {
+ const $=selector=>parentElement.querySelector(selector), field=$('.vb input'), info=$('.vb output');
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ let recognition=null;
+ const report=s=>info.textContent=s;
+ function run(){
+    if(!field.value.trim())return report('Speak first, or choose a tile below.');
+    report('Running…'); setTriggerValue('command',field.value.trim());
+ }
+ function listen(lang,btn,done){
+    if(!Recognition)return report('Speech unavailable here. Choose a shortcut or upload audio.');
+    if(recognition){recognition.stop();return}
+    const r=recognition=new Recognition();r.lang=lang;r.interimResults=false;r.continuous=false;
+    btn.setAttribute('aria-pressed','true'); report('Listening · వింటున్నాను');
+    r.onresult=e=>done(e.results[0][0].transcript);
+    r.onerror=e=>report('Microphone · '+e.error+' · try the mouse deck');
+    r.onend=()=>{btn.setAttribute('aria-pressed','false');recognition=null};
+    try{r.start()}catch{r.onend();report('Microphone unavailable.')}
+ }
+ for(const btn of parentElement.querySelectorAll('[data-lang]')){
+    btn.onclick=()=>listen(btn.dataset.lang,btn,s=>{field.value=s;run()})
+ }
+ $('[data-run]').onclick=run;
+ field.onkeydown=e=>{if(e.key==='Enter')run()};
+ $('[data-read]').onclick=()=>{
+    if(!window.speechSynthesis)return report('Readback unavailable on this browser.');
+    if(speechSynthesis.speaking){speechSynthesis.cancel();return}
+    const text=data?.answer||field.value||'Choose Speak Telugu or Speak English. Try saying six thinking hats.';
+    for(const chunk of text.match(/.{1,160}(?:\s|$)|\S{1,160}/gu)||[]){
+      const u=new SpeechSynthesisUtterance(chunk);u.lang=/[ఀ-౿]/u.test(chunk)?'te-IN':'en-IN';
+      u.onerror=()=>report('Check installed voices for '+u.lang);
+      speechSynthesis.speak(u)
+    }
+ };
+ // Show a mouse pad only while editing a field. Never read or dictate a password.
+ window.manasCleanup?.();
+ const pad=document.createElement('aside');
+ pad.setAttribute('aria-label','Mouse input pad');
+ pad.style.cssText='position:fixed;bottom:12px;right:12px;z-index:1000002;background:#112339;border:1px solid #47718a;padding:8px;border-radius:14px;box-shadow:0 8px 35px #0009;display:none;max-width:min(96vw,440px);max-height:46vh;overflow:auto';
+ document.body.append(pad);
+ let target=null, upper=false;
+ function setValue(value){
+    if(!target?.isConnected)return;
+    const proto=target.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;
+    Object.getOwnPropertyDescriptor(proto,'value').set.call(target,value);
+    target.dispatchEvent(new Event('input',{bubbles:true,composed:true}))
+ }
+ function add(name,fn){
+    let b=document.createElement('button');b.type='button';b.textContent=name;
+    b.style.cssText='font:600 14px system-ui;background:#22435d;color:white;border:0;border-radius:7px;padding:9px;cursor:pointer;margin:2px;min-width:29px';
+    b.onmousedown=e=>e.preventDefault();b.onclick=()=>fn(b);pad.append(b)
+ }
+ function paint(){
+    pad.replaceChildren();
+    if(target.type!=='password')for(const [name,lang] of [['🎤 తెలుగు','te-IN'],['🎤 EN','en-IN']])
+      add(name,b=>{const original=target;listen(lang,b,s=>{if(original===target){setValue(s);report('Dictated. Click Done.')}})});
+    add('Paste',async()=>{try{setValue(await navigator.clipboard.readText())}catch{report('Clipboard access unavailable.')}})
+    add('Clear',()=>setValue(''));add('⌫',()=>setValue(Array.from(target.value).slice(0,-1).join('')));
+    add('Done ✓',()=>{target.blur();pad.style.display='none'});
+    pad.append(document.createElement('br'));
+    const lines=['1234567890.-',...(target.type==='number'?[]:['qwertyuiop','asdfghjkl','zxcvbnm','@_:/,+%#?!()'])];
+    for(const line of lines){for(const key of (upper?line.toUpperCase():line))add(key,()=>setValue(target.value+key));pad.append(document.createElement('br'))}
+    add('⇧',()=>{upper=!upper;paint()});add('Space',()=>setValue(target.value+' '));if(target.tagName==='TEXTAREA')add('New line',()=>setValue(target.value+'\n'));
+ }
+ function focus(e){
+    const el=e.composedPath()[0];
+    if(!el.matches?.('input:not([type]),input[type=text],input[type=password],input[type=number],input[type=email],textarea')||el.readOnly||el.disabled||el.getAttribute('role')==='combobox')return;
+    target=el;paint();pad.style.display='block';
+ }
+ function outside(e){if(!e.composedPath().includes(target)&&!pad.contains(e.target))pad.style.display='none'}
+ document.addEventListener('focusin',focus,true);document.addEventListener('pointerdown',outside,true);
+ const cleanup=()=>{if(recognition){recognition.onresult=null;recognition.abort()}pad.remove();document.removeEventListener('focusin',focus,true);document.removeEventListener('pointerdown',outside,true)};
+ window.manasCleanup=cleanup;return cleanup
+}
+</script>

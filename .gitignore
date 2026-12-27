@@ -21,3 +21,6 @@ outputs/*
 outputs/daily/*
 !outputs/daily/*_briefing.md
 !/data/__init__.py
+
+!/data/shortcuts_100.json
+!outputs/daily_suggestions.html

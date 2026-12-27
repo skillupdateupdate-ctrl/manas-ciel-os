@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Explore cardiac conduction with a 3D heart, synchronized ECG, 34 rhythm examples, ten quiz questions and five timed learning drills.">
+<title>Conduction lab · MANAS-CIEL</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#0b1220;--panel:#101c2d;--line:#2a3e55;--muted:#b6c8dc;--mint:#71f3cd;--rose:#ff93a6;--gold:#ffd390}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:radial-gradient(at 80% 8%,#133041 0,transparent 43%),var(--ink);color:#f5f9ff}
+main{max-width:1150px;margin:auto;padding:18px clamp(12px,2.8vw,36px) 40px}
+a{color:var(--mint);text-decoration:none}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,4vw,40px);letter-spacing:-.045em;line-height:1.2}h2{font-size:21px}h3{font-size:17px}
+p,small{color:var(--muted)}small{font-size:14px}
+.row,header,nav,.switches,.legend{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header,.row{justify-content:space-between}header{margin-bottom:16px}header div{margin-right:auto}
+.mono,b,label,.tag{font:600 13px/1.4 ui-monospace,monospace;letter-spacing:.055em;color:var(--mint);text-transform:uppercase}
+.notice{border:1px solid #715846;color:#ffe3bc;background:#302720;padding:10px 16px;border-radius:12px;font-weight:600}
+button,select{border-radius:10px;border:1px solid #38516e;background:#192a40;color:inherit;font:inherit;font-weight:550;cursor:pointer;padding:8px 13px;min-height:44px}
+button:hover,select:hover,:focus-visible{outline:2px solid var(--mint);outline-offset:1px}
+[aria-pressed=true],.strong{color:#0a2728;background:var(--mint);border-color:var(--mint)}
+button:disabled{cursor:default;opacity:.75;outline:none}
+nav{margin:18px 0}nav button{flex:auto}
+.panel{border:1px solid var(--line);background:var(--panel);padding:16px;border-radius:18px;min-width:0}
+.deck{display:grid;grid-template-columns:minmax(300px,4fr) minmax(0,6fr);gap:15px}
+#scene{position:relative;margin:auto;max-width:390px;aspect-ratio:4/3;background:radial-gradient(ellipse at center,#233650,transparent 73%)}
+#scene canvas{position:absolute;inset:0;width:100%;height:100%}
+#heart{z-index:2;pointer-events:none}#model{touch-action:pan-y;cursor:grab}#model:active{cursor:grabbing}
+.legend{justify-content:center;gap:14px;font-size:13px}.legend span:before{content:'●';color:var(--mint);margin-right:5px}.legend span:nth-child(2):before{color:var(--gold)}.legend span:last-child:before{color:var(--rose)}
+#fact{margin:12px 0 14px;color:#e1ecf9;min-height:48px}
+#wireButtons button{font-size:15px;flex:auto}#wireButtons{margin:10px 0 15px}
+select{width:100%;max-width:100%;font-size:16px;margin-top:5px}
+#monitor{margin-top:15px}#strip{width:100%;height:168px;display:block;border-radius:10px;margin:12px 0;background:#fff0f2}
+#monitor .row{gap:12px}#monitor .switches button{font-size:14px}
+#practice{margin-top:12px}#practice h2{margin:8px 0 14px}
+#feedback{margin-top:13px;color:var(--gold)}
+#answers button{flex:auto}#answers .correct{background:#155444;border-color:#71f3cd}
+#answers .incorrect{background:#592132;border-color:#ff93a6}
+#clock{color:var(--gold);font-variant-numeric:tabular-nums}
+#atlasList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+#atlasList button{text-align:left;display:flex;flex-direction:column;gap:5px;padding:12px;font-weight:600}
+#atlasList small{font-weight:400;line-height:1.45}
+#atlasList button[aria-pressed=true] small{color:#123038}
+footer{margin:18px 4px;font-size:14px;color:var(--muted)}footer a{display:inline-block;margin:12px 14px 0 0}
+[hidden],#sheet{display:none!important}
+@media(max-width:850px){.deck{grid-template-columns:1fr 1fr}#atlasList{grid-template-columns:1fr 1fr}}
+@media(max-width:680px){.deck,#atlasList{grid-template-columns:1fr}.panel{padding:12px}#scene{max-width:300px}#wireButtons button{font-size:14px;padding:7px 9px}nav button{font-size:14px}h2{font-size:19px}}
+@page{size:A4 portrait;margin:12mm}
+@media print{
+  body{background:white;color:#101826;font-size:10pt}main{display:none}#sheet{display:block!important}
+  h1{font-size:20pt}#sheet p{color:#26374b;font-size:9pt;margin:2mm 0}
+  #sheet canvas{display:block;width:150mm;height:30mm;margin:4mm auto}
+  #sheet table{border-collapse:collapse;width:100%;font-size:8.5pt;line-height:1.32}
+  #sheet td,#sheet th{text-align:left;padding:1.4mm;border-bottom:1px solid #bccbdf}
+  #sheet td:first-child{font-weight:650;width:28%}#sheet h3{margin-top:4mm}
+}
+</style>
+</head>
+<body>
+<main>
+<header><div><a class="mono" href="index.html" id="home">◈ MANAS-CIEL / CLINICAL</a><h1>Heart conduction lab</h1></div>
+<button id="print">Print/Save A4 ECG Cheat Sheet</button></header>
+<div class="notice">For medical education and simulation only — not for clinical diagnosis.</div>
+<nav id="modes" aria-label="Study mode">
+  <button data-mode="lab" aria-pressed="true">Cut the Wiring</button>
+  <button data-mode="atlas">Rhythm atlas · <span id="atlasCount"></span></button>
+  <button data-mode="quiz">Name This Rhythm · 10</button>
+  <button data-mode="drill">Timed drills · 5</button>
+</nav>
+<div id="workbench" class="deck">
+<section class="panel">
+  <div class="row"><b>Impulse map</b><small id="view">2D Canvas</small></div>
+  <div id="scene">
+    <canvas id="heart" width="800" height="600" aria-label="Atria above ventricles, right heart on viewer's left"></canvas>
+    <canvas id="model" width="800" height="600" hidden aria-label="3D cardiac conduction model. Drag horizontally to rotate."></canvas>
+  </div>
+  <div class="legend"><span>Conducting</span><span>Active</span><span>Blocked</span></div>
+  <div class="row" style="margin-top:10px"><small id="stage">Rest</small><button id="rotate" hidden>Rotate 3D</button></div>
+</section>
+<section class="panel">
+  <div class="row"><b id="category">Conduction</b><small id="counter"></small></div>
+  <h2 id="rhythm"></h2>
+  <p id="fact"></p>
+  <b>Cut the Wiring · choose a preset</b>
+  <div id="wireButtons" class="switches"></div>
+  <label for="preset">All rhythms</label>
+  <select id="preset"></select>
+</section>
+</div>
+<section class="panel" id="monitor">
+  <div class="row"><div><b id="lead"></b> <span id="rate"></span></div>
+    <small>25 mm/s &nbsp; · &nbsp; 10 mm/mV &nbsp; · &nbsp; 1 mm / 5 mm grid</small></div>
+  <canvas id="strip" width="1000" height="168" aria-label="Live ECG on a pink grid with a 1 mV calibration pulse"></canvas>
+  <div class="row"><div class="switches">
+    <button id="pause">Pause</button><button id="slow" aria-pressed="false">½ speed</button><button id="step">+40 ms</button><button id="fit" aria-pressed="false">Fit 6 s</button>
+  </div><small id="span"></small></div>
+</section>
+<section class="panel" id="practice" hidden>
+  <div class="row"><b id="progress"></b><b id="clock"></b></div>
+  <h2 id="prompt"></h2><div id="answers" class="switches"></div>
+  <p id="feedback" role="status"></p><button id="next" class="strong" hidden>Next</button>
+</section>
+<section id="atlas" hidden><div id="atlasList"></div></section>
+<footer>
+  <p>Schematic teaching traces. Lead morphology and chamber motion are simplified. Rates are nominal. On screen, the grid represents paper units independent of display size. A small square is 40 ms × 0.1 mV.</p>
+  <a href="https://www.merckmanuals.com/professional/cardiovascular-disorders/cardiovascular-tests-and-procedures/electrocardiography">ECG reference ↗</a>
+  <a href="https://litfl.com/ecg-library/">ECG library ↗</a>
+</footer>
+</main>
+<section id="sheet">
+  <h1>ECG field guide · MANAS-CIEL</h1>
+  <p>For medical education and simulation only — not for clinical diagnosis.</p>
+  <h3>Sinus rhythm · lead II · 6 seconds</h3>
+  <canvas id="paper" width="1500" height="300"></canvas>
+  <p>At 25 mm/s and 10 mm/mV, a small square is 40 ms × 0.1 mV and a large square is 200 ms × 0.5 mV. Print at 100%. For regular intervals, rate ≈ 300 ÷ large squares between R peaks. For an irregular strip, count QRS complexes in 6 s and multiply by 10.</p>
+  <h3>Read in order</h3>
+  <p>Check calibration, rate, regularity, P waves, P–QRS relationships, PR, QRS, ST and T. Typical adult PR 120–200 ms. QRS ≥120 ms is wide. A single lead cannot establish a diagnosis.</p>
+  <table><thead><tr><th>Pattern</th><th>What to look for</th></tr></thead><tbody id="sheetRows"></tbody></table>
+  <p>These are learning cues only. Real presentations require clinical context and a full ECG assessment.</p>
+</section>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+if(window.self!==window.top)$('home').removeAttribute('href');
+const atlas=[
+  // ID, name, nominal atrial/ventricular driver, teaching observation, optional lead
+  ['sinus','Sinus rhythm',75,'A P wave precedes each narrow QRS. The PR interval stays constant.'],
+  ['brady','Sinus bradycardia',46,'Regular sinus P waves and a resting rate below 60/min.'],
+  ['tach','Sinus tachycardia',123,'Sinus P waves precede narrow QRS complexes at more than 100/min.'],
+  ['resp','Respiratory sinus arrhythmia',72,'R–R intervals lengthen and shorten gradually while P morphology stays stable.'],
+  ['pause','Sinus pause',72,'A gap interrupts the expected P waves and their conducted QRS complexes.'],
+  ['pac','Premature atrial complex',75,'An early atrial depolarization starts a premature narrow beat with a differently shaped P wave.'],
+  ['junction','Junctional escape',48,'After SA node suppression, the AV junction drives narrow complexes at 40–60/min. P waves may be hidden.'],
+  ['accj','Accelerated junctional rhythm',83,'Narrow regular complexes without preceding sinus P waves, faster than a typical junctional escape.'],
+  ['first','First-degree AV block',72,'PR stays longer than 200 ms. Every P wave conducts to the ventricles.'],
+  ['mob1','Mobitz I · Wenckebach',80,'The PR interval progressively lengthens until one P wave fails to conduct. The cycle resets.'],
+  ['mob2','Mobitz II',80,'PR is stable in conducted beats. An abrupt dropped QRS interrupts the sequence.'],
+  ['two','2:1 AV block',96,'Every second P wave conducts. This pattern alone does not distinguish Mobitz I from II.'],
+  ['complete','Third-degree heart block',82,'Independent P waves and a slower ventricular escape rhythm show AV dissociation.'],
+  ['rbbb','Right bundle branch block',72,'Delayed right ventricular activation produces a wide terminal R′ in V1. Confirm with lateral leads.','V1'],
+  ['lbbb','Left bundle branch block',72,'Delayed left activation produces a wide, notched lateral R wave with discordant repolarization.','V6'],
+  ['wpw','WPW · pre-excitation',79,'The accessory pathway shortens PR and produces a slurred delta wave at QRS onset.'],
+  ['af','Atrial fibrillation · AFib',95,'An irregularly irregular ventricular response occurs without discrete P waves.'],
+  ['flutter','Atrial flutter · 2:1',150,'Sawtooth atrial activity near 300/min with every second impulse conducted.'],
+  ['flutter4','Atrial flutter · 4:1',75,'Four flutter waves per QRS give a regular ventricular rhythm near 75/min.'],
+  ['svt','SVT · regular narrow complex',185,'Rapid, regular narrow QRS complexes. P waves may be buried in the QRS.'],
+  ['pvc','Premature ventricular complex',70,'An early, broad complex without a preceding P wave is followed by a pause.'],
+  ['big','Ventricular bigeminy',74,'Each sinus beat alternates with a premature ventricular complex.'],
+  ['tri','Ventricular trigeminy',77,'Every third complex is a premature ventricular beat.'],
+  ['ivr','Idioventricular escape',32,'Slow, wide escape complexes reflect a ventricular pacemaker.'],
+  ['aivr','Accelerated idioventricular rhythm',83,'A ventricular rhythm typically near 50–110/min produces broad complexes.'],
+  ['vt','Monomorphic VT',162,'A fast, regular sequence of similarly shaped broad ventricular complexes.'],
+  ['torsades','Torsades de pointes',195,'Polymorphic ventricular complexes appear to twist around the baseline. Check for preceding QT prolongation on a longer tracing.'],
+  ['vf','Ventricular fibrillation · VFib',0,'Chaotic oscillations replace organized QRS complexes. Exclude artifact in real recordings.'],
+  ['asystole','Asystole pattern',0,'No discernible ventricular activity. An isolated flat line also requires checking leads and signal quality.'],
+  ['hyper','Hyperkalemia pattern',68,'Tall, narrow, peaked T waves may suggest hyperkalemia. ECG cannot confirm or exclude it.'],
+  ['stemi','STEMI pattern',84,'ST elevation in a simulated anterior lead. Diagnosis needs compatible clinical findings and contiguous leads.','V3'],
+  ['std','ST depression',76,'The ST segment sits below the isoelectric line. The finding is nonspecific.','V5'],
+  ['long','Prolonged QT pattern',65,'Ventricular repolarization ends later than expected. Rate correction is required for assessment.'],
+  ['paced','Ventricular pacing',66,'A narrow pacing spike immediately precedes a wide captured complex.']
+].map(([id,name,bpm,cue,lead='II'])=>({id,name,bpm,cue,lead}));
+const byId=Object.fromEntries(atlas.map(row=>[row.id,row]));
+const switches={sinus:'Restore',junction:'SA node cut',first:'AV delay · 1°',mob1:'Mobitz I',mob2:'Mobitz II',complete:'Complete AV cut',rbbb:'RBB cut',lbbb:'LBB cut',wpw:'Accessory · WPW',af:'AFib',flutter:'Flutter',svt:'SVT',vt:'Mono VT',vf:'VFib',hyper:'Hyperkalemia',stemi:'STEMI'};
+const ventricular=new Set(['ivr','aivr','vt','torsades','paced']);
+const noSinus=new Set([...ventricular,'junction','accj','af','flutter','flutter4','svt','vf','asystole']);
+let fit=false;
+let selected=byId.sinus,mode='lab',events=[],t=15,paused=false,slow=false,stage='',lastFrame=0;
+const twoPi=2*Math.PI;
+function eventWindow(row,time){
+  // Reproducible event times keep the model and the strip on one simulation clock.
+  const {id,bpm}=row;
+  if(!bpm)return [];
+  const step=60/bpm,ev=[],start=time-19,end=time+7;
+  for(let i=Math.floor(start/step);i<end/step;i++){
+    let at=i*step;
+    if(id==='pause'&&i%5===0)continue;
+    if(id==='resp')at+=.14*Math.sin(i*1.21);
+    if(id==='af')at+=.118*Math.sin(i*2.4)+.082*Math.sin(i*3.7);
+    const pac=id==='pac'&&i%4===0;
+    if(pac)at-=.23;
+    const premature=(id==='big'&&i%2===0)||(id==='tri'&&i%3===0)||(id==='pvc'&&i%5===0);
+    const blocked=(id==='complete'||(id==='two'&&i%2===0)||(['mob1','mob2'].includes(id)&&(i%4+4)%4===3));
+    const pr=({first:.28,mob1:.16+.058*((i%4+4)%4),wpw:.10,hyper:.21})[id]||.16;
+    if(!noSinus.has(id)&&!premature)ev.push({at,kind:'p',blocked,pac,pr});
+    if(!blocked)ev.push({at:premature?at-.12:at+(noSinus.has(id)?0:pr),kind:'q',wide:premature||ventricular.has(id),premature});
+  }
+  if(id==='complete'){
+    for(let j=Math.floor(start/1.67);j<end/1.67;j++)ev.push({at:j*1.67+.39,kind:'q',wide:true});
+  }
+  return ev.sort((a,b)=>a.at-b.at);
+}
+const gauss=(x,center,width)=>Math.exp(-.5*((x-center)/width)**2);
+const band=(x,on,off)=>.5*(Math.tanh((x-on)/.008)-Math.tanh((x-off)/.016));
+function base(id,x){
+  if(id==='vf')return .32*Math.sin(33*x+1.9*Math.cos(x*4))+.17*Math.sin(x*46)+.12*Math.cos(16*x)+.05*Math.sin(95*x);
+  if(id==='af')return .035*Math.sin(43*x)+.018*Math.sin(65*x+Math.cos(12*x));
+  if(id==='flutter'||id==='flutter4')return .18*(2*(x*5-Math.floor(x*5+.5)));
+  return 0;
+}
+function wave(id,e,x){
+  if(e.kind==='p')return (e.pac ? -.1 : id==='hyper' ? .056 : .135)*gauss(x,.04,.019);
+  if(e.wide){
+    const factor=id==='torsades'?1.25*Math.sin(3.6*e.at):1;
+    return factor*((id==='paced'?1.35*gauss(x,-.017,.004):0)+
+      1.04*gauss(x,.055,.031)-.69*gauss(x,.127,.031)-.29*gauss(x,.242,.052));
+  }
+  if(id==='rbbb')return .4*gauss(x,.026,.012)-.48*gauss(x,.061,.016)+.98*gauss(x,.112,.021)-.22*gauss(x,.31,.052);
+  if(id==='lbbb')return .87*gauss(x,.048,.023)+.84*gauss(x,.104,.026)-.23*gauss(x,.31,.054);
+  const delta=id==='wpw' ? .245*gauss(x,.042,.024):0;
+  const q=x-(id==='wpw' ? .045:0);
+  const qrs=-.14*gauss(q,.013,.0065)+1.03*gauss(q,.039,.011)-.3*gauss(q,.068,.01);
+  const st=id==='stemi' ? .275*band(q,.081,.27):id==='std'?-.16*band(q,.081,.225):0;
+  const repol=id==='hyper' ? .82*gauss(q,.282,.029):.266*gauss(q,id==='long' ? .47:['svt','flutter','tach'].includes(id) ? .218:.278,.05);
+  return delta+qrs+st+repol;
+}
+function plot(canvas,row,ev,time,mm,w,h,pulse=true){
+  const ctx=canvas.getContext('2d'),scale=canvas.width/w;
+  ctx.setTransform(scale,0,0,canvas.height/h,0,0);
+  ctx.fillStyle='#fff4f5';ctx.fillRect(0,0,w,h);
+  for(const size of [1,5]){
+    ctx.beginPath();ctx.strokeStyle=size===1?'#efc8cf':'#df8799';ctx.lineWidth=size===1 ? .48 : .9;
+    for(let x=w;x>=0;x-=mm*size){ctx.moveTo(x,0);ctx.lineTo(x,h)}
+    for(let y=h/2% (mm*size);y<h;y+=mm*size){ctx.moveTo(0,y);ctx.lineTo(w,y)}
+    ctx.stroke();
+  }
+  const offset=pulse?mm*11:0,perSecond=mm*25,start=time-(w-offset)/perSecond;
+  const points=Math.ceil((w-offset)*Math.min(scale,2));
+  const dt=(time-start)/points,trace=new Float32Array(points+1);
+  for(let i=0;i<=points;i++)trace[i]=base(row.id,start+i*dt);
+  for(const e of ev){
+    const from=Math.max(0,Math.floor((e.at-.07-start)/dt));
+    const to=Math.min(points,Math.ceil((e.at+(e.kind==='p'?.14:.69)-start)/dt));
+    for(let i=from;i<=to;i++)trace[i]+=wave(row.id,e,start+i*dt-e.at);
+  }
+  ctx.lineJoin='round';ctx.lineWidth=mm*.44;ctx.strokeStyle='#18283a';ctx.beginPath();
+  if(pulse){
+    for(const [i,j] of [[1,0],[2,0],[2,10],[7,10],[7,0],[9,0]])ctx.lineTo(i*mm,h/2-j*mm);
+  }
+  for(let i=0;i<=points;i++){
+    const x=offset+i*dt*perSecond,y=h/2-trace[i]*10*mm;
+    if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+  if(pulse){
+    ctx.fillStyle='#70273e';ctx.font='600 11px system-ui';ctx.fillText('1 mV',4,16);
+    ctx.fillStyle='#ce2858';ctx.beginPath();ctx.arc(w-2,h/2-trace[points]*mm*10,3,0,twoPi);ctx.fill();
+  }
+}
+// Shared chamber contours: cubic curves in a 400 × 300 anterior view.
+const chambers=[
+  ['#4f78ad',[101,91],[108,52,169,60,185,94],[201,111,193,144,179,150],[151,139,116,150,98,134],[91,124,94,102,101,91]],
+  ['#a54e71',[194,93],[205,56,270,54,287,85],[303,112,293,138,268,139],[237,129,216,138,197,148],[187,134,185,112,194,93]],
+  ['#4c6f9f',[106,146],[128,138,161,143,188,153],[209,177,232,236,234,267],[188,260,132,236,108,205],[99,184,93,157,106,146]],
+  ['#ce536e',[194,154],[218,130,271,128,292,150],[323,183,292,250,257,270],[250,275,242,274,238,267],[229,234,212,189,194,154]]
+];
+const vessels=[
+  ['#47699a',21,[128,25],[125,97]],['#47699a',18,[122,121],[120,206]],
+  ['#aa455d',25,[225,128],[203,77],[208,39],[242,31],[266,63],[264,92]],
+  ['#aa455d',10,[214,42],[210,14]],['#aa455d',10,[234,35],[235,9]],['#aa455d',10,[249,38],[260,16]],
+  ['#c05362',12,[254,95],[304,76]],['#c05362',12,[260,112],[307,99]],
+  ['#426895',18,[159,106],[166,76],[184,53],[157,48]],
+  ['#426895',14,[181,57],[224,68],[295,48]]
+];
+const nodes={sa:[119,85],av:[180,143],his:[197,170],right:[149,211],left:[256,231]};
+const paths={
+  sa:[nodes.sa,[150,97],nodes.av],atria:[nodes.sa,[189,88],[263,98]],
+  av:[nodes.av,nodes.his],right:[nodes.his,[181,208],nodes.right,[126,174]],
+  left:[nodes.his,[228,219],nodes.left,[276,177]],bypass:[[263,98],[282,149],[276,177]]
+};
+const colors={off:'#6fe9cb',active:'#ffde8f',block:'#ff879f',quiet:'#66788c'};
+let three=null,angle=0,spin=false;
+function state(){
+  const id=selected.id;
+  const e=events.filter(event=>event.at<=t&&event.at>=t-.52);
+  const p=e.filter(event=>event.kind==='p').pop(),q=e.filter(event=>event.kind==='q').pop();
+  const dp=p?t-p.at:Infinity,dq=q?t-q.at:Infinity;
+  const phase=dp<.095?'Atrial activation':dp<(p?.pr||0)?(p.blocked?'Non-conducted P':'AV conduction'):dq<(q?.wide ? .16 : .10)?'Ventricular activation':dq<.36?'Repolarization':'Rest';
+  const saOff=noSinus.has(id),idle=['vf','asystole'].includes(id);
+  const status={
+    sa:saOff?'block':dp<.1?'active':'off',
+    atria:saOff?'quiet':dp<.1?'active':'off',
+    av:id==='complete'||(p?.blocked&&dp<.22)?'block':idle||ventricular.has(id)?'quiet':(dp>.083&&dp<(p?.pr||0))||dq<.038?'active':'off',
+    right:id==='rbbb'?'block':idle?'quiet':dq<.11?'active':'off',
+    left:id==='lbbb'?'block':idle?'quiet':dq<.11?'active':'off',
+    bypass:id==='wpw'?(dp<.135?'active':'off'):'quiet'
+  };
+  if(['af','flutter','flutter4'].includes(id))status.atria=Math.sin(t*31)>0?'active':'quiet';
+  const current=idle?(id==='vf'?'Disorganized activity':'No activation'):phase;
+  if(current!==stage){stage=current;$('stage').textContent=current}
+  return {status,atrial:dp<.17?Math.sin(dp/.17*Math.PI):0,
+    ventricular:dq<.32?Math.sin(dq/.32*Math.PI):0};
+}
+function draw2D(ctx,s){
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  for(const [color,width,...points] of vessels){
+    ctx.beginPath();for(const [x,y] of points)ctx.lineTo(x,y);
+    ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();ctx.lineWidth=width*.4;ctx.strokeStyle='#ffffff1c';ctx.stroke();
+  }
+  chambers.forEach(([color,[x,y],...segments],i)=>{
+    const cx=i%2?250:147,cy=i<2?107:194;
+    ctx.save();ctx.translate(cx,cy);
+    const k=1-(i<2?s.atrial:s.ventricular)*.047;
+    ctx.scale(k,k);ctx.translate(-cx,-cy);ctx.beginPath();ctx.moveTo(x,y);
+    for(const seg of segments)ctx.bezierCurveTo(...seg);
+    const fill=ctx.createRadialGradient(cx-14,cy-17,2,cx,cy,95);
+    fill.addColorStop(0,color);fill.addColorStop(1,i%2?'#561e3a':'#1f3451');
+    ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();ctx.restore();
+  });
+  ctx.restore();
+}
+function overlay(ctx,s){
+  const pt=([x,y])=>{
+    if(!three)return [x,y];
+    const point=new THREE.Vector3(x-200,150-y,60).applyMatrix4(three.group.matrixWorld);
+    return [200+point.x,150-point.y];
+  };
+  for(const [key,points] of Object.entries(paths)){
+    if(key==='bypass'&&selected.id!=='wpw')continue;
+    const status=s.status[key];
+    ctx.beginPath();for(const p of points)ctx.lineTo(...pt(p));
+    ctx.strokeStyle='#142845';ctx.lineWidth=6;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();
+    ctx.setLineDash(status==='block'||key==='bypass'?[6,5]:[]);
+    ctx.strokeStyle=colors[status];ctx.lineWidth=status==='active'?4.25:2.7;ctx.stroke();ctx.setLineDash([]);
+    if(status==='block'){
+      const a=pt(points[0]),b=pt(points[1]),x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;
+      ctx.beginPath();ctx.moveTo(x-6,y-6);ctx.lineTo(x+6,y+6);ctx.moveTo(x-6,y+6);ctx.lineTo(x+6,y-6);
+      ctx.strokeStyle='#ed315e';ctx.lineWidth=4;ctx.stroke();
+    }
+  }
+  for(const [key,label,x,y] of [['sa','SA',53,75],['av','AV',52,142],['his','His',342,151],['right','RBB',58,221],['left','LBB',344,223]]){
+    const [cx,cy]=pt(nodes[key]),status=s.status[key==='his'?'av':key];
+    const c=colors[status];
+    ctx.strokeStyle='#b4cee199';ctx.lineWidth=1;ctx.beginPath();
+    ctx.moveTo(x<200?x+21:x-21,y);ctx.lineTo(cx,cy);ctx.stroke();
+    ctx.beginPath();ctx.arc(cx,cy,status==='active'?8.5:5,0,twoPi);
+    ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='#0d2635';ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='#e4eef9';ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillText(label,x,y+5);
+  }
+}
+function fallback(){
+  three=null;$('model').hidden=true;$('rotate').hidden=true;$('view').textContent='2D Canvas';
+}
+function setup3D(){
+  try{
+    const T=window.THREE,canvas=$('model');
+    if(!T||!canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'}))return fallback();
+    const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
+    renderer.setSize(800,600,false);
+    const scene=new T.Scene(),camera=new T.OrthographicCamera(-200,200,150,-150,.1,1000),group=new T.Group();
+    camera.position.z=550;scene.add(group);
+    const light=new T.DirectionalLight(0xfff4e3,2.4);
+    light.position.set(-200,220,350);scene.add(light,new T.HemisphereLight(0xcde7ff,0x5d3f6a,1.55));
+    const rim=new T.DirectionalLight(0x77cbff,1.6);rim.position.set(190,110,-120);scene.add(rim);
+    function mesh(geometry,color){
+      const obj=new T.Mesh(geometry,new T.MeshStandardMaterial({color,roughness:.52,metalness:.07,side:T.DoubleSide}));
+      group.add(obj);return obj;
+    }
+    for(const [color,width,...points] of vessels){
+      const route=new T.CatmullRomCurve3(points.map(([x,y])=>new T.Vector3(x-200,150-y,-8)));
+      mesh(new T.TubeGeometry(route,20,width/2,12,false),color);
+    }
+    // A rounded, closed surface for each chamber, sampled from the contour.
+    const parts=chambers.map(([color,[x,y],...segments],i)=>{
+      const outline=new T.CurvePath();
+      let previous=new T.Vector2(x,y);
+      for(const [a,b,c,d,e,f] of segments){
+        const last=new T.Vector2(e,f);
+        outline.add(new T.CubicBezierCurve(previous,new T.Vector2(a,b),new T.Vector2(c,d),last));previous=last;
+      }
+      const N=60,L=20,points=outline.getSpacedPoints(N);
+      const center=new T.Vector2();
+      for(let j=0;j<N;j++)center.add(points[j]);
+      center.multiplyScalar(1/N);
+      const depth=i<2?36:51;
+      const vertices=[0,0,depth,0,0,-depth],faces=[];
+      for(let r=1;r<L;r++){
+        const arc=Math.PI*r/L;
+        for(let j=0;j<N;j++){
+          const pt=points[j].clone().sub(center).multiplyScalar(Math.sin(arc));
+          vertices.push(pt.x,-pt.y,Math.cos(arc)*depth);
+          const a=2+(r-1)*N+j,b=2+(r-1)*N+(j+1)%N;
+          if(r===1)faces.push(0,b,a);
+          if(r===L-1)faces.push(1,a,b);
+          else faces.push(a,b,a+N,b,b+N,a+N);
+        }
+      }
+      const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geo.setIndex(faces);geo.computeVertexNormals();
+      const chamber=mesh(geo,color);chamber.position.set(center.x-200,150-center.y,0);return chamber;
+    });
+    three={renderer,scene,camera,group,parts};
+    canvas.hidden=false;$('view').textContent='WebGL · drag to turn';$('rotate').hidden=false;
+    canvas.addEventListener('webglcontextlost',fallback);
+    let drag=null;
+    canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=e.clientX;spin=false};
+    canvas.onpointermove=e=>{
+      if(drag===null)return;
+      angle=Math.max(-.88,Math.min(.88,angle+(e.clientX-drag)*.009));drag=e.clientX;
+      $('rotate').textContent='Reset view';if(paused)paint();
+    };
+    canvas.onlostpointercapture=()=>{drag=null};
+    $('rotate').onclick=()=>{
+      spin=!spin&&!angle;angle=0;$('rotate').textContent=spin?'Reset view':'Rotate 3D';
+      if(paused)paint();
+    };
+  }catch(e){fallback()}
+}
+function paint(){
+  const canvas=$('strip'),w=canvas.clientWidth;
+  const height=fit?Math.max(168,Math.round(36*w/161)):168;
+  if(canvas.clientHeight!==height)canvas.style.height=height+'px';
+  const h=canvas.clientHeight;
+  if(!w||!h)return;
+  const pixelRatio=Math.min(window.devicePixelRatio||1,2);
+  if(canvas.width!==Math.round(w*pixelRatio)||canvas.height!==Math.round(h*pixelRatio)){
+    canvas.width=Math.round(w*pixelRatio);canvas.height=Math.round(h*pixelRatio);
+  }
+  const gridPx=fit?w/161:4;
+  plot(canvas,selected,events,t,gridPx,w,h);
+  $('span').textContent=((w/gridPx-11)/25).toFixed(1)+' s visible · 1 mV calibration';
+  if($('workbench').hidden)return;
+  const s=state(),ctx=$('heart').getContext('2d');
+  ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,400,300);
+  if(three){
+    if(spin)angle=Math.sin(performance.now()*.001)*.85;
+    three.group.rotation.y=angle;
+    three.parts.forEach((part,i)=>{
+      const amount=i<2?s.atrial:s.ventricular;
+      part.scale.set(1-amount*.055,1-amount*.04,1-amount*.075);
+    });
+    try{three.renderer.render(three.scene,three.camera)}catch(e){fallback()}
+  }
+  if(!three)draw2D(ctx,s);
+  overlay(ctx,s);
+}
+function animate(now){
+  if(!document.hidden&&now-lastFrame>32){
+    if(!paused){
+      t+=Math.min(.1,(now-lastFrame)/1000)*(slow ? .5 : 1);
+      if(t>=windowCenter+5)refreshEvents();
+    }
+    if(!paused||spin)paint();
+    lastFrame=now;
+  }
+  requestAnimationFrame(animate);
+}
+let windowCenter=0;
+function refreshEvents(){events=eventWindow(selected,t);windowCenter=t}
+function choose(key){
+  selected=byId[key];t=15;refreshEvents();
+  $('preset').value=key;$('rhythm').textContent=selected.name;$('fact').textContent=selected.cue;
+  $('counter').textContent='Pattern '+(atlas.indexOf(selected)+1)+' / '+atlas.length;
+  $('category').textContent=key in switches?'Conduction preset':'Atlas';
+  const nominal=({mob1:60,mob2:60,two:48,complete:36,pause:58})[key]??selected.bpm;
+  $('rate').textContent=nominal?' · ≈ '+nominal+' bpm':' · no organized rate';
+  $('lead').textContent='Lead '+selected.lead;
+  document.querySelectorAll('[data-key]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.key===key)));
+  paint();
+}
+function setPause(p){paused=p;$('pause').textContent=p?'Resume':'Pause'}
+$('pause').onclick=()=>setPause(!paused);
+$('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',String(slow))};
+$('step').onclick=()=>{setPause(true);t+=.04;if(t>=windowCenter+5)refreshEvents();paint()};
+$('fit').onclick=()=>{fit=!fit;$('fit').setAttribute('aria-pressed',String(fit));paint()};
+$('print').onclick=()=>window.print();
+$('preset').onchange=e=>choose(e.target.value);
+$('atlasCount').textContent=atlas.length;
+for(const row of atlas){
+  const option=document.createElement('option');option.value=row.id;option.textContent=row.name;$('preset').append(option);
+  const card=document.createElement('button');card.dataset.key=row.id;card.textContent=row.name;
+  const text=document.createElement('small');text.textContent=row.cue;card.append(text);$('atlasList').append(card);
+  card.onclick=()=>{choose(row.id);$('workbench').scrollIntoView({block:'start'})};
+  if(row.id in switches){
+    const tr=document.createElement('tr');
+    for(const value of [row.name,row.cue]){const cell=document.createElement('td');cell.textContent=value;tr.append(cell)}
+    $('sheetRows').append(tr);
+  }
+}
+for(const [key,label] of Object.entries(switches)){
+  const button=document.createElement('button');button.textContent=label;button.dataset.key=key;
+  button.onclick=()=>choose(key);$('wireButtons').append(button);
+}
+const quiz=[
+  ['sinus','af','vt','complete'],['first','mob1','junction','vf'],
+  ['mob1','mob2','svt','pvc'],['complete','first','flutter','sinus'],
+  ['af','flutter','svt','vt'],['flutter','af','vf','sinus'],
+  ['svt','brady','rbbb','big'],['big','tri','sinus','junction'],
+  ['vt','svt','asystole','first'],['vf','asystole','sinus','long']
+];
+const drills=[
+  ['vf','A monitor alarm sounds. Which feature distinguishes this pattern from organized tachycardia?','No repeating QRS complexes','Fixed narrow QRS complexes','Isolated prolonged PR'],
+  ['vt','A broad, rapid rhythm appears. Which observation supports monomorphic VT?','Similar wide complexes in succession','Gradually lengthening PR','One isolated early complex'],
+  ['complete','An extremely slow escape rhythm appears. Which relation should you check?','P waves march independently of QRS','Each P wave has the same PR','A flutter wave appears every 200 ms'],
+  ['hyper','A patient with known renal impairment has this tracing. Which abnormality warrants urgent evaluation?','Tall, narrow T waves','Beat-to-beat PR lengthening','Pacing spikes'],
+  ['stemi','A chest pain teaching case shows this ST segment. What additional evidence is needed?','Contiguous leads and clinical context','One isolated R wave','A high paper speed']
+];
+let index=0,score=0,timer=null,answered=false;
+function question(){
+  clearInterval(timer);answered=false;$('answers').replaceChildren();
+  $('next').hidden=true;$('feedback').textContent='';$('clock').textContent='';
+  const timed=mode==='drill',list=timed?drills:quiz;
+  if(index===list.length){
+    $('monitor').hidden=true;$('progress').textContent='Session complete';
+    $('prompt').textContent=score+' / '+list.length+' correct';$('next').hidden=false;$('next').textContent='Try again';
+    $('next').onclick=()=>startMode(mode);
+    return;
+  }
+  const q=list[index],key=q[0];choose(key);setPause(false);
+  $('progress').textContent=(timed?'Drill ':'Question ')+(index+1)+' / '+list.length+' · Score '+score;
+  $('prompt').textContent=timed?q[1]:'Name this rhythm';
+  const choices=timed?q.slice(2):q.map(k=>byId[k].name),correct=choices[0];
+  function grade(button){
+    if(answered)return;
+    answered=true;clearInterval(timer);
+    const win=button&&button.textContent===correct;
+    if(win)score++;
+    for(const choice of $('answers').children){
+      choice.disabled=true;
+      if(choice.textContent===correct)choice.classList.add('correct');
+      else if(choice===button)choice.classList.add('incorrect');
+    }
+    $('feedback').textContent=(win?'Correct. ':button?'Review. ':'Time is up. ')+byId[key].name+' — '+byId[key].cue;
+    $('next').hidden=false;$('next').textContent=index===list.length-1?'Show score':'Next';
+    $('next').onclick=()=>{index++;question()};
+  }
+  for(let i=choices.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));[choices[i],choices[j]]=[choices[j],choices[i]];
+  }
+  for(const choice of choices){
+    const button=document.createElement('button');button.textContent=choice;button.onclick=()=>grade(button);$('answers').append(button);
+  }
+  if(timed){
+    const end=Date.now()+30000;
+    function tick(){
+      const left=Math.max(0,Math.ceil((end-Date.now())/1000));
+      $('clock').textContent=left+' s';if(!left)grade(null);
+    }
+    tick();timer=setInterval(tick,200);
+  }
+}
+function startMode(next){
+  clearInterval(timer);mode=next;
+  const practice=['quiz','drill'].includes(mode);
+  $('atlas').hidden=mode!=='atlas';$('workbench').hidden=practice;$('practice').hidden=!practice;$('monitor').hidden=false;
+  document.querySelectorAll('[data-mode]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.mode===mode)));
+  if(practice){index=0;score=0;fit=true;$('fit').setAttribute('aria-pressed','true');question()}
+  else choose(selected.id);
+}
+document.querySelectorAll('[data-mode]').forEach(el=>el.onclick=()=>startMode(el.dataset.mode));
+plot($('paper'),byId.sinus,eventWindow(byId.sinus,15),15,10,1500,300,false);
+choose('sinus');requestAnimationFrame(animate);
+window.addEventListener('resize',paint);
+</script>
+<script src="vendor/three.ecg.min.js"></script>
+<script>setup3D();paint();</script>
+</body></html>

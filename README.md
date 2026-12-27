@@ -1,12 +1,20 @@
-# MANAS-CIEL OS · v3.1
+# MANAS-CIEL OS v5.0 — GENESIS APEX
 
-A single-operator Python workspace for evidence search, research reports, short-form media drafts, online client operations and defensive reviews. Start with synthetic data. No cloud account, Codex subscription or paid model is needed for the local path.
+[Command center](https://manas-ciel-os.streamlit.app/) · [Public hub](https://skillupdateupdate-ctrl.github.io/manas-ciel-os/) · [ECG lab](https://skillupdateupdate-ctrl.github.io/manas-ciel-os/ecg.html) · [Tools](https://skillupdateupdate-ctrl.github.io/manas-ciel-os/tools/) · [Voice](https://skillupdateupdate-ctrl.github.io/manas-ciel-os/voice.html) · [Windows kit](https://skillupdateupdate-ctrl.github.io/manas-ciel-os/laptop-kit.zip)
 
-**తెలుగులో ప్రారంభం** — GitHub లో main బ్రాంచ్ ఎంచుకుని Streamlit లో app.py ఇవ్వండి. Knowledge vault లో 15 ప్రశ్నలు సిద్ధంగా ఉంటాయి. Thesis lab లో మొదట నమూనా డేటాతో పరీక్షించండి. రోగుల వ్యక్తిగత వివరాలు అప్‌లోడ్ చేయవద్దు.
+### Start with a click
 
-### [Creator Studio · open the offline-capable app](https://skillupdateupdate-ctrl.github.io/clinicalos-clinic-kit/creator-studio/)
+Choose **Speak Telugu** or **Speak English** and say a command with a topic. Try “హూక్ ఇవ్వు”, “థీసిస్ రిపోర్ట్”, “స్వాట్ చెప్పు”, “open call script”, “six hats for a study planner” or “medical cinema rapid fire”. The nine decks in **Voice shortcuts** offer 100 actions. Click a field for the mouse pad. Browser dictation may send speech to an online service and requires microphone permission. Telugu voices and supported recognition languages depend on the device.
 
-Use Save offline app for a local copy. See [Telugu and English instructions](creator_studio/README.md) and [editing rules](creator_studio/AGENTS.md). No Codex needed for the planner.
+**తెలుగులో** · మైక్రోఫోన్ అనుమతి ఇచ్చి “కొత్త టూల్ చెయ్యి” అని చెప్పండి. టూల్ పేరు, లెక్క చూసి **New tool** నొక్కండి. వైద్య శిక్షణ కోసం మాత్రమే వాడండి. వ్యక్తిగత వివరాలు లేదా రోగి సమాచారం ఇవ్వకండి.
+
+- **Command center** refreshes public signals and offers three draft missions based on recent runs. Approval creates a private draft. Read the linked source before sharing. The six-node chart opens workspaces and shows recent structural checks. Use the daily decision card to continue, change course or stop.
+- **Genesis** saves shortcuts and builds local HTML utilities. Try “new tool project cost equals hours times rate plus fees”. Up to eight named variables support addition, subtraction, multiplication and division. A title alone selects a preset equation. Verify it before use. ZIP exports carry a repository-relative path. Download only public material into a shared repository.
+- **Shorts factory → MedVisual** creates six educational storyboard formats for six study tracks. Preview the animation in a browser. The pack includes a silent HTML player, shot list, captions, narration, policy warnings, sourcing checklist, platform copy and vertical Flow prompts. Actual footage, translated audio, external uploads and publisher review are separate. Use original or licensed media. The checks catch some common patterns and cannot guarantee accuracy, approval or earnings. The specific October 2026 NMC update remains unverified. Review [NMC notices](https://www.nmc.org.in/circulars-notices-nmc), [ethics](https://www.nmc.org.in/page/rules-regulations-rules-regulations-of-erstwhile-mci-code-of-medical-ethics-regulations-2002), [YouTube disclosure](https://support.google.com/youtube/answer/14328491) and [monetization](https://support.google.com/youtube/answer/1311392).
+- **Heart & ECG** models 34 teaching rhythms. A local Three.js bundle and Canvas fallback work without a CDN. The strip is a simulation. Screen pixels do not guarantee physical millimeter sizes.
+- **Tools** includes ten four-language calculators. Optional Puter.js User-Pays AI opens separately with a preset topic. It does not receive form entries, passwords or dictation. It may require login or use credits. Keep private and patient data out of all online services.
+- **Laptop** provides the [Windows voice pad](laptop_kit/README.md). Extract the kit and double-click START_VOICE_LAPTOP.bat. The loopback pad accepts approved local actions. Remote jobs have a fixed allowlist. Automatic publishing is off until the owner enables it. Never share session URLs, credentials or private records.
+- **Creator Studio** retains the [offline editing guide](creator_studio/README.md) and [editing rules](creator_studio/AGENTS.md).
 
 ### Edit a recording
 
@@ -36,7 +44,7 @@ Choose one of five tasks in Command center. Start with the synthetic dataset, fi
 
 Knowledge vault starts with 110 newly curated workflow guides from data/nodes_110_master.json and 15 original recall cards. Each guide lists an action and a possible deliverable. External commands require the named software and your own input files. The guides are searchable references, not shell execution privileges. Source links in core/sources.json open separately. The main-branch revision button reads public metadata only. No downloaded third-party code, model or safety bypass runs in this service.
 
-Public sources refresh on first Command center or Shorts visit, with a seven-second request budget and 30-minute process cache. Failed sources retain their last successful snapshot within the process. A first run without any network access can display zero. Public records live in DuckDB and only selected articles are added to the vault. Set MANAS_OFFLINE=1 to skip automatic fetching on startup. The published app runs app.py. The optional personal_app.py entry point refuses to open without MANAS_OWNER_PASSWORD. Use separate private hosting and a secret set by the owner. Never put that password in the repository.
+Public sources refresh on first Command center or Shorts visit, with a seven-second request budget and 30-minute process cache. Failed sources retain their last successful snapshot within the process. When feeds are unavailable, the app labels dated public archives or built-in references. Public records live in DuckDB and only selected articles are added to the vault. Set MANAS_OFFLINE=1 to skip automatic fetching on startup. The published app runs app.py. The optional personal_app.py entry point refuses to open without MANAS_OWNER_PASSWORD. Use separate private hosting and a secret set by the owner. Never put that password in the repository.
 
 ## Start locally
 
@@ -50,7 +58,7 @@ python cli.py doctor
 python -m streamlit run app.py --server.address 127.0.0.1
 ```
 
-On Windows PowerShell use `py -3.12 -m venv .venv` and replace the activation step with `.\.venv\Scripts\Activate.ps1`. Open http://localhost:8501. Try "mean 12 29 31" on the command screen. Stop the server with Ctrl+C before opening another database writer.
+On Windows PowerShell use `py -3.12 -m venv .venv` and replace the activation step with `.\.venv\Scripts\Activate.ps1`. Open http://localhost:8501. Try “six hats for a clinical study guide” on the command screen. Stop the server with Ctrl+C before opening another database writer.
 
 ## How work moves
 
@@ -70,7 +78,7 @@ flowchart TD
   J --> E
 ```
 
-Each host owns its data directory. A scheduled runner starts with an empty database. It commits only the daily Markdown. The cockpit reads committed Markdown on checkout and can refresh public feeds locally in Shorts factory. The hosted digest reports only that runner's KPIs. Use the same persistent local folder for meaningful sales totals. Never commit the databases, clinical files or Telegram credentials. Local runtime writes on Community Cloud and GitHub runners can disappear. Stop all writers and back up the entire data directory privately. DuckDB has one writer process per file. A long-polling bot and Streamlit should use different working directories or run at different times.
+Each host owns its data directory. A scheduled runner starts with an empty database. It commits the daily Markdown and outputs/daily_suggestions.html. The cockpit reads committed Markdown on checkout and can refresh public feeds locally in Shorts factory. The hosted digest reports only that runner's KPIs. Use the same persistent local folder for meaningful sales totals. Never commit the databases, clinical files or Telegram credentials. Local runtime writes on Community Cloud and GitHub runners can disappear. Stop all writers and back up the entire data directory privately. DuckDB has one writer process per file. A long-polling bot and Streamlit should use different working directories or run at different times.
 
 ## Four waves
 
@@ -104,23 +112,26 @@ The live autopilot can contact feeds, configured providers and Telegram. The off
 
 ### Optional settings
 
-Set environment variables or quoted top-level values in .streamlit/secrets.toml. Environment values win. For the cron job, add the values separately in GitHub Settings → Secrets and variables → Actions. Keep provider billing disabled and check current free limits. Keys may be billed on accounts with billing enabled.
+For private use, set MANAS_OWNER_PASSWORD and optional provider credentials in environment variables, an untracked local .env or quoted top-level values in .streamlit/secrets.toml. Environment values win. For the cron job, add the values separately in GitHub Settings → Secrets and variables → Actions. Keep provider billing disabled and check current free limits. Keys may be billed on accounts with billing enabled.
 
 | Setting | Use |
 | --- | --- |
-| GEMINI_API_KEY | First route, Gemini 2.5 Flash REST |
-| GROQ_API_KEY | Second route, Llama 3.3 70B Versatile |
+| GEMINI_API_KEYS | Comma-separated Gemini 2.5 Flash keys. A single GEMINI_API_KEY also works. |
+| GROQ_API_KEYS | Comma-separated Groq keys for Llama 3.3 70B Versatile, Whisper large v3 and turbo. GROQ_API_KEY is also supported. |
 | OPENROUTER_API_KEY | Third route, Llama 3.3 70B Instruct free variant |
-| OLLAMA_BASE_URL | Local option, set http://127.0.0.1:11434 with llama3.2 installed. Omit to skip. |
+| CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN | Workers AI. Override the model with CLOUDFLARE_MODEL. |
+| SAMBANOVA_API_KEY | SambaNova chat. Set SAMBANOVA_MODEL for your current catalog. |
+| NVIDIA_NIM_API_KEY or NVIDIA_API_KEY | NVIDIA NIM chat. Override NVIDIA_NIM_MODEL if needed. |
+| OLLAMA_ENABLED | Set to 1 for local http://127.0.0.1:11434 or provide a loopback OLLAMA_BASE_URL. OLLAMA_MODEL defaults to llama3.2. |
 | TELEGRAM_BOT_TOKEN | BotFather token for a private bot |
 | TELEGRAM_CHAT_ID | Numeric private chat ID as a string. Start the bot in Telegram before sending. |
 | RSS_URL | Optional environment or Actions variable for a trusted RSS or YouTube Atom feed |
 
-The router skips unconfigured providers. HTTP 429 switches immediately. Network and server errors have two retries, then the provider cools down for 60 seconds. Outputs are validated with Pydantic. Custom schemas should supply a valid fallback instance as the third argument to generate_structured. Local synthesis extracts relevant text and suggests checks. It cannot invent missing evidence. A configured external route can receive retrieved passages and the objective. Use keyless mode for private material.
+The router skips unconfigured providers. HTTP 429 switches immediately. Timeouts advance to another configured route when available. Transient errors have bounded retries. An unavailable route cools down for 60 seconds. Quota Shield measures routes and cannot see provider balances. Only enable provider credentials within a confirmed allowance. Hosted quotas, model catalogs, hardware load and third-party pricing vary. The offline path uses retrieval, templates and local calculations. Outputs are validated with Pydantic. Custom schemas should supply a valid fallback instance as the third argument to generate_structured. Local synthesis extracts relevant text and suggests checks. It cannot invent missing evidence. A configured external route can receive retrieved passages and the objective. Use keyless mode for private material.
 
 ### Morning automation and Telegram
 
-In Actions run **Daily MANAS-CIEL** manually once. Allow the workflow to write contents to the selected branch. Protected branches may reject the push. The schedule requests 06:00 IST daily. GitHub may delay or disable scheduled work. Check logs, billing limits and the date of the latest outputs/daily file. CI compiles and tests each push and pull request. The cron job only sends the HTML digest when both Telegram settings exist. The listener is a separate foreground process. It accepts /ask, /hook, /abg and /sales from the configured private chat. Use /sales INR_amount INR_per_USD for a direct online receipt and Telegram update IDs deduplicate repeats. Keep health information out of chat.
+In Actions run **Genesis daily missions · 06:00 IST** manually once. Allow the workflow to write contents to the selected branch. Protected branches may reject the push. The schedule requests 06:00 IST daily. GitHub may delay or disable scheduled work. Check logs, billing limits and the date of the latest outputs/daily file. CI compiles and tests each push and pull request. The cron job only sends the HTML digest when both Telegram settings exist. The listener is a separate foreground process. It accepts /ask, /hook, /abg and /sales from the configured private chat. Use /sales INR_amount INR_per_USD for a direct online receipt and Telegram update IDs deduplicate repeats. Keep health information out of chat.
 
 For video assembly, extract the production pack, add broll.mp4 and a timed voice.wav recording, and run `bash assemble.sh`. FFmpeg needs libass, libx264 and fonts for the selected script. Each beat lasts four seconds. Speech duration is an estimate at 150 words/minute. The package prepares directions and captions. It requires footage and narration from you.
 
@@ -132,7 +143,7 @@ For video assembly, extract the production pack, add broll.mp4 and a timed voice
 - The lab targets independent observations, with complete-case analysis, Shapiro screening and Levene diagnostics. Review units, codes, group sizes, outliers, linearity, sampling design and multiplicity. Numeric group codes need meaningful category labels. Mixed units must be standardized first. Paired, longitudinal and clustered studies require a different analysis. Confidence intervals are labeled by estimand. The Word output is an exploratory draft for statistical review. Retrieved PubMed records are reading suggestions.
 - ABG and infusion arithmetic are educational cross-checks only. Never use the output for bedside dosing, diagnosis or pump programming. Check units and seek qualified clinical verification. The deadline calculator assumes valid cheque presentation, proper notice and service, unpaid debt and ordinary calendar rules. It excludes court closures, disputes about service, condonation and local exceptions. Confirm every deadline with counsel.
 - Manifest review accepts decoded XML. The secret scan reports only line numbers. Review false positives and omissions. CVSS v3.1 is calculated from a supplied vector. This is limited local static review of your own files.
-- Run `python -m compileall -q core agents pipelines bot tests app.py cli.py` and `pytest -v` after upgrades. Recheck provider model availability, API limits and dependency updates periodically. A permanent free hosted service cannot be guaranteed.
+- For development, install the test extra from pyproject.toml and use local Chromium and Node. Run `python -m pipelines.build_public`, `python -m compileall -q core agents pipelines bot laptop_kit creator_studio tests app.py cli.py` and `pytest -v` after upgrades. Recheck provider model availability, API limits and dependency updates periodically. A permanent free hosted service cannot be guaranteed.
 
 ## Reference material
 
