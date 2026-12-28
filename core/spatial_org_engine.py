@@ -1,11 +1,11 @@
-"""Interactive routing and an auditable structural critic. Scores do not assert factual accuracy."""
+"""Interactive routing and a topic and structure check. Scores do not assert factual accuracy."""
 
 import hashlib
 import json
 import time
 from pathlib import Path
 from core.execution import Run, ROLES
-from core.voice_command_brain import CARDS, research
+from core.voice_command_brain import CARDS, research, relevance_grade
 
 import plotly.graph_objects as go
 
@@ -29,7 +29,7 @@ DESTINATIONS = (
 )
 
 
-def evaluate(content):
+def evaluate(content, request):
     tests = [
         (40, len(content.strip()) >= 60, "Expand the draft to a usable length."),
         (20, len(content.splitlines()) >= 2, "Separate the result and next step."),
@@ -47,16 +47,21 @@ def evaluate(content):
             "Provide a complete sentence or labeled result.",
         ),
     ]
-    return sum(weight for weight, ok, _ in tests if ok), [
-        label for _, ok, label in tests if not ok
-    ]
+    score = sum(weight for weight, ok, _ in tests if ok)
+    feedback = [label for _, ok, label in tests if not ok]
+    score = relevance_grade(request, content, score)
+    if score <= 20:
+        feedback.append(
+            "No clear match. Address the requested topic directly or supply a source."
+        )
+    return score, feedback
 
 
 def record(o, cmd, score, attempts, start):
     trace = [
         NODES[cmd.specialist],
         cmd.action,
-        f"Structure {score}/100",
+        f"Topic and format {score}/100",
         f"{attempts} attempt(s)",
     ]
     o.lake.add(
@@ -91,13 +96,15 @@ async def execute(o, cmd: Command):
             with run.step(4, "Normalize draft and check template") as step:
                 result = answer.replace("\r\n", "\n").strip()
                 step.check(result and "{topic}" not in result)
-            with run.step(5, "Run structural checks") as step:
-                score, feedback = evaluate(result)
-                step.label = f"Structure {score}/100 · {len(feedback)} review notes"
+            with run.step(5, "Check topic and format") as step:
+                score, feedback = evaluate(result, cmd.topic)
+                step.label = (
+                    f"Topic and format {score}/100 · {len(feedback)} review notes"
+                )
                 step.check(score >= 80)
             if score > best[0]:
                 best = score, result
-            if score >= 80:
+            if score >= 80 or (score <= 20 and o.router.providers()):
                 break
         with run.step(6, "Review best draft") as step:
             step.check(

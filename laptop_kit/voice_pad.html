@@ -23,18 +23,50 @@ summary{cursor:pointer;font-weight:650;padding:12px 0;color:var(--mint)}
 #status.error{color:#ffb1b1}#task{word-break:break-word}#worker{margin:14px 0}
 [hidden]{display:none!important}.wide{grid-column:1/-1}.quiet{font-size:.84rem;color:var(--pale);background:transparent}
 @media(max-width:350px){body{padding:10px}button{font-size:.87rem}header small{font-size:.7rem}}
+body{background:#0b1320}nav{margin-bottom:9px}button.main{color:#062c27}
+select,input[type=password]{border-radius:9px;background:#132434;color:#e4f2ff;border:1px solid #395065;font:inherit;min-height:40px;min-width:0;width:auto;padding:6px}
+.mic-row select{flex:2}#fallback{margin-top:10px}#record,#execute{flex:3;color:var(--mint);background:#13302f;border-color:#326d5e;font-size:14px}#execute{width:100%}
+#listening{margin:6px 0}#cancel{color:#ffad9d}#level{width:100%;height:9px;accent-color:var(--mint);display:block;margin-top:9px}
+#groq{border-top:0;margin:0;padding:0}#groq summary{font-size:13px;padding:8px 0;color:var(--pale)}#target{margin:2px 0;color:#c9d9eb}
+#secret{flex:2}header{margin-bottom:10px}#status{font-size:.88rem}#task{min-height:64px}
+button.main[aria-pressed=true]{background:#ffd396;color:#432100}button.main:hover{color:#06372c}
+@media(max-width:420px){#fallback{flex-wrap:wrap}#record{min-width:100%}button{font-size:14px}#groq .row{flex-wrap:wrap}#secret{flex:1 0 100%}}
 </style></head><body>
-<header><div><h1><span>◉</span> MANAS / VOICE</h1><small>Owner Local Mode · 127.0.0.1</small></div><button id="stop" class="quiet">Stop kit</button></header>
+<header><div><h1><span>◉</span> MANAS / VOICE</h1><small>Windows · localhost:8765</small></div><button id="stop" class="quiet">Stop kit</button></header>
 <nav><button id="dictate" aria-pressed="true">Dictate Anywhere</button><button id="actions" aria-pressed="false">Autonomous Action</button></nav>
-<div class="grid"><button id="te" class="main">🎤 తెలుగు</button><button id="en" class="main">🎤 English</button></div>
-<textarea id="task" rows="2" aria-label="Voice transcript" placeholder="Click a document, then speak here."></textarea>
+<div class="grid"><button id="te" class="main" lang="te">తెలుగు మాట్లాడండి</button><button id="en" class="main">Speak English</button></div>
+<div class="row mic-row">
+  <select aria-label="Microphone input" id="device"><option value="">Default microphone</option></select>
+  <button id="test">Test Mic</button>
+</div>
+<progress id="level" max="100" value="0" aria-label="Live microphone level"></progress>
 <p id="status" role="status" aria-live="polite">Connecting…</p>
+<div class="row" id="listening" hidden><button id="finish">Finish</button><button id="cancel">Cancel</button></div>
+<textarea id="task" rows="2" aria-label="Voice transcript" placeholder="Click a document, then speak here."></textarea>
+<div class="row" id="fallback">
+ <select id="record-lang" aria-label="Recording language"><option value="en">English</option><option value="te">తెలుగు</option></select>
+ <button id="record">Record Audio → Groq Free Whisper</button>
+</div>
+<details id="groq"><summary id="key-label">Add Groq key for recordings</summary>
+<p class="note">Recording sends up to 30 seconds to Groq on Finish or timeout. Cancel discards it. Free limits vary. Browser speech may use its own service and system input. Test Mic is local.</p>
+<div class="row"><input type="password" placeholder="Groq API key" aria-label="Groq API key" id="secret" maxlength="512" autocomplete="off"><button id="use-key">Use key</button><button id="forget">Forget</button></div>
+</details>
+<p class="note" id="target">Select a document to begin.</p>
 <div id="dictation">
 <div class="grid"><button data-run="paste" id="paste">Paste to document</button><button data-run="copy">Copy text</button></div>
 <label class="check"><input id="instant" type="checkbox">Paste automatically after each dictation</label>
-<p class="note" id="target">Select a document to begin.</p>
+
 </div>
 <div id="deck" hidden>
+<button id="execute" class="main">Run reviewed command</button>
+<label class="check"><input id="repeat" type="checkbox">Hands-free until “stop listening” or Cancel</label>
+<p class="note">Try “open Chrome”, “scroll down”, “click Search” or “గ్రిడ్ చూపించు” then “click 6”. Enter can send a message. Watch the target above.</p>
+<div class="grid">
+<button data-command="open chrome">Chrome</button><button data-command="open edge">Edge</button>
+<button data-command="open explorer">Explorer</button><button data-command="open youtube">YouTube</button>
+<button data-command="open chatgpt">ChatGPT</button><button data-command="show grid">Show grid</button>
+<button data-command="hide grid">Hide grid</button><button data-command="switch tab">Switch tab</button>
+</div>
 <p class="note">Say “open tools”, “నోట్‌ప్యాడ్ తెరువు” or “make lead page” followed by a topic. For a draft, you can also dictate a topic and tap its button.</p>
 <div id="tiles" class="grid">
 <button data-run="notepad">Notepad</button><button data-run="calculator">Calculator</button>
@@ -77,8 +109,8 @@ summary{cursor:pointer;font-weight:650;padding:12px 0;color:var(--mint)}
 <script nonce="__NONCE__">
 'use strict';
 const by=id=>document.getElementById(id), task=by('task');
-const token=location.hash.slice(1)||sessionStorage.getItem('session');
-if(token)sessionStorage.setItem('session',token);
+let token=location.hash.slice(1);
+try{token=token||sessionStorage.getItem('session');if(token)sessionStorage.setItem('session',token)}catch{}
 history.replaceState(null,'',location.pathname);
 let mode='dictate', target=null, lang='en-IN', mic=null, busy=false, stopped=false, profiles=false;
 const print=(note,error=false)=>{by('status').className=error?'error':'';by('status').textContent=note};
@@ -112,71 +144,227 @@ async function status(){
  try{
   const s=await api('status','',null);
   if(stopped)return;
+  haveKey=s.groq;
+  by('key-label').textContent=haveKey?'Groq key set · manage or forget':'Add Groq key for recordings';
   target=s.target;by('worker').textContent='Worker · '+s.worker;
   by('target').textContent=target?'Previous window · '+target[2]:'Click inside Word, Notepad or a browser, then return here.';
   by('paste').disabled=!target;
   if(!busy)by('auto').checked=s.auto;
-  if(!profiles){createProfiles(s.profiles);profiles=true;print(s.windows?'Ready · మాట్లాడండి':'Desktop actions need Windows.')}
+  if(!profiles){createProfiles(s.profiles);profiles=true;if(!mic&&!busy)print(s.windows?'Ready · మాట్లాడండి':'Desktop actions need Windows.')}
  }catch(e){if(!stopped)print(token?'No connection. Reopen the launcher.':e.message,true)}
 }
 async function run(action,text=task.value,windowId=target){
- if(busy||stopped)return false;
+ if((busy&&action!=='stop')||stopped)return false;
  busy=true;print('Working…');
  try{
   const result=await api(action,text,windowId);
-  if(action==='stop'){stopped=true;if(mic)mic.abort()}
+  if(action==='stop'){stopped=true;cancelMic()}
   print(result);return true;
  }catch(e){print(e.message,true);return false}
  finally{busy=false;if(!stopped)status()}
 }
 function setMode(value){
- if(mic)mic.abort();mode=value;
+ cancelMic();mode=value;
  for(const item of ['dictate','actions'])by(item).setAttribute('aria-pressed',String(item===mode));
  by('dictation').hidden=mode!=='dictate';by('deck').hidden=mode!=='actions';
  task.placeholder=mode==='dictate'?'Click a document, then speak here.':'Say a command or a topic…';
  print(mode==='dictate'?'Ready for dictation':'Ready for commands');
 }
 const aliases={
- notepad:['open notepad','notepad','నోట్‌ప్యాడ్ తెరువు','నోట్ ప్యాడ్ తెరువు'],
- calculator:['open calculator','calculator','కాలిక్యులేటర్ తెరువు'],
  tools:['open tools','టూల్స్ తెరువు'],hub:['open hub','హబ్ తెరువు'],
  ecg:['open ecg','open e c g','ఈసీజీ తెరువు'],whatsapp:['open whatsapp','వాట్సాప్ తెరువు'],
  inbox:['open inbox','ఇన్‌బాక్స్ తెరువు'],clean:['clean csv','clean files','ఫైల్స్ క్లీన్ చెయ్యి'],
  private:['private files','ప్రైవేట్ ఫైల్స్'],outputs:['open outputs','అవుట్‌పుట్స్ తెరువు'],
  brief:['daily brief','రోజు నివేదిక'],pull:['git pull','గిట్ పుల్'],
- up:['scroll up','పైకి'],down:['scroll down','కిందకి'],macro:['run macro','మాక్రో నడుపు']
+ macro:['run macro','మాక్రో నడుపు']
 };
 function command(text,windowId){
  const word=text.toLowerCase().trim().replace(/[.?!।]+$/u,'');
+ if(/^(?:hello|are you listening|can you hear me|హలో|వింటున్నావా(?: హలో ఆర్ యు లి[జస]నింగ్)?)[.?!]*$/iu.test(word))return print('మీ సందేశం అందింది. I received your message. Try “open Notepad”.');
  for(const [key,words] of Object.entries(aliases))if(words.includes(word)){
   if(key==='macro')return play();
   return run(key,text,windowId);
  }
  const match=text.match(/^(make lead page|lead page|లీడ్ పేజీ|make shorts|shorts|షార్ట్స్)\s+(.+)/iu);
  if(match){task.value=match[2];return run(/lead|లీడ్/i.test(match[1])?'lead':'shorts',match[2])}
- print('Topic saved. Tap a draft button or speak another command.');
+ return run('desktop',text,windowId);
 }
-async function speak(locale){
- if(mic){mic.stop();return}
+let haveKey=false, restart=null, repeat=false;
+function resetMic(){
+ const old=mic;
+ if(!old)return;
+ mic=null;
+ clearTimeout(old.timer);clearInterval(old.meter);
+ if(old.speech){old.speech.onend=old.speech.onresult=old.speech.onerror=null;old.speech.abort()}
+ if(old.recorder && old.recorder.state!=='inactive'){old.recorder.onstop=null;old.recorder.stop()}
+ old.stream?.getTracks().forEach(t=>t.stop());
+ old.ctx?.close().catch(()=>{});
+ by('cancel').hidden=false;by('level').value=0;by('listening').hidden=!repeat;
+ by('test').textContent='Test Mic';by('record').textContent='Record Audio → Groq Free Whisper';
+ for(const name of ['te','en','test','record'])by(name).setAttribute('aria-pressed','false');
+}
+function cancelMic(){
+ repeat=false;clearTimeout(restart);resetMic();by('listening').hidden=true;by('repeat').checked=false;
+}
+const failures={
+ 'no-speech':'No speech heard. Check Test Mic, choose a microphone or record with Whisper.',
+ 'not-allowed':'Microphone blocked. Allow it for localhost in browser and Windows privacy settings.',
+ 'service-not-allowed':'Browser recognition is blocked. Try Whisper.',
+ 'audio-capture':'No audio input available. Check Windows sound settings and choose a microphone.',
+ 'network':'Speech service unavailable. Check your connection or use Whisper.',
+ 'language-not-supported':'Language unavailable in browser speech. Choose the language and try Whisper.',
+ NotAllowedError:'Allow microphone access for localhost and in Windows privacy settings.',
+ NotFoundError:'No microphone found. Connect one and try Test Mic.',
+ NotReadableError:'Microphone busy or disabled. Close other audio apps and try again.',
+ OverconstrainedError:'Input disconnected. Select a different microphone.'
+};
+async function listDevices(){
+ if(!navigator.mediaDevices?.enumerateDevices)return;
+ const devices=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId);
+ const select=by('device'),old=select.value;
+ select.replaceChildren(new Option('Default microphone',''));
+ devices.forEach((d,i)=>select.add(new Option(d.label||'Microphone '+(i+1),d.deviceId)));
+ if(devices.some(d=>d.deviceId===old))select.value=old;
+}
+function deadline(m,ms,fn){
+ clearTimeout(m.timer);m.timer=setTimeout(()=>{if(mic===m)fn()},ms);
+}
+async function input(m){
+ if(!navigator.mediaDevices?.getUserMedia)throw Error('Reopen the launcher in Chrome or Edge for microphone access.');
+ const id=by('device').value;
+ const stream=await navigator.mediaDevices.getUserMedia(id?{audio:{deviceId:{exact:id}}}:{ audio: true });
+ if(mic!==m){stream.getTracks().forEach(t=>t.stop());return}
+ m.stream=stream;listDevices().catch(()=>{});
+ const ctx=m.ctx=new AudioContext(),source=ctx.createMediaStreamSource(stream),meter=ctx.createAnalyser();
+ meter.fftSize=1024;source.connect(meter);await ctx.resume();
+ if(mic!==m)return;
+ const values=new Float32Array(meter.fftSize);
+ m.peak=0;
+ m.meter=setInterval(()=>{
+   meter.getFloatTimeDomainData(values);
+   const rms=Math.sqrt(values.reduce((sum,v)=>sum+v*v,0)/values.length);
+   const level=Math.min(100,Math.round(rms*500));
+   m.peak=Math.max(m.peak,level);by('level').value=level;
+ },60);
+ stream.getAudioTracks()[0].onended=()=>{if(mic===m){cancelMic();print('Microphone disconnected. Select an input and retry.',true)}};
+ return stream;
+}
+function fail(m,reason){
+ if(mic!==m)return;
+ const message=failures[reason]||reason||'Microphone stopped. Try again.';
+ resetMic();
+ if(reason==='no-speech' && m.kind==='speech' && !m.retry){
+    print('No speech heard. Retrying once…');
+    by('listening').hidden=false;by('finish').disabled=true;restart=setTimeout(()=>{if(!mic&&!busy&&!stopped)startMic('speech',m.lang,true,m.windowId)},650);
+    return;
+ }
+ cancelMic();print(message,true);
+}
+async function captured(m,text,manual=false){
+ if(mic!==m)return;
+ const heard=text.trim();
+ if(!heard)return fail(m,'no-speech');
+ resetMic();task.value=heard;
+ if(manual){cancelMic();print('Whisper transcript ready. Review it before you paste or run.');return}
+ if(m.mode==='actions' && /^(stop listening|stop|ఆపు|వినడం ఆపు)[.?!।]*$/iu.test(heard)){
+    cancelMic();print('Listening stopped.');return
+ }
+ print('Captured · '+m.lang);
+ if(m.mode==='actions')await command(heard,m.windowId);
+ else if(by('instant').checked)await run('paste',heard,m.windowId);
+ if(repeat&&!busy&&!stopped){by('finish').disabled=true;restart=setTimeout(()=>startMic('speech',m.lang),850)}
+}
+async function upload(m,chunks){
+ if(mic!==m)return;
+ m.stream.getTracks().forEach(t=>t.stop());
+ by('cancel').hidden=true;
+ if(m.peak<1)return fail(m,'No microphone signal. Check Test Mic and choose an input.');
+ print('Transcribing with Groq…');by('finish').disabled=true;
+ deadline(m,40000,()=>fail(m,'Whisper timed out. Try again.'));
+ try{
+   const res=await fetch('/whisper',{method:'POST',headers:{'Content-Type':'audio/webm','X-Owner-Key':token,'X-Language':m.lang.slice(0,2)},body:new Blob(chunks,{type:'audio/webm'})});
+   const data=await res.json();
+   if(!res.ok)throw Error(data.error);
+   await captured(m,data.result,true);
+ }catch(e){fail(m,e.message)}
+}
+function finish(){
+ const m=mic;if(!m)return;
+ if(m.kind==='test'){
+    const signal=m.peak>0;resetMic();print(signal?'Audio detected. Choose English or తెలుగు.':'No signal. Change the input or check Windows microphone access.',!signal);
+ }else if(m.recorder?.state==='recording'){
+    clearTimeout(m.timer);m.recorder.stop();by('finish').disabled=true;
+ }else if(m.speech){
+    m.speech.stop();deadline(m,2500,()=>fail(m,'Speech finished without a transcript. Try again.'));
+ }else{cancelMic();print('Cancelled.')}
+}
+async function startMic(kind,locale,retry=false,expected){
  if(stopped||busy)return;
- const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!Recognition){print('Speech unavailable in this browser. Use Edge or Chrome.',true);return}
- lang=locale;const recognition=new Recognition(), originalMode=mode;
- const windowId=(await api('status','',null)).target;
- if(mode!==originalMode||mic||stopped)return;
- mic=recognition;recognition.lang=locale;recognition.interimResults=false;recognition.maxAlternatives=1;
- recognition.onresult=event=>{
-  if(mode!==originalMode||stopped)return;
-  task.value=event.results[0][0].transcript;print('Captured · '+locale);
-  if(mode==='actions')command(task.value,windowId);
-  else if(by('instant').checked)run('paste',task.value,windowId);
- };
- recognition.onerror=event=>print('Speech · '+event.error+' · Check microphone access.',true);
- recognition.onend=()=>{mic=null};
- try{print('Listening… tap the microphone to stop.');recognition.start()}
- catch(e){mic=null;print(e.message,true)}
+ clearTimeout(restart);
+ if(mic?.kind===kind){if(!by('finish').disabled)finish();return}
+ resetMic();
+ if(kind==='record'&&!haveKey){by('groq').open=true;by('secret').focus();print('Add your Groq key in this pad first.',true);return}
+ repeat=mode==='actions'&&kind==='speech'&&by('repeat').checked;
+ lang=locale;by('record-lang').value=locale.slice(0,2);
+ if(window.speechSynthesis)speechSynthesis.cancel();
+ const m=mic={kind,lang,mode,retry};
+ by('listening').hidden=false;by('finish').disabled=false;
+ print('Preparing microphone…');deadline(m,18000,()=>fail(m,'Microphone timed out. Check permissions and retry.'));
+ try{
+   if(kind==='speech'){
+     m.windowId=expected===undefined?(await api('status','',null)).target:expected;
+     if(mic!==m)return;
+   }
+   const stream=await input(m);if(mic!==m)return;
+   if(kind==='test'){
+     print('Speak now. Watch the level for 8 seconds.');by('test').textContent='Stop test';deadline(m,8000,finish);return;
+   }
+   if(kind==='record'){
+     if(!window.MediaRecorder||!MediaRecorder.isTypeSupported('audio/webm'))throw Error('Use Chrome or Edge to record WebM.');
+     const chunks=[],rec=m.recorder=new MediaRecorder(stream,{mimeType:'audio/webm',audioBitsPerSecond:64000});
+     rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+     rec.onerror=()=>fail(m,'Recording failed. Check the input and retry.');
+     rec.onstop=()=>upload(m,chunks);
+     rec.start();by('record').textContent='Finish & send to Groq';
+     print('Recording · Sends to Groq after 30s or Finish. Cancel to discard.');
+     deadline(m,30000,finish);return;
+   }
+   const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+   if(!Recognition)throw Error('Browser speech unavailable. Try recording with Whisper.');
+   const speech=m.speech=new Recognition();
+   speech.lang=locale;speech.continuous=false;speech.interimResults=true;
+   by(locale==='te-IN'?'te':'en').setAttribute('aria-pressed','true');
+   speech.onresult=e=>{
+     if(mic!==m)return;
+     const results=Array.from(e.results),text=results.map(r=>r[0].transcript).join(' ');
+     if(results.every(r=>r.isFinal!==false))captured(m,text);
+     else print('Listening · '+text);
+   };
+   speech.onerror=e=>fail(m,e.error);
+   speech.onend=()=>fail(m,'no-speech');
+   print(repeat?'Hands-free · Say “stop listening” to end.':'Listening… మాట్లాడండి');
+   deadline(m,20000,()=>fail(m,'no-speech'));
+   // Newer Chromium can recognize an audio track. Older browsers use the OS default.
+   speech.start(stream.getAudioTracks()[0]);
+ }catch(e){fail(m,failures[e.name]||e.message)}
 }
-for(const [id,locale] of [['te','te-IN'],['en','en-IN']])by(id).onclick=()=>speak(locale).catch(e=>print(e.message,true));
+by('device').onchange=()=>{cancelMic();startMic('test',lang)};
+navigator.mediaDevices?.addEventListener?.('devicechange',()=>listDevices().catch(()=>{}));
+listDevices().catch(()=>{});
+by('test').onclick=()=>startMic('test',lang);
+by('record').onclick=()=>startMic('record',by('record-lang').value+'-IN');
+by('finish').onclick=finish;
+by('cancel').onclick=()=>{cancelMic();print('Listening stopped.')};
+by('repeat').onchange=()=>{if(!by('repeat').checked){cancelMic();print('Hands-free stopped.')}};
+by('use-key').onclick=async()=>{
+ const key=by('secret').value.trim();by('secret').value='';
+ if(key&&await run('groq-key',key,null)){haveKey=true;by('groq').open=false}
+};
+by('forget').onclick=async()=>{by('secret').value='';if(await run('groq-key','',null))haveKey=false};
+by('execute').onclick=()=>{cancelMic();command(task.value,target)};
+window.addEventListener('pagehide',cancelMic);
+for(const [id,locale] of [['te','te-IN'],['en','en-IN']])by(id).onclick=()=>startMic('speech',locale);
+for(const button of document.querySelectorAll('[data-command]'))button.onclick=()=>{cancelMic();run('desktop',button.dataset.command,target)};
 for(const id of ['dictate','actions'])by(id).onclick=()=>setMode(id);
 for(const b of document.querySelectorAll('[data-run]'))b.onclick=()=>run(b.dataset.run);
 by('load').onclick=()=>by('file').click();
@@ -186,17 +374,17 @@ by('file').onchange=async event=>{
  if(file.size>16384)return print('Choose a settings file below 16 KiB.',true);
  await run('load-settings',await file.text(),null);
 };
-by('clear').onclick=()=>{task.value='';print('Cleared')};
+by('clear').onclick=()=>{cancelMic();task.value='';print('Cleared')};
 by('read').onclick=()=>{speechSynthesis.cancel();const voice=new SpeechSynthesisUtterance(task.value||by('status').textContent);
  voice.lang=lang;speechSynthesis.speak(voice)};
 by('auto').onchange=()=>run(by('auto').checked?'publish-on':'publish-off');
-by('stop').onclick=()=>run('stop');
+by('stop').onclick=()=>{cancelMic();run('stop')};
 const choices=['notepad','calculator','hub','tools','ecg','brief','inbox','outputs','up','down'];
 let sequence=[];
 try{sequence=JSON.parse(localStorage.getItem('sequence')||'[]').filter(a=>choices.includes(a)).slice(0,6)}catch{sequence=[]}
 function refresh(){
  by('sequence').textContent=sequence.join(' → ')||'No steps yet';
- localStorage.setItem('sequence',JSON.stringify(sequence));
+ try{localStorage.setItem('sequence',JSON.stringify(sequence))}catch{}
 }
 for(const action of choices){
  const b=document.createElement('button');

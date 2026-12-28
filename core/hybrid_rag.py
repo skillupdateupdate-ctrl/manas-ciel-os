@@ -275,7 +275,7 @@ class HybridRAG:
     def ranks(
         self, q: str, k: int = 60, domain: str | None = None
     ) -> list[tuple[Citation, int | None, int | None]]:
-        terms = re.findall(r"\w+", q)[:32]
+        terms = re.findall(r"[\wఀ-౿]+", q)[:32]
         if not terms or k < 1:
             return []
         with self.lock:

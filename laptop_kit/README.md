@@ -1,8 +1,20 @@
-# MANAS-CIEL 5 · Owner Local Mode
+# MANAS-CIEL · Windows voice pad
 
-**Windows 10/11** · Extract the entire ZIP into a private, writable folder. Double-click **START_VOICE_LAPTOP.bat**. The launcher looks for Python 3.10+, offers the Windows package manager if needed and creates a local .venv with no third-party wheels. Edge or Chrome opens a floating pad. Windows permissions, browser microphone consent and service sign-in remain under your control.
+**Windows 10/11** · Click **Stop kit** in any earlier pad first. Download the updated ZIP. **Extract All** is the most reliable method. Double-click **START_VOICE_LAPTOP.bat**. If Explorer runs the launcher from a temporary ZIP folder, it stages the kit in **Desktop → ManasVoiceKit**. Choose the original downloaded ZIP if prompted. Reopen the launcher there on later runs. A private Python environment is created using installed Python 3.10+ or Windows App Installer. Chrome or Edge opens the pad at **http://localhost:8765**. The Streamlit shortcut cannot control Windows.
+
+**Test Mic** measures your selected input for eight seconds without uploading it. Speak and check the moving level. A flat line means you should select a different input or check the Windows sound level and microphone privacy settings. For a blocked prompt, allow microphone access for localhost in your browser. Browser recognition retries silence once, then releases the microphone. Some versions always recognize the Windows default input.
+
+**Record Audio → Groq Free Whisper** needs a Groq key in this pad, separate from Streamlit. Click **Add Groq key for recordings** and **Use key**. The key stays in the running bridge until you forget it or stop the kit. Pick English or Telugu. **Finish** or the 30-second limit sends the recording to Groq. **Cancel** before submission discards it. Review the transcript before pasting or running a command. Free-tier limits and provider data policies apply.
 
 **తెలుగు** · ZIP మొత్తాన్ని ఒక ఫోల్డర్‌లోకి తీయండి. START_VOICE_LAPTOP.bat పై రెండుసార్లు క్లిక్ చేయండి. రాయాల్సిన చోట క్లిక్ చేసి వాయిస్ ప్యాడ్‌లో తెలుగు బటన్ నొక్కండి. మాటలు సరిచూసి **Paste to document** ఎంచుకోండి. ఆపడానికి **Stop kit** నొక్కండి.
+
+## Voice control
+
+Select **Autonomous Action**, choose a language and speak one command. For multiple commands, check **Hands-free** before starting. Say “stop listening” or click **Cancel** to finish. Browser services can stop when the pad loses focus. If that happens, bring it back and start again. Keep the selected window visible. Enter may send a message, and closing a tab may discard changes.
+
+- Say “open Chrome”, “open Edge”, “open Notepad”, “open Explorer”, “open YouTube” or “open ChatGPT”. Try “నోట్ ప్యాడ్ తెరువు” or “యూట్యూబ్ ఓపెన్ చేయి”.
+- Try “scroll down”, “scroll up”, “enter”, “back”, “switch tab”, “close tab”, “copy”, “paste” or “undo”. Telugu examples include “పైకి”, “కిందకి”, “వెనక్కి” and “కాపీ చెయ్యి”. These act in the selected application. Dictation paste uses the pad transcript instead.
+- “Click Save” looks for one visible, accessible element with that exact name. A short Windows PowerShell process performs the lookup. Use **Show grid** or “గ్రిడ్ చూపించు” if labels are inaccessible. Numbers run left to right in four rows across the selected window. Say “click 6” or “క్లిక్ ఆరు” to click the marked center of row two, column two. If the pad covers a target, move it aside and show the grid again. Say “hide grid” to cancel.
 
 ## Two mouse modes
 
@@ -15,7 +27,7 @@ Web Speech availability, Telugu support, internet access and usage limits vary b
 
 ## Daily work and the queue
 
-The bridge listens only on 127.0.0.1:8765. Actions require the launched session token and exact loopback origin. Do not share the pad URL or session file. Use a private Windows account. Closing the pad keeps the worker running until **Stop kit**, sign-out or shutdown. Double-click the launcher to reopen it. **INSTALL_AUTOSTART_OPTIONAL.bat** adds a shortcut for the current Windows user. **REMOVE_AUTOSTART.bat** removes that shortcut.
+The bridge listens only on http://localhost:8765. Actions require the launched session token and exact loopback origin. Do not share the pad URL or session file. Use a private Windows account. Closing the pad keeps the worker running until **Stop kit**, sign-out or shutdown. Double-click the launcher to reopen it. **INSTALL_AUTOSTART_OPTIONAL.bat** adds a shortcut for the current Windows user. **REMOVE_AUTOSTART.bat** removes that shortcut.
 
 The worker checks the public main branch’s commands/queue.json every three minutes while awake. It accepts at most 100 entries per poll with unique IDs and only the actions below. Recent IDs and the Telegram offset persist between starts. Network failures retry automatically. Daily suggestions use a rotating local topic, including offline. Open **Outputs** to see daily_suggestions.html. All owner data lives in the Windows Local AppData folder under ManasCielOwner.
 

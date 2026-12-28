@@ -44,12 +44,14 @@ def test_app() -> None:
     import app
 
     at = AppTest.from_file(str(Path(app.__file__)), default_timeout=20).run()
+    at.button(key="open_Command center").click().run()
     assert not at.exception and not at.error
     at.text_area[0].set_value("mean 1 2")
     next(b for b in at.button if b.label == "Show answer").click().run()
     assert any("mean=1.5" in t.value for t in at.text) and not at.error
-    for view in at.sidebar.radio[0].options[1:]:
-        at.sidebar.radio[0].set_value(view).run()
+    for view in ("Voice shortcuts", *app.LABS, *app.STUDY, "Laptop", *app.ADVANCED):
+        at.session_state.workspace = view
+        at.run()
         assert not at.exception and not at.error
         if view == "Thesis lab":
             next(

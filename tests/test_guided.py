@@ -65,6 +65,7 @@ def test_real_presets() -> None:
     import app
 
     at = AppTest.from_file(app.__file__, default_timeout=30).run()
+    at.button(key="open_Command center").click().run()
     assert at.selectbox[0].options == PRESETS
     next(b for b in at.button if b.label == "Audit dataset").click().run()
     assert len(at.get("download_button")) >= 3 and not at.error
@@ -82,7 +83,8 @@ def test_real_presets() -> None:
             )
         if option == PRESETS[2]:
             assert len(at.get("download_button")) >= 2
-    at.sidebar.radio[0].set_value("Knowledge vault").run()
+    at.session_state.workspace = "Knowledge vault"
+    at.run()
     assert not at.error
     at.selectbox[0].select("Cloud infrastructure").run()
     assert not at.exception and len(at.dataframe[0].value) == 10

@@ -104,7 +104,8 @@ def test_calendar() -> None:
 def test_live_controls() -> None:
     at = AppTest.from_file(app.__file__, default_timeout=40).run()
     assert not at.error
-    at.sidebar.radio[0].set_value("Knowledge vault").run()
+    at.session_state.workspace = "Knowledge vault"
+    at.run()
     at.text_input[0].set_value("018").run()
     next(b for b in at.button if b.label == "Build a guided draft").click().run()
     assert any("FFmpeg" in code.value for code in at.code)

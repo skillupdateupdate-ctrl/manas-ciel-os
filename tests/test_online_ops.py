@@ -77,7 +77,7 @@ def test_service_screen() -> None:
     import app
 
     page = AppTest.from_file(str(Path(app.__file__)), default_timeout=30).run()
-    page.sidebar.radio[0].set_value("Online services & ops").run()
+    page.button(key="open_Online services & ops").click().run()
     for field in page.text_input:
         if field.label in ("Client or prospect", "Unique receipt ID", "Reference"):
             field.set_value("demo")
@@ -93,7 +93,7 @@ def test_service_screen() -> None:
     assert not page.error and page.success and page.dataframe
     assert page.dataframe[0].value.iloc[0]["Client"] == "demo"
     fresh = AppTest.from_file(str(Path(app.__file__)), default_timeout=30).run()
-    fresh.sidebar.radio[0].set_value("Online services & ops").run()
+    fresh.button(key="open_Online services & ops").click().run()
     assert not fresh.dataframe
 
 
@@ -105,7 +105,8 @@ def test_owner_gate(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("MANAS_OWNER_PASSWORD", "test-only")
     page = AppTest.from_file(str(Path(app.__file__)), default_timeout=30).run()
     assert not page.metric
-    page.sidebar.text_input[0].set_value("test-only").run()
+    page.text_input[0].set_value("test-only").run()
+    page.button(key="open_Command center").click().run()
     assert len(page.metric) == 5
 
 

@@ -16,6 +16,7 @@ GOAL = "In this data important events and results analysis , write a full articl
 
 def test_reading_screen() -> None:
     at = AppTest.from_file(app.__file__, default_timeout=30).run()
+    at.button(key="open_Command center").click().run()
     at.selectbox[0].select(PRESETS[1]).run()
 
     def press(label: str) -> None:

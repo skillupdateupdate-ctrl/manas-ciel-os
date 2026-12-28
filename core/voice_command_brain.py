@@ -134,7 +134,7 @@ class Command:
     @property
     def specialist(self):
         d = CARDS.get(self.action, {}).get("deck")
-        if d == "MBBS Clinical" or self.view in ("Thesis lab","X-ray lab","NEET PG"):
+        if d == "MBBS Clinical" or self.view in ("Thesis lab", "X-ray lab", "NEET PG"):
             return 1
         if d == "Viral/Shorts" or self.view in (
             "Shorts factory",
@@ -148,14 +148,135 @@ class Command:
             or self.view == "Micro tools"
         ):
             return 3
-        if (
-            d in ("Outreach/Email", "Work/Proposals", "Role-Play/Negotiation")
-            or self.view in ("Online services & ops", "Sales desk")
-        ):
+        if d in (
+            "Outreach/Email",
+            "Work/Proposals",
+            "Role-Play/Negotiation",
+        ) or self.view in ("Online services & ops", "Sales desk"):
             return 4
         if self.view == "Genesis" or d == "Growth/Systems":
             return 5
         return 0
+
+
+def conversation_reply(text: str, offline: bool = True) -> str | None:
+    """Answer a connection check without retrieval, provider calls or a made-up grade."""
+    word = re.sub(r"[,?!.…।]+", " ", norm(text).casefold())
+    word = " ".join(word.split())
+    telugu = bool(re.search("[ఀ-౿]", word))
+    greeting = r"(?:hi|hey|hello|హలో|హల్లో|హాయ్|నమస్కారం)"
+    check = (
+        r"(?:are you (?:there|listening|online)|can you hear me|do you hear me|"
+        r"is (?:the |my )?mic(?:rophone)? working|mic test|testing|"
+        r"(?:నా మాటలు? |నేను చెప్పేది )?(?:వింటున్నావా|వినిపిస్తుందా|వినబడుతుందా|వినిపిస్తున్నాయా)|"
+        r"ఆర్ యు (?:లిజనింగ్|లిసనింగ్|లిజినింగ్)|vintunnava|vinipistunda)"
+    )
+    if re.fullmatch(rf"(?:{greeting}|{check})(?: (?:{greeting}|{check}))*", word):
+        reply = (
+            "నమస్కారం! మీ సందేశం అందింది. ఏం చేయాలి?\nI received your message. What would you like to do?"
+            if telugu
+            else "Hello! I received your message. What would you like to do?"
+        )
+    elif word in {
+        "can we speak in telugu",
+        "do you speak telugu",
+        "తెలుగులో మాట్లాడగలవా",
+        "తెలుగులో మాట్లాడు",
+    }:
+        reply = "అవును, తెలుగులో మాట్లాడవచ్చు. ఏం చేయాలి?\nYou can use Telugu or English."
+    elif word in {"what can you do", "help", "సహాయం", "ఏం చేయగలవు"}:
+        reply = "Try “ECG”, “Six hats for my project” or “షార్ట్ కట్స్”."
+    else:
+        return None
+    if offline:
+        reply += "\nOffline · No AI key configured. Local shortcuts work."
+        if telugu:
+            reply += " ఆఫ్‌లైన్‌లో స్థానిక షార్ట్‌కట్‌లు వాడవచ్చు."
+    return reply
+
+
+# Match whole Telugu words (including dependent vowels) and English terms.
+# Only established equivalents share an intent. Never score echoed keyword metadata.
+_CONCEPTS = {
+    "ecg": ("ఈసీజీ", "electrocardiogram", "ekg"),
+    "heart": ("గుండె", "హృదయం", "cardiac"),
+    "listen": ("listening", "hear", "వింటున్నావా", "వినిపిస్తుందా", "లిజనింగ్", "లిసనింగ్"),
+    "cough": ("దగ్గు", "coughing"),
+    "study": ("studying", "studies", "చదువు"),
+    "diabetes": ("మధుమేహం", "diabetic"),
+    "hook": ("hooks", "హుక్స్", "హూక్స్"),
+    "compare": ("comparison", "versus", "vs", "differences", "difference", "పోల్చు"),
+    "cost": ("price", "pricing", "costs", "ధర"),
+    "cause": ("causes", "reason", "కారణం", "because"),
+    "symptom": ("symptoms", "signs", "లక్షణాలు"),
+    "treatment": ("treat", "therapy", "management", "చికిత్స"),
+}
+_MAP = {
+    variant: canonical
+    for canonical, variants in _CONCEPTS.items()
+    for variant in variants
+}
+_STOP = frozenset(
+    "i am a an to of on or and the me my is was are your you this that explain what how why when which who please give tell can about in for do does with write make show it hello hi hey "
+    "నా మీరు నాకు ఏంటి ఎలా గురించి చెప్పు చెప్పండి హలో ఆర్ యు".split()
+)
+_MISS = (
+    "no matching evidence",
+    "no matching source",
+    "no indexed evidence matches",
+    "no definitions found",
+    "i need a source",
+    "i don't know",
+    "i don’t know",
+    "i can't answer",
+    "i cannot answer",
+    "no relevant information",
+    "no results found",
+    "could not find",
+    "couldn't find",
+    "couldn’t match",
+    "no relevant source",
+    "no relevant evidence",
+    "no information available",
+    "no match found",
+    "unable to answer",
+    "no answer available",
+    "no matching information",
+    "సమాధానం దొరకలేదు",
+    "తగిన ఆధారం దొరకలేదు",
+)
+
+
+def concepts(text):
+    words = re.findall(r"[a-z0-9]+|[ఀ-౿]+", norm(text).casefold())
+    return {
+        _MAP.get(w, w) for w in words if w not in _STOP and (len(w) > 1 or w.isdigit())
+    }
+
+
+def relevance(request: str, reply: str) -> float:
+    """Conservative topic coverage, not a factual confidence estimate."""
+    body = reply.split("\n\nRelated vault passages")[0].casefold().strip()
+    body = re.sub(r"\[[^\]\n]{1,180} #\d+\]", "", body)
+    if not body or any(marker in body for marker in _MISS):
+        return 0.0
+    if conversation_reply(request, False):
+        return 1.0 if conversation_reply(request, False).casefold() in body else 0.0
+    wanted, given = concepts(request), concepts(body)
+    if not wanted or not given - wanted:
+        return 0.0
+    intent = wanted & {"compare", "cost", "cause", "symptom", "treatment", "listen"}
+    subject = wanted - intent
+    if (subject and not subject & given) or (intent and not intent & given):
+        return 0.0
+    return len(wanted & given) / len(wanted)
+
+
+def relevance_grade(request, reply, structure):
+    overlap = relevance(request, reply)
+    if overlap < 0.6:
+        return min(20, round(20 * overlap), structure)
+    return min(95, round(0.7 * 95 * overlap + 0.3 * structure))
 
 
 def route_command(text: str) -> Command:
@@ -164,6 +285,8 @@ def route_command(text: str) -> Command:
     )
     if not raw:
         raise ValueError("Choose a shortcut or speak a command first.")
+    if conversation_reply(raw, False):
+        return Command("Ask", raw)
     low = raw.casefold()
     for a in ORDERED:
         if low == a or any(low.startswith(a + x) for x in (" ", ":", ",", " — ")):
@@ -187,7 +310,7 @@ def strategy(action, topic, evidence):
                 "White · Facts — "
                 + (
                     evidence
-                    or "No indexed evidence matches. Obtain a baseline before forecasting."
+                    or f"What baseline can you measure for {topic}? Collect it before forecasting."
                 ),
                 f"Red · Reactions — Ask the first reviewer what feels difficult about {topic}. Record the answer in their words.",
                 "Black · Caution — If inputs cannot be reproduced, pause the pilot. Keep the original workflow available.",
@@ -288,7 +411,11 @@ def local_deliverable(title, topic, prompt, deck, evidence):
 
 
 def research(o, topic):
-    matches = [hit for hit, rank, _ in o.rag.ranks(topic) if rank is not None]
+    matches = [
+        hit
+        for hit, rank, _ in o.rag.ranks(topic)
+        if rank is not None and relevance(topic, hit.excerpt) >= 0.6
+    ]
     return "\n".join(f"{hit.source_id} · {hit.excerpt[:280]}" for hit in matches[:2])
 
 

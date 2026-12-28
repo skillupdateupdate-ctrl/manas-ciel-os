@@ -39,7 +39,7 @@ def test_studio():
     a = AppTest.from_file(
         str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=40
     ).run()
-    a.sidebar.radio[0].set_value("Creator Studio").run()
+    a.button(key="open_Creator Studio").click().run()
     assert not a.exception and not a.error and a.header[0].value == "Creator Studio"
 
 

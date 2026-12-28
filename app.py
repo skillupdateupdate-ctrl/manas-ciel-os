@@ -37,6 +37,7 @@ from core.voice_command_brain import (
     SHORTCUTS,
     Command,
     route_command,
+    conversation_reply,
 )
 from core.voice_ui import bridge
 from creator_studio.hub import render_earning_command_hub
@@ -186,7 +187,7 @@ def dispatch(o, cmd):
         return
     topic = (cmd.topic or state.get("topic") or missions(o.lake)[0].topic).strip()
     cmd = Command(action, topic)
-    if action in CARDS or cmd.topic:
+    if not (action == "Ask" and conversation_reply(topic, False)):
         state.topic = topic[:300]
     state.workspace = cmd.view
     state.action = action
@@ -199,12 +200,26 @@ def dispatch(o, cmd):
         asset = org.build_asset(o, cmd)
         state.asset = asset
         state.answer = "Created " + asset.path + " · " + topic
-        score, _ = org.evaluate(asset.content)
+        score, _ = org.evaluate(asset.content, topic)
         org.record(o, cmd, score, 1, start)
     elif action == "Ask":
+        reply = conversation_reply(topic, not bool(o.router.providers()))
+        if reply:
+            state.answer = reply
+            return
         result = asyncio.run(o.run(topic))
         state.answer = reading.clean_output(result.output)
-        state.score = result.score
+        if result.tool in ("synthesis", "article"):
+            state.score = result.score
+        if result.tool == "synthesis" and result.score <= 20:
+            state.answer = (
+                (
+                    "తగిన ఆధారం దొరకలేదు. ప్రశ్నను మరింత స్పష్టంగా అడగండి.\n"
+                    if any("ఀ" <= c <= "౿" for c in topic)
+                    else ""
+                )
+                + "I couldn’t match an answer to your question. Try a more specific topic or check your AI connection in Laptop & Settings."
+            )
     elif action == "Knowledge vault":
         state.query = topic
     elif action == "Thesis report":
@@ -240,13 +255,17 @@ def answer_panel():
             st.caption(
                 state.action
                 + (
-                    " · Structural check " + str(state.score) + "/100"
+                    " · Topic and format match " + str(state.score) + "/100"
                     if "score" in state
                     else ""
                 )
             )
             st.text(state.answer)
-            if state.get("score", 100) < 80:
+            if state.get("score", 100) <= 20:
+                st.warning(
+                    "Low relevance. This reply may miss your question. Please rephrase it or add a source."
+                )
+            elif state.get("score", 100) < 80:
                 st.warning(
                     "Review the result and add stronger sources before using it."
                 )
@@ -367,17 +386,6 @@ def genesis(o):
 
 def command_center(o):
     st.caption(state.feed_note)
-    for col, action in zip(
-        st.columns(4),
-        ("Voice shortcuts", "Six thinking hats", "4D chessboard", "New tool"),
-    ):
-        col.button(
-            action, on_click=queue, args=(action,), width="stretch", key="fast" + action
-        )
-    for col, target in zip(
-        st.columns(4), ("Sales desk", "Specialists", "X-ray lab", "NEET PG")
-    ):
-        col.button(target, on_click=queue, args=(target,), width="stretch")
     left, right = st.columns([1.05, 1], gap="large")
     with left:
         performance.trace(o.lake)
@@ -427,15 +435,123 @@ def command_center(o):
                 b.link_button("Source ↗", m.source, width="stretch")
 
 
+def use_session_key(provider):
+    secret = state.pop("pending_key", "").strip()
+    if (
+        not secret
+        or not secret.isascii()
+        or any(c.isspace() or c == "," for c in secret)
+    ):
+        state.voice_alert = "Paste a single API key without spaces."
+        return
+    state.provider_keys = {**state.get("provider_keys", {}), provider: secret}
+    state.pop("session_engine", None)
+
+
+def forget_keys():
+    for name in ("provider_keys", "pending_key", "session_engine"):
+        state.pop(name, None)
+
+
+def session_engine(base):
+    # Owner resources can be shared. Never mutate a cached router with a visitor's credentials.
+    if not state.get("provider_keys"):
+        return base
+    if "session_engine" not in state or state.session_engine.lake is not base.lake:
+        cfg = Settings(**{k: "" for k in Settings.model_fields})
+        for name, key in state.provider_keys.items():
+            setattr(cfg, name.upper() + "_API_KEY", key)
+        state.session_engine = ManasOrchestrator(
+            base.rag, base.lake, LLMRouter(base.lake, cfg)
+        )
+    return state.session_engine
+
+
 def laptop(o):
-    st.subheader("Windows · Owner Local Mode")
-    st.write(
-        "Extract the ZIP, then double-click START_VOICE_LAPTOP.bat. The voice pad runs on your Windows laptop. Check its status and task history there."
-    )
-    st.link_button("Open local voice pad ↗", "http://127.0.0.1:8765")
+    left, right = st.columns(2, gap="large")
+    with left:
+        st.subheader("Windows voice control")
+        st.write(
+            "Stop the old kit. Extract the ZIP and double-click START_VOICE_LAPTOP.bat. In the pad, choose Test Mic and check the level."
+        )
+        st.download_button(
+            "Windows Laptop Kit ZIP",
+            kit_zip(),
+            "manas-laptop-kit.zip",
+            "application/zip",
+            on_click="ignore",
+            width="stretch",
+            icon=":material/download:",
+        )
+        st.caption(
+            "The Windows pad opens at http://localhost:8765. Installing this Streamlit page only creates a web shortcut."
+        )
+        st.caption(
+            "Windows Whisper needs its own Groq key in the pad. The web session never forwards your key to the laptop."
+        )
+    with right:
+        st.subheader("AI connection")
+        provider = st.radio("Provider", ["Gemini", "Groq"], horizontal=True)
+        with st.form("provider-key", clear_on_submit=True):
+            st.text_input(
+                "Add Free Gemini or Groq API Key",
+                type="password",
+                key="pending_key",
+                max_chars=512,
+            )
+            st.form_submit_button(
+                "Use for this session",
+                on_click=use_session_key,
+                args=(provider,),
+                type="primary",
+            )
+        if state.get("provider_keys"):
+            st.caption(
+                "Configured for this session · "
+                + ", ".join(state.provider_keys)
+                + ". The next AI request tests the key."
+            )
+            st.button("Forget session keys", on_click=forget_keys)
+        st.caption(
+            "Keys stay in this server session. AI requests send prompts and matching excerpts to the selected providers. Avoid sensitive data. Free tiers have limits."
+        )
+        st.markdown(
+            "[Get a Gemini key ↗](https://aistudio.google.com/apikey) · [Get a Groq key ↗](https://console.groq.com/keys)"
+        )
+    with st.expander("Recording upload and recent requests"):
+        recording(o)
+
+
+def recording(engine):
     st.caption(
-        "A cloud session cannot inspect your desktop. Local dictation, clipboard and screenshots stay under the control of the installed kit."
+        "Browser speech may use an online recognition service. Avoid sensitive material. Uploaded audio goes to Groq only when you select Transcribe."
     )
+    if engine.router.cfg.GROQ_API_KEYS or engine.router.cfg.GROQ_API_KEY:
+        audio = st.file_uploader(
+            "Speech recording",
+            type=["wav", "mp3", "m4a", "ogg", "webm", "flac", "mp4"],
+        )
+        lang = st.radio("Recording language", ["te", "en"], horizontal=True)
+        if st.button("Transcribe & run", disabled=not audio):
+            try:
+                run_tile(
+                    asyncio.run(
+                        engine.router.transcribe(
+                            audio.getvalue(),
+                            Path(audio.name).suffix[1:].lower(),
+                            lang,
+                        )
+                    )
+                )
+                st.rerun()
+            except ValueError as exc:
+                st.warning(str(exc))
+    else:
+        st.caption("Add a Groq key above to transcribe recordings.")
+    for row in engine.lake.query(
+        "SELECT provider,status,round(latency_ms) FROM telemetry ORDER BY created_at DESC LIMIT 8"
+    ):
+        st.text(f"{row[0]} · {row[1]} · {row[2]:.0f} ms")
 
 
 def tools(o):
@@ -467,8 +583,9 @@ def embed(path, height):
     st.iframe(
         embedded_ecg()
         if path == "ecg.html"
-        else inline_scores((ROOT / "docs" / path).read_text("utf8"))
-        .replace('href="../ai.html#', 'href="' + BASE + "ai.html#"),
+        else inline_scores((ROOT / "docs" / path).read_text("utf8")).replace(
+            'href="../ai.html#', 'href="' + BASE + "ai.html#"
+        ),
         height=height,
         alt=path,
     )
@@ -485,20 +602,14 @@ def authenticate():
         "MANAS_OWNER_PASSWORD"
     )
     if password:
-        key = st.sidebar.text_input("Owner password", type="password")
+        key = st.text_input("Owner password", type="password")
         if not hmac.compare_digest(key.encode(), password.encode()):
             st.info(
                 "Owner access required. Use your password manager or the mouse pad."
             )
             bridge("")
             return None
-        st.sidebar.caption(
-            "Owner workspace · prompts and retrieved material may be sent to configured providers."
-        )
         return resources()
-    st.sidebar.caption(
-        "Isolated session · export drafts before leaving. Use de-identified or synthetic data."
-    )
     if "demo" not in state:
         lake = Lakehouse(":memory:")
         settings = Settings(**{k: "" for k in Settings.model_fields})
@@ -508,13 +619,60 @@ def authenticate():
     return state.demo
 
 
+SECTIONS = ("Voice & Shortcuts", "Medical Labs", "Study & Thesis", "Laptop & Settings")
+LABS = {
+    "Heart & ECG": "3D ECG",
+    "X-ray lab": "X-Ray Lab",
+    "NEET PG": "NEET PG Planner",
+    "Shorts factory": "Shorts Studio",
+}
+STUDY = {"Thesis lab": "Thesis CSV/DOCX Lab", "Knowledge vault": "MBBS Vault"}
+ADVANCED = {
+    "Sales desk": "Sales Desk",
+    "Specialists": "129 Specialists",
+    "Genesis": "Genesis",
+    "Online services & ops": "Ops",
+    "Command center": "Activity & projects",
+    "Micro tools": "Micro tools",
+    "Creator Studio": "Creator Studio",
+    "Video editor": "Video editor",
+}
+
+
+def navigate(view):
+    clear_answer()
+    state.workspace = view
+
+
+def switch_section():
+    navigate({SECTIONS[3]: "Laptop"}.get(state.section, "Start"))
+    state.advanced = False
+
+
+def buttons(options):
+    columns = st.columns(min(len(options), 4))
+    for i, (view, label) in enumerate(options.items()):
+        columns[i % len(columns)].button(
+            label, key="open_" + view, on_click=navigate, args=(view,), width="stretch"
+        )
+
+
 def main():
     st.set_page_config(
-        page_title="MANAS-CIEL · Genesis Apex 5.2", layout="wide", page_icon="◈"
+        page_title="MANAS-CIEL · Voice & Shortcuts", layout="wide", page_icon="◈"
     )
     st.markdown(
         """<style>
-    .stMainBlockContainer{max-width:1370px;padding-top:3.5rem}
+    .stMainBlockContainer{max-width:1150px;padding-top:3.7rem}
+    .mc-brand{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#f6f8fc}
+    .mc-brand b{font:700 17px/1.3 system-ui;letter-spacing:.06em}.mc-brand span{color:#8aebcb}
+    .mc-brand small{font:500 13px/1.35 system-ui;color:#b4c4d5;text-align:right}
+    .st-key-section [role=tablist]{gap:clamp(1rem,4vw,3rem);margin-bottom:12px}
+    .st-key-section [role=tab]{min-height:48px}.st-key-section [role=tab] p{font-size:1rem;font-weight:600}
+    @media(max-width:660px){.st-key-section [role=tablist]{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+    .st-key-section [role=tab]{justify-content:center;min-height:40px}.st-key-section [role=tab] p{font-size:14px}
+    .st-key-section [role=tab][aria-selected=true]{background:#16313b;border-radius:8px}
+    .st-key-section [data-baseweb=tab-highlight]{display:none}.mc-brand small{font-size:11px}}
     [data-testid=stMetric]{background:#101d2d;color:#eaf5fa;padding:12px;border-top:2px solid #43c7ac;border-radius:10px}
     [data-testid=stMetric] *{color:#eaf5fa!important}
     [data-testid=stMetricValue]{font-size:1.32rem} .stButton button,.stDownloadButton button{min-height:44px}
@@ -522,10 +680,10 @@ def main():
     </style>""",
         unsafe_allow_html=True,
     )
-    st.sidebar.title("◈ MANAS-CIEL")
     engine = authenticate()
     if not engine:
         return
+    engine = session_engine(engine)
     if "voice_alert" in state:
         st.warning(state.pop("voice_alert"))
     # Public links may select a tile but never execute a tool or contact a provider.
@@ -542,6 +700,11 @@ def main():
         try:
             with st.spinner("Working · సిద్ధం చేస్తున్నాం…"):
                 dispatch(engine, state.pop("queued"))
+                if state.workspace == "Command center" and state.action not in (
+                    "Command center",
+                    "Daily missions",
+                ):
+                    state.workspace = "Start"
         except ValueError as err:
             st.warning(str(err))
     if "next_view" in state:
@@ -575,70 +738,84 @@ def main():
     if route in links and state.get("opened_view") != route and not tile_id:
         state.workspace = links[route]
         state.opened_view = route
-    view = st.sidebar.radio(
-        "Workspace", list(views), key="workspace", on_change=clear_answer
-    )
-    st.sidebar.link_button("Public hub ↗", BASE)
-    brand, kit = st.columns([1.2, 1])
-    brand.markdown(
-        "**◈ &nbsp; MANAS-CIEL OS** &nbsp; / &nbsp; v5.2 &nbsp; · &nbsp; GENESIS APEX"
-    )
-    kit.download_button(
-        "📥 Download Laptop Voice & Autopilot Kit (ZIP)",
-        kit_zip(),
-        "manas-laptop-kit.zip",
-        "application/zip",
-        on_click="ignore",
-        width="stretch",
-    )
+    view = state.get("workspace", "Start")
+    if view in LABS:
+        state.section = SECTIONS[1]
+    elif view in STUDY:
+        state.section = SECTIONS[2]
+    elif view == "Laptop":
+        state.section = SECTIONS[3]
+    elif view == "Voice shortcuts":
+        state.section = SECTIONS[0]
+    elif view in ADVANCED and state.get("active_view") != view:
+        state.advanced = True
+    elif state.get("answer") and view == "Start":
+        state.section = SECTIONS[0]
+    if state.get("active_view") in ADVANCED and view not in ADVANCED:
+        state.advanced = False
+    state.active_view = view
     ready, total = engine.router.availability()
-    label = f"{ready}/{total} online routes available" if total else "Keyless mode"
-    st.progress(
-        (ready + 1) / (total + 1),
-        text=f"Quota Shield  ·  Local ready  ·  {label}  ·  Route availability",
+    label = (
+        ("AI configured" if ready else "AI temporarily unavailable")
+        if total
+        else "Offline · No AI key"
     )
-    spoken = bridge(state.get("answer", ""))
-    if spoken:
-        run_tile(spoken)
-        st.rerun()
-    with st.expander("Audio upload · Groq Whisper  /  activity log"):
-        st.caption(
-            "Browser speech may use an online recognition service. Avoid sensitive material. Uploaded audio goes to Groq only when you select Transcribe."
-        )
-        if engine.router.cfg.GROQ_API_KEYS or engine.router.cfg.GROQ_API_KEY:
-            audio = st.file_uploader(
-                "Speech recording",
-                type=["wav", "mp3", "m4a", "ogg", "webm", "flac", "mp4"],
-            )
-            lang = st.radio("Recording language", ["te", "en"], horizontal=True)
-            if st.button("Transcribe & run", disabled=not audio):
-                try:
-                    run_tile(
-                        asyncio.run(
-                            engine.router.transcribe(
-                                audio.getvalue(),
-                                Path(audio.name).suffix[1:].lower(),
-                                lang,
-                            )
-                        )
-                    )
-                    st.rerun()
-                except ValueError as exc:
-                    st.warning(str(exc))
-        else:
-            st.caption(
-                "Audio upload needs Groq in the private owner workspace. The mouse deck runs locally."
-            )
-        for row in engine.lake.query(
-            "SELECT provider,status,round(latency_ms) FROM telemetry ORDER BY created_at DESC LIMIT 8"
-        ):
-            st.text(f"{row[0]} · {row[1]} · {row[2]:.0f} ms")
-    answer_panel()
-    st.title(view)
-    if view in ("Command center", "Shorts factory") or "feed_stamp" not in state:
-        feeds(engine)
+    st.html(
+        f'<div class="mc-brand"><b><span>◈</span> MANAS-CIEL</b><small>{label}</small></div>'
+    )
+    tabs = st.tabs(SECTIONS, key="section", on_change=switch_section)
     try:
-        views[view](engine)
+        if tabs[0].open:
+            with tabs[0]:
+                spoken = bridge(state.get("answer", ""))
+                if spoken:
+                    run_tile(spoken)
+                    st.rerun()
+                if view not in ADVANCED:
+                    answer_panel()
+                st.markdown("**Quick shortcuts**")
+                for col, action in zip(
+                    st.columns(4),
+                    (
+                        "Voice shortcuts",
+                        "Six thinking hats",
+                        "Recall cards",
+                        "Give me hooks",
+                    ),
+                ):
+                    col.button(
+                        "All 100 shortcuts" if action == "Voice shortcuts" else action,
+                        on_click=queue,
+                        args=(action,),
+                        width="stretch",
+                        key="fast" + action,
+                    )
+                if view == "Voice shortcuts":
+                    deck(engine)
+        for tab, options in zip(tabs[1:3], (LABS, STUDY)):
+            if tab.open:
+                with tab:
+                    buttons(options)
+                    if view in options:
+                        if view == "Shorts factory" and "feed_stamp" not in state:
+                            feeds(engine)
+                        answer_panel()
+                        views[view](engine)
+        if tabs[3].open:
+            with tabs[3]:
+                laptop(engine)
+        with st.expander(
+            "Advanced Tools", key="advanced", on_change="rerun"
+        ) as advanced:
+            buttons(ADVANCED)
+            if advanced.open and view in ADVANCED:
+                if view == "Command center" or "feed_stamp" not in state:
+                    feeds(engine)
+                st.subheader(ADVANCED[view])
+                answer_panel()
+                if view == "Command center":
+                    st.button("New tool", on_click=queue, args=("New tool",))
+                views[view](engine)
     except WorkflowPaused as err:
         st.warning(str(err))
 

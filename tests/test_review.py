@@ -46,6 +46,7 @@ def test_bad_sheet(bad: bytes) -> None:
 
 def test_screen() -> None:
     at = AppTest.from_file(app.__file__, default_timeout=30).run()
+    at.button(key="open_Command center").click().run()
     assert any("8 rows kept" in w.value for w in at.markdown)
     next(b for b in at.button if b.label == "Prepare review workbook").click().run()
     assert not at.exception and not at.error

@@ -271,17 +271,20 @@ def test_static_exports_and_privacy(tmp_path):
 
 def test_command_ui():
     page = AppTest.from_file(str(ROOT / "app.py"), default_timeout=55).run()
+    page.button(key="open_Command center").click().run()
     assert not page.error and not page.exception
     assert len([b for b in page.button if b.label == "Approve & Execute"]) == 3
     next(b for b in page.button if b.label == "Six thinking hats").click().run()
     assert "White" in page.session_state.answer and not page.exception
+    page.button(key="open_Command center").click().run()
     next(b for b in page.button if b.label == "New tool").click().run()
     assert page.session_state.workspace == "Genesis"
     next(b for b in page.button if b.label == "New tool").click().run()
     assert (
         page.session_state.asset.path.startswith("docs/tools/") and not page.exception
     )
-    page.sidebar.radio[0].set_value("Shorts factory").run()
+    page.session_state.workspace = "Shorts factory"
+    page.run()
     next(b for b in page.button if b.label == "Rapid-fire mysteries").click().run()
     assert page.session_state.cinema_preset == "mystery" and not page.exception
     assert any("multi-platform" in b.label for b in page.get("download_button"))

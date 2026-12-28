@@ -1,0 +1,23 @@
+name: Windows voice kit
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'laptop_kit/**'
+      - 'docs/laptop-kit.zip'
+      - 'tests/windows_voice_check.py'
+      - '.github/workflows/windows-voice.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-voice:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check Windows voice ZIP, launcher, native grid and bridge memory
+        run: python -E -S tests/windows_voice_check.py

@@ -92,7 +92,7 @@ def test_loopback_access_controls(local):
     assert server.server_address[0] == "127.0.0.1"
 
     def request(path="/action", body=b'{"action":"status"}', **kwargs):
-        conn = http.client.HTTPConnection(*server.server_address, timeout=4)
+        conn = http.client.HTTPConnection("localhost", server.server_port, timeout=4)
         headers = {
             "X-Owner-Key": owner.token,
             "Origin": "http://" + server.authority,
@@ -117,6 +117,7 @@ def test_loopback_access_controls(local):
         {"X-Owner-Key": ""},
         {"X-Owner-Key": "fake"},
         {"Host": "localhost"},
+        {"Host": f"127.0.0.1:{server.server_port}"},
         {"Content-Type": "text/plain"},
     ):
         assert request(**changes)[0].status == 403

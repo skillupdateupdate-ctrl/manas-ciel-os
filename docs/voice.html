@@ -15,26 +15,35 @@ button:hover,:focus-visible{outline:2px solid #70eec3}#copyPanel{background:#112
 <h1>Voice shortcuts</h1>
 <p>100 prompts · 9 decks · తెలుగు + English. Speak a command with your topic or tap a tile. These drafts stay here. Your browser may send microphone audio to a speech service.</p>
 <style>
-.vb{font:16px/1.5 system-ui,sans-serif;color:#e6f4ff;display:grid;gap:10px}
-.vb *{box-sizing:border-box}.vb header,.vb nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.vb header{justify-content:space-between}.vb output{color:#a6c2d1;font-size:14px;overflow-wrap:anywhere}
-.vb button,.vb input{font:inherit;color:inherit;border:1px solid #30506b;border-radius:12px;background:#12253a;padding:12px}
-.vb button{font-weight:650;cursor:pointer;flex:1;white-space:nowrap}
-.vb input{width:100%;background:#091524;min-width:0}
-.vb button:hover,.vb button:focus-visible,.vb input:focus-visible{outline:2px solid #63e6ca}
-.vb button[data-run]{background:#68edc8;color:#05241f}.vb button[aria-pressed=true]{color:#ffd896;border-color:#ffa96d}
-.vb small{color:#8bded0;letter-spacing:.12em;font-weight:700}
-@media(max-width:530px){.vb button{font-size:14px;padding:12px 6px;flex:1 0 44%}}
+.vb{font:16px/1.5 system-ui,"Nirmala UI",sans-serif;color:#f1f7ff;text-align:center;padding:clamp(16px,3vw,32px) 14px 20px;background:radial-gradient(ellipse at 50% 10%,#12333190,transparent 68%),#0c1420;border:1px solid #263746;border-radius:22px}
+.vb *{box-sizing:border-box}.vb .speak,.vb .entry,.vb .signal{display:flex;gap:8px;align-items:center;justify-content:center}
+.vb output{color:#bdd3dd;font-size:14px;overflow-wrap:anywhere;display:block;margin:8px auto 14px}
+.vb button,.vb input{font:inherit;color:inherit;border:1px solid #36495e;border-radius:12px;background:#162438;padding:11px 15px;min-height:44px}
+.vb button{font-weight:600;cursor:pointer;white-space:nowrap;font-size:15px}
+.vb .speak button{background:transparent;padding:7px 14px;border-radius:24px;font-size:14px}
+.vb button:hover,.vb button:focus-visible,.vb input:focus-visible{outline:2px solid #68edc8;outline-offset:2px}
+.vb .entry{max-width:665px;margin:18px auto 10px;border:1px solid #34485c;border-radius:15px;background:#08101c;padding:5px}
+.vb .entry input{min-width:0;flex:1;background:transparent;border:0;padding:9px}
+.vb .entry input::placeholder{color:#9badbe}.vb [data-read]{background:none;border:0;color:#c6d5e0}
+.vb button[data-mic]{display:grid;place-items:center;width:86px;height:86px;border-radius:50%;color:#042f28;background:#8cebcf;border:0;box-shadow:0 0 0 9px #81edd414,0 0 0 18px #81edd407}
+.vb .signal{gap:28px;margin:16px auto 29px}.vb .wave{display:flex;gap:5px;align-items:center;width:min(23vw,150px);overflow:hidden;mask-image:linear-gradient(to right,#000,transparent)}
+.vb .wave:first-child{transform:scaleX(-1)}.vb .wave i{flex:none;width:3px;border-radius:5px;background:#75e6cc}
+.vb .signal:has([aria-pressed=true]) i{animation:sound .7s alternate infinite ease-in-out}.vb .signal:has([aria-pressed=true]) [data-mic]{background:#ffc791}
+.vb .prompt{font-weight:650;font-size:clamp(22px,3.5vw,31px);letter-spacing:-.03em}.vb .speak [aria-pressed=true]{color:#95efcf;background:#163535;border-color:#448978}
+.vb small{color:#97adbf;font-size:12px;line-height:1.45;display:block}
+@keyframes sound{to{transform:scaleY(.27)}}@media(prefers-reduced-motion:reduce){.vb .wave i{animation:none!important}}
+@media(max-width:540px){.vb .entry{flex-wrap:wrap}.vb .entry input{flex:1 0 100%;font-size:15px}.vb .entry button{flex:1;padding:6px}.vb .speak button{padding:7px 11px}.vb{padding-inline:10px}}
 </style>
 <div class="vb">
-<header><small>VOICE COMMANDER</small><output role="status" aria-live="polite">Ready · సిద్ధం</output></header>
-<nav>
-<button data-lang="te-IN" lang="te">🎤 Speak Telugu</button>
-<button data-lang="en-IN">🎤 Speak English</button>
-<button data-read>🔊 Read Aloud</button>
-<button data-run>⚡ Run Now</button>
-</nav>
-<input type="text" maxlength="4000" placeholder="హూక్ ఇవ్వు  ·  Six hats for my project  ·  New tool budget" aria-label="Spoken command">
+<div class="signal"><span class="wave" aria-hidden="true"></span>
+<button data-mic aria-label="Start or stop microphone" title="Speak in the selected language" aria-pressed="false"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="8.5" y="2" width="7" height="13" rx="3.5"/><path d="M5 10v1.5a7 7 0 0 0 14 0V10M12 19v3m-3 0h6"/></svg></button>
+<span class="wave" aria-hidden="true"></span></div>
+<div class="prompt">What would you like to do?</div>
+<output role="status" aria-live="polite">Choose a language to speak · మాట్లాడండి</output>
+<div class="speak"><button data-lang="te-IN" aria-label="Speak Telugu" lang="te">తెలుగు</button><button data-lang="en-IN" aria-label="Speak English">English</button></div>
+<div class="entry"><input type="text" maxlength="4000" placeholder="Try “Are you listening?” or “ECG”" aria-label="Spoken command">
+<button data-read>Read aloud</button><button data-run>Run →</button></div>
+<small>Browser speech may send audio online. Keep private details out of commands.</small>
 </div>
 
 <div id="copyPanel" hidden><output id="result" aria-live="polite"></output><button id="copy">Copy prompt</button><a href="https://manas-ciel-os.streamlit.app/" id="workspace">Open workspace →</a></div>
@@ -65,22 +74,43 @@ button:hover,:focus-visible{outline:2px solid #70eec3}#copyPanel{background:#112
 export default function voice({parentElement, setTriggerValue, data}) {
  const $=selector=>parentElement.querySelector(selector), field=$('.vb input'), info=$('.vb output');
  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
- let recognition=null;
+ const main=$('[data-mic]'), languages=Array.from(parentElement.querySelectorAll('[data-lang]'));
+ let recognition=null, watch, lang=main.dataset.current||'en-IN';
+ for(const wave of parentElement.querySelectorAll('.vb .wave')){
+   wave.replaceChildren();
+   [18,28,48,26,12,23,41,62,32,14,22,36,19,9,17,25,12,8,14].forEach((h,i)=>{
+     const bar=document.createElement('i');bar.style.cssText='height:'+h+'px;animation-delay:-'+i*.32+'s';wave.append(bar)
+   });
+ }
  const report=s=>info.textContent=s;
+ function select(value){
+   lang=main.dataset.current=value;
+   for(const button of languages)button.setAttribute('aria-pressed',String(button.dataset.lang===lang));
+ }
+ select(lang);
+ if(data?.answer)report('Reply ready below · సమాధానం సిద్ధంగా ఉంది');
  function run(){
-    if(!field.value.trim())return report('Speak first, or choose a tile below.');
-    report('Running…'); setTriggerValue('command',field.value.trim());
+    if(!field.value.trim())return report('Speak or type a command first.');
+    report('Command sent · Check the result below'); setTriggerValue('command',field.value.trim());
  }
- function listen(lang,btn,done){
-    if(!Recognition)return report('Speech unavailable here. Choose a shortcut or upload audio.');
+ function listen(locale,btn,done){
+    if(!Recognition)return report('Speech is unavailable. Try Chrome or the recording upload in Laptop & Settings.');
     if(recognition){recognition.stop();return}
-    const r=recognition=new Recognition();r.lang=lang;r.interimResults=false;r.continuous=false;
-    btn.setAttribute('aria-pressed','true'); report('Listening · వింటున్నాను');
-    r.onresult=e=>done(e.results[0][0].transcript);
-    r.onerror=e=>report('Microphone · '+e.error+' · try the mouse deck');
-    r.onend=()=>{btn.setAttribute('aria-pressed','false');recognition=null};
-    try{r.start()}catch{r.onend();report('Microphone unavailable.')}
+    select(locale);
+    const r=recognition=new Recognition();r.lang=locale;r.interimResults=false;r.continuous=false;
+    let ended=false;
+    function end(){
+      if(ended)return;
+      ended=true;clearTimeout(watch);main.setAttribute('aria-pressed','false');recognition=null;
+    }
+    main.setAttribute('aria-pressed','true'); report('Listening · వింటున్నాను');
+    r.onresult=e=>{if(!ended){end();done(e.results[0][0].transcript)}};
+    r.onerror=e=>{if(!ended){end();report(({'no-speech':'No speech heard. Check the input and tap again.','network':'Speech service unavailable. Try recording upload in Laptop & Settings.','not-allowed':'Allow microphone access in site settings.'})[e.error]||'Speech stopped. Tap to retry.')}};
+    r.onend=()=>{if(!ended){end();report('No words captured. Tap to retry.')}};
+    watch=setTimeout(()=>{end();r.abort();report('Listening timed out. Tap to retry.')},20000);
+    try{r.start()}catch{end();report('Microphone unavailable. Tap to retry.')}
  }
+ main.onclick=()=>listen(lang,main,s=>{field.value=s;run()});
  for(const btn of parentElement.querySelectorAll('[data-lang]')){
     btn.onclick=()=>listen(btn.dataset.lang,btn,s=>{field.value=s;run()})
  }
@@ -128,12 +158,12 @@ export default function voice({parentElement, setTriggerValue, data}) {
  }
  function focus(e){
     const el=e.composedPath()[0];
-    if(!el.matches?.('input:not([type]),input[type=text],input[type=password],input[type=number],input[type=email],textarea')||el.readOnly||el.disabled||el.getAttribute('role')==='combobox')return;
+    if(!el.matches?.('input:not([type]),input[type=text],input[type=number],input[type=email],textarea')||el.readOnly||el.disabled||el.getAttribute('role')==='combobox')return;
     target=el;paint();pad.style.display='block';
  }
  function outside(e){if(!e.composedPath().includes(target)&&!pad.contains(e.target))pad.style.display='none'}
  document.addEventListener('focusin',focus,true);document.addEventListener('pointerdown',outside,true);
- const cleanup=()=>{if(recognition){recognition.onresult=null;recognition.abort()}pad.remove();document.removeEventListener('focusin',focus,true);document.removeEventListener('pointerdown',outside,true)};
+ const cleanup=()=>{clearTimeout(watch);if(recognition){recognition.onresult=recognition.onerror=recognition.onend=null;recognition.abort();main.setAttribute('aria-pressed','false')}pad.remove();document.removeEventListener('focusin',focus,true);document.removeEventListener('pointerdown',outside,true)};
  window.manasCleanup=cleanup;return cleanup
 }
 
@@ -151,6 +181,10 @@ function choose(c,topic){
 function execute(_,text){
  const s=text.normalize('NFC').replace(/[\u200c\u200d]/g,'').trim().replace(/[.!?।]+$/g,'');
  const low=s.toLowerCase(), key=Object.keys(aliases).sort((a,b)=>b.length-a.length).find(a=>low===a||low.startsWith(a+' '));
+ if(/^(?:హలో|వింటున్నావా(?: హలో ఆర్ యు లి[జస]నింగ్)?|hello|(?:hello,? )?(?:can you hear me|are you listening))$/iu.test(low)){
+   choose(null,'మీ సందేశం అందింది. I received your message. This page runs offline shortcuts. Try “ECG”.');
+   status.textContent='Offline · Local shortcuts';return;
+ }
  const action=aliases[key], links={
    'X-ray lab':'xray.html','NEET PG':'neet_pg.html',
    'Medical cinema':'https://manas-ciel-os.streamlit.app/?view=media',

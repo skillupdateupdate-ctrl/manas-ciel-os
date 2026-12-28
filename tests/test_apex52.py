@@ -45,7 +45,7 @@ async def test_private_runs_and_retries(rag, lake, monkeypatch):
         return (
             "?"
             if len(attempts) < 3
-            else "A test draft has enough detail to check what the user receives.\nCheck sources."
+            else "Three hooks for private-business-word. What changes if the user checks the result?\nCheck sources."
         )
 
     monkeypatch.setattr(org, "draft", generate)
@@ -270,7 +270,7 @@ def test_replay_renders_without_a_new_run(lake, headless_page):
 
 def test_sales_ui_and_replay(lake):
     ui = AppTest.from_file(str(ROOT / "app.py"), default_timeout=40).run()
-    ui.sidebar.radio[0].set_value("Sales desk").run()
+    ui.button(key="open_Sales desk").click().run()
     next(c for c in ui.checkbox if "Permission" in c.label).check().run()
 
     def press(label):
@@ -283,7 +283,7 @@ def test_sales_ui_and_replay(lake):
     assert any("approved draft" in b.label for b in ui.get("download_button"))
     press("Record Contacted")
     press("Log reply & stop follow-ups")
-    ui.sidebar.radio[0].set_value("Command center").run()
+    ui.button(key="open_Command center").click().run()
     assert not ui.exception
     press("Pause")
     press("Resume")

@@ -18,7 +18,7 @@ The virtual X-ray is an educational drawing. It cannot image bones. The optional
 
 ### Start with a click
 
-Choose **Speak Telugu** or **Speak English** and say a command with a topic. Try “హూక్ ఇవ్వు”, “థీసిస్ రిపోర్ట్”, “స్వాట్ చెప్పు”, “open call script”, “six hats for a study planner” or “medical cinema rapid fire”. The nine decks in **Voice shortcuts** offer 100 actions. Click a field for the mouse pad. Browser dictation may send speech to an online service and requires microphone permission. Telugu voices and supported recognition languages depend on the device.
+In **Voice & Shortcuts**, choose **తెలుగు** or **English** and say a command with a topic. Try “హూక్ ఇవ్వు”, “థీసిస్ రిపోర్ట్”, “స్వాట్ చెప్పు”, “open call script”, “six hats for a study planner” or “medical cinema rapid fire”. The nine decks in **Voice shortcuts** offer 100 actions. Click a field for the mouse pad. Browser dictation may send speech to an online service and requires microphone permission. Telugu voices and supported recognition languages depend on the device.
 
 **తెలుగులో** · మైక్రోఫోన్ అనుమతి ఇచ్చి “కొత్త టూల్ చెయ్యి” అని చెప్పండి. టూల్ పేరు, లెక్క చూసి **New tool** నొక్కండి. వైద్య శిక్షణ కోసం మాత్రమే వాడండి. వ్యక్తిగత వివరాలు లేదా రోగి సమాచారం ఇవ్వకండి.
 
@@ -27,7 +27,7 @@ Choose **Speak Telugu** or **Speak English** and say a command with a topic. Try
 - **Shorts factory → MedVisual** creates seven educational storyboard formats for six study tracks. Mode G follows a second-person “What if?” scenario about oxygen at altitude. Preview the animation in a browser. The pack includes a silent HTML player, shot list, captions, narration, policy warnings, sourcing checklist, platform copy and vertical Flow prompts. Actual footage, translated audio, external uploads and publisher review are separate. Use original or licensed media. The checks catch some common patterns and cannot guarantee accuracy, approval or earnings. The specific October 2026 NMC update remains unverified. Review [NMC notices](https://www.nmc.org.in/circulars-notices-nmc), [ethics](https://www.nmc.org.in/page/rules-regulations-rules-regulations-of-erstwhile-mci-code-of-medical-ethics-regulations-2002), [YouTube disclosure](https://support.google.com/youtube/answer/14328491) and [monetization](https://support.google.com/youtube/answer/1311392).
 - **Heart & ECG** models 34 teaching rhythms. A local Three.js bundle and Canvas fallback work without a CDN. The strip is a simulation. Screen pixels do not guarantee physical millimeter sizes.
 - **Tools** includes ten four-language calculators. Optional Puter.js User-Pays AI opens separately with a preset topic. It does not receive form entries, passwords or dictation. It may require login or use credits. Keep private and patient data out of all online services.
-- **Laptop** provides the [Windows voice pad](laptop_kit/README.md). Extract the kit and double-click START_VOICE_LAPTOP.bat. The loopback pad accepts approved local actions. Remote jobs have a fixed allowlist. Automatic publishing is off until the owner enables it. Never share session URLs, credentials or private records.
+- **Laptop & Settings** provides the [Windows voice pad](laptop_kit/README.md). Extract the kit and double-click START_VOICE_LAPTOP.bat. The loopback pad accepts approved local actions. Remote jobs have a fixed allowlist. Automatic publishing is off until the owner enables it. Never share session URLs, credentials or private records.
 - **Creator Studio** retains the [offline editing guide](creator_studio/README.md) and [editing rules](creator_studio/AGENTS.md).
 
 ### Edit a recording
@@ -46,7 +46,7 @@ Upload the **extracted contents** of the archive to the root of manas-ciel-os on
 
 ### Client operations
 
-The public demo uses isolated in-memory DuckDB and SQLite per session and disables remote model credentials. Export records before leaving. For owner mode, set MANAS_OWNER_PASSWORD as a strong random environment variable or root-level Streamlit Cloud secret. The owner gate covers all views. Persistent local databases remain on the host. Cloud restarts can erase local state. Never commit private records.
+The public demo uses isolated in-memory DuckDB and SQLite per session. **Laptop & Settings** accepts an optional Gemini or Groq key for this session. Configuring it allows requests and matching excerpts to reach the provider. Export records before leaving. For owner mode, set MANAS_OWNER_PASSWORD as a strong random environment variable or root-level Streamlit Cloud secret. The owner gate covers all views. Persistent local databases remain on the host. Cloud restarts can erase local state. Never commit private records.
 
 The online_revenue table stores settled receipts by unique reference. It is independent of any pre-existing personal records. Net estimates subtract percentage and fixed charges, applicable fee taxes and direct costs in the transaction currency. Enter INR per USD manually. FX deductions apply only to USD settlements. Avoid counting conversion costs twice. This is pre-income-tax planning arithmetic. Confirm actual settlement details with your processor. Editable fee presets are based on [Gumroad](https://gumroad.com/help/article/66-gumroads-fees), [Instamojo](https://www.instamojo.com/education) and [PayPal India](https://pep.paypal.com/in/business/paypal-business-fees).
 

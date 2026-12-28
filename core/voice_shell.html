@@ -35,6 +35,10 @@ function choose(c,topic){
 function execute(_,text){
  const s=text.normalize('NFC').replace(/[\u200c\u200d]/g,'').trim().replace(/[.!?।]+$/g,'');
  const low=s.toLowerCase(), key=Object.keys(aliases).sort((a,b)=>b.length-a.length).find(a=>low===a||low.startsWith(a+' '));
+ if(/^(?:హలో|వింటున్నావా(?: హలో ఆర్ యు లి[జస]నింగ్)?|hello|(?:hello,? )?(?:can you hear me|are you listening))$/iu.test(low)){
+   choose(null,'మీ సందేశం అందింది. I received your message. This page runs offline shortcuts. Try “ECG”.');
+   status.textContent='Offline · Local shortcuts';return;
+ }
  const action=aliases[key], links={
    'X-ray lab':'xray.html','NEET PG':'neet_pg.html',
    'Medical cinema':'https://manas-ciel-os.streamlit.app/?view=media',
