@@ -16,8 +16,8 @@ from openpyxl.utils.exceptions import InvalidFileException
 from PIL import Image
 
 from agents import autonomous_biostats_scientist as bio
-from agents import ops_and_defensive_swarm as ops
-from agents import viral_media_swarm as media
+import agents.ops_and_defensive_swarm as ops
+import agents.viral_media_swarm as media
 from agents.viral_media_swarm import (
     PROFILES,
     HookScorer,

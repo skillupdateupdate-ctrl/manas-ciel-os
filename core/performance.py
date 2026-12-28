@@ -1,7 +1,7 @@
 """One observed run is one denominator. Pausing never erases evidence."""
 
 import streamlit as st
-from core import spatial_org_engine as org
+from core.spatial_org_engine import trace_view
 
 
 def trace(lake):
@@ -13,7 +13,7 @@ def trace(lake):
             f"{module} · {stamp:%d %b %H:%M:%S} · 6-Agent All-Pass Gate · {'Passed' if passed else 'Held for review'}"
         )
     st.iframe(
-        org.trace_view(lake),
+        trace_view(lake),
         height=565 if history else 380,
         alt="Agent handoffs and event replay",
     )

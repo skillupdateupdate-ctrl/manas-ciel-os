@@ -439,3 +439,18 @@ def test_case_cost_cannot_override_receipts(lake):
     assert row["received_inr"] == 500 and row["cost_inr"] == 125
     assert row["roi_pct"] == 300 and row["net_inr"] == 375
     assert all(b"125.00" in data for data in desk.export())
+
+
+def test_hot_update_uses_current_sales_entry_point(monkeypatch):
+    import agents
+    from importlib import import_module
+
+    # A retained package attribute can point to a pre-deploy module even
+    # when the module registry contains the updated implementation.
+    import_module("agents.panels")
+    monkeypatch.setattr(agents, "panels", object())
+    ui = AppTest.from_file(str(ROOT / "app.py"), default_timeout=40)
+    ui.query_params["view"] = "sales"
+    ui.run()
+    assert not ui.exception and not ui.error
+    assert any(b.label == "Compare ads & draft sequence" for b in ui.button)

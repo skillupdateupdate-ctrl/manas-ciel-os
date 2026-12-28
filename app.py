@@ -12,9 +12,16 @@ import plotly.graph_objects as go
 import streamlit as st
 from dotenv import dotenv_values
 
-from agents import medvisual_cinema_studio, panels
-from core import creator, guided, reading, performance, specialists
-from core import spatial_org_engine as org
+# Community Cloud may retain old package attributes during a hot deployment.
+# Resolve the current submodules directly, including the view entry points.
+import core.creator as creator
+import core.guided as guided
+import core.reading as reading
+import core.performance as performance
+import core.specialists as specialists
+import core.spatial_org_engine as org
+from agents.medvisual_cinema_studio import render as render_cinema
+from agents.panels import render_clinical, render_media, render_ops, sales_desk
 from core.agent_orchestrator import HybridRAG, Lakehouse, ManasOrchestrator
 from core.config import Settings
 from core.execution import WorkflowPaused
@@ -326,11 +333,11 @@ def gate_card(o):
 
 
 def media(o):
-    medvisual_cinema_studio.render(
+    render_cinema(
         state.get("topic", "") if state.get("action") == "Medical cinema" else "",
         o.lake,
     )
-    panels.render_media(state.get("topic", ""), o)
+    render_media(state.get("topic", ""), o)
 
 
 def genesis(o):
@@ -544,10 +551,10 @@ def main():
         "Voice shortcuts": deck,
         "Heart & ECG": lambda _: embed("ecg.html", 1130),
         "Micro tools": tools,
-        "Sales desk": panels.sales_desk,
-        "Thesis lab": lambda o: panels.render_clinical(state.get("topic", ""), o),
+        "Sales desk": sales_desk,
+        "Thesis lab": lambda o: render_clinical(state.get("topic", ""), o),
         "Shorts factory": media,
-        "Online services & ops": lambda o: panels.render_ops(state.get("topic", ""), o),
+        "Online services & ops": lambda o: render_ops(state.get("topic", ""), o),
         "Genesis": genesis,
         "Knowledge vault": vault,
         "Laptop": laptop,
