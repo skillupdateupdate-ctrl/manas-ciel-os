@@ -99,6 +99,10 @@ footer{margin:18px 4px;font-size:14px;color:var(--muted)}footer a{display:inline
 </section>
 <section class="panel" id="practice" hidden>
   <div class="row"><b id="progress"></b><b id="clock"></b></div>
+  <div style="margin:10px 0;display:grid;gap:8px;justify-items:start">
+    <b id="badge" style="color:#72edcf"></b><button id="shareScore" disabled>Copy Shareable Score Challenge</button>
+    <small id="shareNote" role="status"></small>
+  </div>
   <h2 id="prompt"></h2><div id="answers" class="switches"></div>
   <p id="feedback" role="status"></p><button id="next" class="strong" hidden>Next</button>
 </section>
@@ -495,7 +499,7 @@ const drills=[
   ['hyper','A patient with known renal impairment has this tracing. Which abnormality warrants urgent evaluation?','Tall, narrow T waves','Beat-to-beat PR lengthening','Pacing spikes'],
   ['stemi','A chest pain teaching case shows this ST segment. What additional evidence is needed?','Contiguous leads and clinical context','One isolated R wave','A high paper speed']
 ];
-let index=0,score=0,timer=null,answered=false;
+let index=0,score=0,timer=null,answered=false,updateScore;
 function question(){
   clearInterval(timer);answered=false;$('answers').replaceChildren();
   $('next').hidden=true;$('feedback').textContent='';$('clock').textContent='';
@@ -515,6 +519,7 @@ function question(){
     answered=true;clearInterval(timer);
     const win=button&&button.textContent===correct;
     if(win)score++;
+    updateScore(Boolean(win),score,index===list.length-1);
     for(const choice of $('answers').children){
       choice.disabled=true;
       if(choice.textContent===correct)choice.classList.add('correct');
@@ -544,7 +549,9 @@ function startMode(next){
   const practice=['quiz','drill'].includes(mode);
   $('atlas').hidden=mode!=='atlas';$('workbench').hidden=practice;$('practice').hidden=!practice;$('monitor').hidden=false;
   document.querySelectorAll('[data-mode]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.mode===mode)));
-  if(practice){index=0;score=0;fit=true;$('fit').setAttribute('aria-pressed','true');question()}
+  if(practice){
+    updateScore=scoreCard('ecg.'+mode,mode==='quiz'?'ECG rhythm':'ECG drill','ecg.html#'+mode,mode==='quiz'?quiz.length:drills.length);
+    index=0;score=0;fit=true;$('fit').setAttribute('aria-pressed','true');question()}
   else choose(selected.id);
 }
 document.querySelectorAll('[data-mode]').forEach(el=>el.onclick=()=>startMode(el.dataset.mode));
@@ -552,6 +559,8 @@ plot($('paper'),byId.sinus,eventWindow(byId.sinus,15),15,10,1500,300,false);
 choose('sinus');requestAnimationFrame(animate);
 window.addEventListener('resize',paint);
 </script>
+<script src="scorecard.js"></script>
 <script src="vendor/three.ecg.min.js"></script>
-<script>setup3D();paint();</script>
+<script>setup3D();paint();
+if(['#quiz','#drill'].includes(location.hash))startMode(location.hash.slice(1));</script>
 </body></html>

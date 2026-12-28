@@ -14,6 +14,10 @@ SHORTCUTS = json.loads((ROOT / "data/shortcuts_100.json").read_text("utf8"))
 DECKS = tuple(dict.fromkeys(card["deck"] for card in SHORTCUTS))
 CARDS = {c["title"]: c for c in SHORTCUTS}
 EXTRA = {
+    "Sales desk": ["sales", "leads", "సేల్స్", "లీడ్స్"],
+    "Specialists": ["specialists", "స్పెషలిస్టులు"],
+    "X-ray lab": ["xray", "x ray", "ఎక్స్ రే"],
+    "NEET PG": ["neet pg", "నీట్ పీజీ"],
     "Give me hooks": [
         "hook",
         "hooks",
@@ -130,7 +134,7 @@ class Command:
     @property
     def specialist(self):
         d = CARDS.get(self.action, {}).get("deck")
-        if d == "MBBS Clinical" or self.view == "Thesis lab":
+        if d == "MBBS Clinical" or self.view in ("Thesis lab","X-ray lab","NEET PG"):
             return 1
         if d == "Viral/Shorts" or self.view in (
             "Shorts factory",
@@ -146,7 +150,7 @@ class Command:
             return 3
         if (
             d in ("Outreach/Email", "Work/Proposals", "Role-Play/Negotiation")
-            or self.view == "Online services & ops"
+            or self.view in ("Online services & ops", "Sales desk")
         ):
             return 4
         if self.view == "Genesis" or d == "Growth/Systems":
@@ -283,7 +287,12 @@ def local_deliverable(title, topic, prompt, deck, evidence):
     return Analysis(summary=summary, keywords=keys, actions=actions)
 
 
-async def draft(o, cmd: Command, feedback=()):
+def research(o, topic):
+    matches = [hit for hit, rank, _ in o.rag.ranks(topic) if rank is not None]
+    return "\n".join(f"{hit.source_id} · {hit.excerpt[:280]}" for hit in matches[:2])
+
+
+async def draft(o, cmd: Command, feedback=(), evidence=None):
     """Use grounded local outputs when providers are unavailable."""
     title, topic = cmd.action, cmd.topic
     if title == "Give me hooks":
@@ -293,10 +302,8 @@ async def draft(o, cmd: Command, feedback=()):
     if title == "Arrow breakdown":
         return breakdown_edl(topic[:180])
     card = CARDS[title]
-    matches = [hit for hit, rank, _ in o.rag.ranks(topic) if rank is not None]
-    evidence = "\n".join(
-        f"{hit.source_id} · {hit.excerpt[:280]}" for hit in matches[:2]
-    )
+    if evidence is None:
+        evidence = research(o, topic)
     review = strategy(title, topic, evidence)
     if review:
         return review

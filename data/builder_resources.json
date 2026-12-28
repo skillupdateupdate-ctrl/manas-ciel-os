@@ -1,0 +1,15 @@
+{
+  "Free Prototyping Sandboxes": [
+    {"name":"Scram","url":"https://www.scram.com/","note":"Free to build with zero AI credits; $9/mo once live; web apps only and no code export yet — use for client mockups only, keep GitHub/Streamlit for owned ₹0 production.","status":"User-supplied offer. Check current terms and limits before use."},
+    {"name":"StackBlitz","url":"https://stackblitz.com/","note":"Use synthetic projects to test browser builds. Check visibility before sharing."},
+    {"name":"CodePen","url":"https://codepen.io/","note":"Test an isolated layout with public sample content. Keep a copy in Git."}
+  ],
+  "Owned source and deployment": [
+    {"name":"GitHub Pages","url":"https://docs.github.com/en/pages","note":"Host static learning tools. Check usage limits and commercial restrictions. Never publish customer files."},
+    {"name":"Streamlit Community Cloud","url":"https://docs.streamlit.io/deploy/streamlit-community-cloud","note":"Host the Python demo from Git. Export results before the instance resets."}
+  ],
+  "Creative research": [
+    {"name":"Google Ads Transparency Center","url":"https://adstransparency.google.com/","note":"Log one offer, evidence cue and audience in your own words."},
+    {"name":"Meta Ad Library","url":"https://www.facebook.com/ads/library/","note":"Compare two calls to action. Ad visibility alone tells you nothing about conversion."}
+  ]
+}

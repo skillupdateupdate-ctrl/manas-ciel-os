@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{background:#0d1827;color:#eef6ff;margin:0;padding:16px;font:14px/1.45 system-ui;border:1px solid #2a4356;border-radius:16px;--mint:#71efd0}
+header,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+small{color:#9fb9d0;font-size:12px;letter-spacing:.06em}b{font-weight:680}#percent{color:var(--mint);font:600 19px monospace}
+progress{width:100%;height:7px;accent-color:var(--mint);margin:10px 0}button{font:inherit;font-weight:600;border:1px solid #38546e;border-radius:10px;background:#15263d;color:inherit;cursor:pointer;min-height:42px;padding:6px 13px}
+button:hover,:focus-visible{border-color:var(--mint)}button:disabled{opacity:.55;cursor:default}
+#graph{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:28px 9%;padding:14px 1%;margin:6px 0 14px;background:radial-gradient(#25445d66 1px,transparent 1px) 0 0/14px 14px}
+svg{position:absolute;width:100%;height:100%;pointer-events:none}path{stroke:#55758d;stroke-width:2;fill:none;vector-effect:non-scaling-stroke}
+#graph button{position:relative;min-width:0;padding:10px 1px;font-size:clamp(11px,2.4vw,15px)}
+#graph button:nth-child(5){grid-area:2/3}#graph button:nth-child(6){grid-area:2/2}#graph button:nth-child(7){grid-area:2/1}
+#graph small{display:block;font:12px/1.8 monospace;letter-spacing:0}
+#graph .ok{background:#123837;border-color:#267766}#graph .hold{background:#492b21;border-color:#ffae78}
+#graph .active{box-shadow:0 0 0 2px var(--mint),0 0 24px #14e8c337}
+#detail{min-height:53px;color:#b8d3e7}#log{max-height:148px;overflow:auto;margin-top:8px}
+#log button{width:100%;display:grid;grid-template-columns:28px 1fr auto;gap:4px;text-align:left;border:0;border-radius:4px;background:transparent;font-size:13px;font-weight:400;padding:5px;min-height:31px}
+#log .active{background:#1b3648;color:var(--mint)}#log span:last-child{font-family:monospace}
+@media(max-width:460px){body{padding:10px}#graph{gap:26px 6%}#graph small{font-size:10px}}
+</style>
+<header><div><small>AGENT-TO-AGENT HANDOFFS</small><br><b id="handoff"></b></div><div><small>RUN PROGRESS </small><b id="percent"></b></div></header>
+<progress max="100"></progress>
+<div class="line"><small>ROLE EVENT COUNTS</small><small id="status"></small></div>
+<div id="graph"><svg viewBox="0 0 600 200" preserveAspectRatio="none"><path d="M110 50H490V150H110 M181 44l8 6-8 6 M414 44l8 6-8 6 M484 96l6 8 6-8 M420 144l-8 6 8 6 M188 144l-8 6 8 6"/></svg></div>
+<div id="detail" aria-live="polite"></div>
+<div class="line"><b>Run Events Log</b><button id="play">Replay Last Run</button></div>
+<div id="log"></div>
+<script>
+const {events,roles,autoplay}=@@DATA@@, $=s=>document.getElementById(s), end=events.length-1;
+let at=end,timer;
+function button(el,text,fn){const b=document.createElement('button');b.textContent=text;b.onclick=fn;el.append(b);return b}
+const nodes=roles.map(r=>{const b=button($('graph'),r,()=>seek(events.findLastIndex(e=>e.role===r)));b.append(document.createElement('small'));return b});
+const rows=events.map((e,i)=>{const b=button($('log'),'',()=>seek(i));for(const t of [e.seq.toString().padStart(2,'0'),e.role+' · '+e.action,e.ms.toFixed(3)+' ms']){const span=document.createElement('span');span.textContent=t;b.append(span)}return b});
+function draw(){
+ const e=events[at], shown=events.slice(0,at+1);
+ $('handoff').textContent=e?e.from_role+' → '+e.role:'Ready for your first run';
+ $('percent').textContent=(e?.progress||0)+'%';document.querySelector('progress').value=e?.progress||0;
+ $('status').textContent=(at+1)+' / '+events.length+' EVENTS';
+ $('detail').textContent=e?(e.passed?'✓ Passed':'⚠ Review')+' · '+e.action+' · '+e.ms.toFixed(3)+' ms':'Choose a shortcut or build a tool to see its handoffs.';
+ nodes.forEach((b,i)=>{const matches=shown.filter(x=>x.role===roles[i]);b.disabled=!events.some(x=>x.role===roles[i]);b.className=(matches.length?(matches.at(-1).passed?'ok':'hold'):'')+(e?.role===roles[i]?' active':'');b.lastChild.textContent=matches.length+(matches.length===1?' event':' events')});
+ rows.forEach((r,i)=>{r.className=i===at?'active':'';r.style.opacity=i>at?'.45':'1'});
+ if(e)$('log').scrollTop=rows[at].offsetTop-rows[0].offsetTop-52;
+}
+function seek(i){clearInterval(timer);timer=null;at=i;$('play').textContent='Replay Last Run';draw()}
+$('play').disabled=!events.length;
+$('play').onclick=()=>{if(timer){seek(at);return}seek(0);$('play').textContent='Pause';timer=setInterval(()=>{if(at>=end)seek(end);else{at++;draw()}},850)};
+draw();if(autoplay&&events.length)$('play').click();
+</script></html>

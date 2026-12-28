@@ -20,6 +20,7 @@ MODES = {
     "debate": "తెలుగు + English debate",
     "mcq": "Diagram MCQ",
     "mystery": "Rapid-fire mysteries",
+    "what_if": "G · What if? Physiology",
 }
 TRACKS = {
     "NEET Inter (11th/12th)": "Draw one arrow from cause to effect. Say the name of each structure before explaining its function.",
@@ -343,7 +344,59 @@ def build_story(
 ) -> Story:
     if mode not in MODES or track not in TRACKS or source not in REFERENCES:
         raise ValueError("Select a visual mode, audience and source category.")
-    if mode == "mystery":
+    if mode == "what_if":
+        title = "What if you could follow one breath up a mountain?"
+        rows = [
+            (
+                "altitude",
+                "What if you carried a litre of air up a mountain?",
+                "Imagine sampling one litre at each height, at the same temperature. Count the oxygen molecules.",
+                "Compare two equal volumes in a pressure chamber. Label this a thought experiment.",
+            ),
+            (
+                "altitude",
+                "Does the oxygen percentage fall?",
+                "Dry air still contains about 21 percent oxygen. The total pressure falls with altitude.",
+                "Separate mole fraction from pressure with two labeled gauges.",
+            ),
+            (
+                "altitude",
+                "What changes in your next breath?",
+                "At lower pressure, each litre contains fewer molecules. That includes fewer oxygen molecules.",
+                "Animate the ideal gas relation at fixed volume and temperature.",
+            ),
+            (
+                "altitude",
+                "Can you estimate the difference?",
+                "At a hypothetical 600 millimetres of mercury, dry oxygen pressure is about 126, versus 160 at 760.",
+                "Show the multiplication and pressure units. These are dry air values.",
+            ),
+            (
+                "lung",
+                "Is that the pressure inside your lungs?",
+                "No. Water vapour and gas exchange change the partial pressures in the air sacs.",
+                "Zoom into clean alveolar diagrams. Distinguish dry, inspired and alveolar gas.",
+            ),
+            (
+                "nerve",
+                "How does your body notice?",
+                "Peripheral chemoreceptors respond to falling arterial oxygen pressure and stimulate ventilation.",
+                "Trace the sensory path from the carotid bodies to breathing centres.",
+            ),
+            (
+                "lung",
+                "What if you breathe faster and deeper?",
+                "Higher alveolar ventilation can lower arterial carbon dioxide. Acclimatisation takes time and varies.",
+                "Show breaths, then pause on a carbon dioxide arrow. Avoid a training challenge.",
+            ),
+            (
+                "altitude",
+                "Now compare those two litres again.",
+                "The fraction stayed nearly fixed. Pressure changed the count. Explain the difference to a friend.",
+                "Return to the original two samples and reveal the comparison.",
+            ),
+        ]
+    elif mode == "mystery":
         title = "Ten body mysteries in two minutes"
         rows = RAPID
     elif mode == "mcq":
@@ -606,15 +659,53 @@ def choose_mode(name):
     import streamlit as st
 
     st.session_state.cinema_preset = name
+    st.session_state.cinema_run = True
 
 
-def render(spoken: str = ""):
+def checked_story(lake, mode, track, source, ref, comment, notes, options):
+    from core.execution import Run
+
+    module = "Short " + chr(97 + list(MODES).index(mode)) + " · " + MODES[mode]
+    with Run(lake, "Content", module) as run:
+        with run.step(1, "Select audience and visual mode") as step:
+            step.check(mode in MODES and track in TRACKS)
+        with run.step(2, "Check source details") as step:
+            step.check(
+                source in REFERENCES
+                and len(ref.strip()) >= 6
+                and any(c.isdigit() for c in ref),
+                "Add a specific reference for independent checking",
+            )
+        with run.step(3, "Write scene sequence") as step:
+            story = build_story(mode, track, source, ref, comment, notes)
+            step.check(len({b.hook for b in story.beats}) == len(story.beats))
+        with run.step(4, "Integrate platform copy and captions") as step:
+            copy = platform_copy(story)
+            step.check(
+                captions(story).count("-->") == 2 * len(story.beats) and len(copy) >= 4
+            )
+        with run.step(5, "Run privacy and content audit") as step:
+            result = audit_story(story, **options)
+            step.check(not result.blocks, "Content requires revision")
+        with run.step(6, "Review originality, rights and disclosures") as step:
+            step.check(
+                not result.blocks
+                and not any("own-voice" not in item for item in result.review)
+                and len(comment.strip()) >= 20,
+                "Keep draft · check commentary, citations and rights",
+            )
+    return story, result, run.passed
+
+
+def render(spoken: str = "", lake=None):
     import streamlit as st
 
     state = st.session_state
     if spoken and state.get("cinema_command") != spoken:
         state.cinema_command = spoken
+        state.cinema_run = True
         mapping = {
+            "what_if": ("what if", "what-if", "అయితే", "mode g"),
             "debate": ("debate", "చర్చ"),
             "mystery": ("mystery", "mysteries", "rapid", "రహస్యం"),
             "cutaway": ("anatomy", "cutaway", "anatomical", "3d"),
@@ -689,7 +780,6 @@ def render(spoken: str = ""):
         )
     if reused:
         notes += " Scraped social clips."
-    story = build_story(mode, track, source, ref, comment, notes)
     options = dict(
         original_commentary=original,
         distinct_packaging=distinct,
@@ -698,7 +788,32 @@ def render(spoken: str = ""):
         ai_music=ai_music,
         own_voice=own,
     )
-    result = audit_story(story, **options)
+    execute = state.pop("cinema_run", False)
+    module = "Short " + chr(97 + list(MODES).index(mode)) + " · " + MODES[mode]
+    if lake and lake.paused("Content", module):
+        st.info("Paused · resume this format on the Command center leaderboard.")
+        return
+    if st.button("Run 6-Agent All-Pass Gate") or execute:
+        story, result, passed = checked_story(
+            lake, mode, track, source, ref, comment, notes, options
+        )
+        state.cinema_review = (revision, tuple(options.values()), reused, passed)
+    else:
+        story = build_story(mode, track, source, ref, comment, notes)
+        result = audit_story(story, **options)
+    if state.get("cinema_review", ())[:3] == (
+        revision,
+        tuple(options.values()),
+        reused,
+    ):
+        st.caption(
+            "6-Agent Gate · "
+            + (
+                "Passed draft checks · human review required"
+                if state.cinema_review[-1]
+                else "Hold · add a specific citation, original commentary and rights checks"
+            )
+        )
     if result.blocks:
         for error in result.blocks:
             st.error(error)

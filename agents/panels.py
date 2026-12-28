@@ -928,3 +928,244 @@ def render_ops(topic: str, o: ManasOrchestrator | None = None) -> None:
         )
     _defensive_review()
     _law()
+
+
+def sales_desk(o):
+    desk = ops.SalesDesk(o.lake)
+    st.subheader("Sales desk · four agents")
+    st.caption(
+        "Use aliases and public ad notes only. A score ranks fit for a small pilot. It cannot predict replies or income. Nothing sends automatically."
+    )
+    presets = {
+        "PG thesis": (
+            "Research team",
+            "missing-data audit for a PG thesis",
+            "See a worked sample of a missing-data audit",
+            "Book a 20 minute methods review for a PG thesis",
+        ),
+        "EdTech SME": (
+            "Revision team",
+            "NEET PG revision questions",
+            "Join a 90 minute NEET PG revision session for ₹99",
+            "Try three sample NEET PG revision questions with explanations",
+        ),
+        "Instagram brand": (
+            "Product team",
+            "captioned product demo",
+            "Request a product demo with two openings",
+            "See a sample captioned product demo with a silent cut",
+        ),
+    }
+    segment = st.radio(
+        "1 · Lead Finder & Scorer", list(presets), horizontal=True, index=1
+    )
+    sample, topic, g, m = presets[segment]
+    a, b = st.columns(2)
+    alias = a.text_input("Lead alias", sample, key="alias" + segment, max_chars=75)
+    need = b.text_input("Specific need", topic, key="need" + segment, max_chars=220)
+    followers = (
+        st.number_input(
+            "Instagram followers · target 10K–60K", 0, 100000000, 20000, 1000
+        )
+        if segment == "Instagram brand"
+        else 0
+    )
+    channel = st.radio("Channel", ops.CHANNELS, horizontal=True)
+    key = hashlib.sha256(
+        json.dumps([alias, need, segment, followers, channel]).encode()
+    ).hexdigest()
+    a, b = st.columns(2)
+    lead = ops.Lead(
+        alias,
+        segment,
+        need,
+        followers,
+        a.checkbox("Permission for this channel", key="consent" + key),
+        b.checkbox("Budget confirmed", key="budget" + key),
+        a.checkbox("Decision maker identified", key="decision" + key),
+        b.checkbox("Deadline agreed", key="deadline" + key),
+    )
+    try:
+        score, factors = lead.grade()
+    except ValueError as err:
+        st.warning(str(err))
+        return
+    st.progress(score, text=f"Lead fit · {score}/100")
+    st.caption(
+        " · ".join(f"{name} +{value}" for name, value in factors.items())
+        if score
+        else "Outside the selected audience."
+    )
+    st.markdown("**2 · Competitor & Creative Rater**")
+    st.caption(
+        "Illustrative starting notes. Replace with your observations. No scraping or live performance data."
+    )
+    a, b = st.columns(2)
+    a.link_button(
+        "Google Ads Transparency Center ↗", "https://adstransparency.google.com/"
+    )
+    b.link_button("Meta Ad Library ↗", "https://www.facebook.com/ads/library/")
+    google = a.text_area("Google notes", g, key="google" + segment, max_chars=800)
+    meta = b.text_area("Meta notes", m, key="meta" + segment, max_chars=800)
+    st.markdown("**3 · Outreach & Voice Script Agent**")
+    st.caption(
+        "One initial message and two suggested follow-ups. Choose Voice for English and Telugu call scripts."
+    )
+    day = st.date_input("Proposed first contact", _today())
+    signature = (lead, google, meta, channel, day)
+    if st.button("Compare ads & draft sequence", type="primary"):
+        st.session_state.pop("sales_preview", None)
+        try:
+            st.session_state.sales_preview = (signature, desk.prepare(*signature))
+        except ValueError as err:
+            st.warning(str(err))
+    previous, draft = st.session_state.get("sales_preview", (None, None))
+    if previous == signature and draft:
+        for col, (source, rating) in zip(
+            st.columns(2), draft["ads"]["ratings"].items()
+        ):
+            col.metric(source + " · creative", f"{rating['score']}/100")
+            col.caption(
+                " · ".join(f"{k} {v:+}" for k, v in rating["reason"].items() if v)
+                or "No positive signals"
+            )
+        st.info(
+            f"Angle to test · {draft['ads']['angle']} · {draft['ads']['source']}. Compare replies for similar leads before scaling."
+        )
+        if draft["issues"]:
+            st.warning("Hold · " + " · ".join(draft["issues"]))
+    st.markdown("**4 · CRM & Loop Dashboard**")
+    rows = desk.rows()
+    if not rows:
+        st.caption(
+            "The Human Approval Gate opens for eligible drafts. Record real contacts and payments only after they happen."
+        )
+        return
+    st.caption(
+        "  →  ".join(f"{s} ({sum(r[6] == s for r in rows)})" for s in ops.SALES_STAGES)
+    )
+    options = {r[0]: r for r in rows}
+    case = st.selectbox(
+        "Saved private cases",
+        list(options),
+        key="case" + str(len(rows)),
+        format_func=lambda k: (
+            f"{options[k][1]} · {options[k][4]} · {options[k][6]} · {k[:6]}"
+        ),
+    )
+    (
+        _,
+        who,
+        group,
+        quality,
+        medium,
+        approved,
+        stage,
+        replied,
+        invoice,
+        ccy,
+        amt,
+        fx,
+        stopped,
+        cost,
+    ) = options[case]
+    st.markdown("**Human Approval Gate**")
+    st.text(f"{who} · {group} · {medium} · {quality}/100 · {stage}")
+    st.caption(
+        "Approval applies only to this saved draft. Changes above require a new review."
+    )
+    try:
+        if not stopped and not replied and stage in ops.SALES_STAGES[:2]:
+            reviewed = desk.ready(case, False)
+            for row in reviewed["messages"]:
+                st.text(row["day"] + " · " + row["message"])
+            if not approved and st.button(
+                "Approve this sequence", key="accept" + case, type="primary"
+            ):
+                desk.approve(case)
+                st.rerun()
+            if approved:
+                st.download_button(
+                    "Export approved draft",
+                    desk.release(case),
+                    "outreach.txt",
+                    "text/plain",
+                )
+        else:
+            st.caption("Sequence stopped. No further follow-ups.")
+    except ValueError as err:
+        st.warning(str(err))
+    if not stopped and st.button("Stop outreach · opt out", key="optout" + case):
+        desk.stop(case)
+        st.rerun()
+    if approved:
+        if invoice:
+            st.text(
+                f"Invoice {invoice} · {ccy} {amt} · ₹{ops.money(amt * fx)} gross · {stage}"
+            )
+        if stage != "Paid" and (not stopped or stage == "Approved"):
+            upcoming = ops.SALES_STAGES[ops.SALES_STAGES.index(stage) + 1]
+            kwargs = {}
+            if upcoming == "Approved":
+                a, b = st.columns(2)
+                kwargs["invoice"] = a.text_input(
+                    "CRM invoice reference", "INV-" + case[:8].upper(), key="inv" + case
+                )
+                kwargs["currency"] = b.radio("Bill in", ["INR", "USD"], horizontal=True)
+                kwargs["amount"] = a.number_input(
+                    "Invoiced gross",
+                    0.0,
+                    1e9,
+                    step=100.0,
+                    key="gross" + case + kwargs["currency"],
+                )
+                if kwargs["currency"] == "USD":
+                    kwargs["fx"] = b.number_input(
+                        "Confirmed INR for one USD",
+                        0.0,
+                        10000.0,
+                        step=0.1,
+                        format="%.4f",
+                        key="fx" + case,
+                    )
+            try:
+                a, b = st.columns(2)
+                if a.button("Record " + upcoming, key="stage" + case + upcoming):
+                    desk.advance(case, upcoming, **kwargs)
+                    st.rerun()
+                if (
+                    stage != "New"
+                    and not replied
+                    and not stopped
+                    and b.button("Log reply & stop follow-ups", key="reply" + case)
+                ):
+                    desk.advance(case, stage, reply=True)
+                    st.rerun()
+            except ValueError as err:
+                st.warning(str(err))
+    if approved and stage != "New":
+        with st.form("case_cost" + case):
+            total = st.number_input(
+                "Total direct costs for this case in INR",
+                0.0,
+                1e9,
+                float(cost),
+                10.0,
+                key="cost" + case,
+            )
+            st.caption(
+                "Include fees and delivery costs once. Saving replaces the previous total."
+            )
+            if st.form_submit_button("Save case costs"):
+                try:
+                    desk.set_cost(case, total)
+                    st.rerun()
+                except ValueError as err:
+                    st.warning(str(err))
+    st.caption(
+        "Approved means client acceptance. Paid means verified receipt. Gross attribution is separate from the settled net ledger."
+    )
+    csv_data, html_data = desk.export()
+    a, b = st.columns(2)
+    a.download_button("CRM CSV", csv_data, "pipeline.csv", "text/csv")
+    b.download_button("CRM HTML", html_data, "pipeline.html", "text/html")

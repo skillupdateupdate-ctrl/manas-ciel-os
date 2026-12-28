@@ -70,6 +70,20 @@ function valve(u,idx){
 }
 function diagram(b,u,i){
  c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,340,250);const v=.5+.5*Math.sin(u*2.1);
+ if(b.diagram==='altitude'){
+   const high=i===0?Math.min(1,u/5):1,pressure=Math.round(760-160*high);
+   for(const [col,P] of [760,pressure].entries()){
+     const left=19+col*160;
+     c.fillStyle='#142e4a';c.fillRect(left,43,142,128);
+     label(P+' mmHg',left+71,29,sky);
+     const count=Math.round(100*P/760);
+     for(let j=0;j<count;j++){const f=u*1.7+j*1.72;
+       ball(left+13+(j%10)*12.8+3*Math.sin(f),56+Math.floor(j/10)*11.5+3*Math.cos(f),3.3,j*21%100<21?mint:'#486b9b')}
+     label('≈ '+Math.round(P*.21)+' mmHg O₂',left+71,193,mint)
+   }
+   label('Dry air   ·   P(O₂) ≈ 0.21 × P',170,221,gold);label('1 L each   /   fixed temperature',170,243,sky);
+   return
+ }
  if(b.diagram==='valve'){valve(u,i);return}
  if(['receptor','signal','block'].includes(b.diagram)){
   const battle=story.mode==='sakuga';

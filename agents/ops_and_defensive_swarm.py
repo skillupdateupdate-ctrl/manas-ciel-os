@@ -1,3 +1,6 @@
+import csv
+import hashlib
+import json
 import html
 import io
 import math
@@ -6,7 +9,7 @@ import tomllib
 from collections import Counter
 from dataclasses import dataclass
 from datetime import date, timedelta
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from pathlib import Path
 
 import pandas as pd
@@ -19,6 +22,7 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 
 from core.config import bounded
+from core.execution import Run
 from core.lakehouse import Lakehouse
 
 SERVICES = {
@@ -518,3 +522,420 @@ def cvss_vector(metrics: dict[str, str]) -> str:
     ):
         raise ValueError("Select all 8 CVSS v3.1 base metrics.")
     return "CVSS:3.1/" + "/".join(f"{key}:{metrics[key]}" for key in CVSS_METRICS)
+
+
+# Sales uses private, immutable drafts. There are no network clients or send jobs.
+
+SEGMENTS = {
+    "PG thesis": (
+        "a de-identified methods review",
+        "a variable dictionary and a sample missing-data table",
+        "one research question",
+        "an extra sensitivity check",
+        "వేరియబుల్ పట్టిక",
+    ),
+    "EdTech SME": (
+        "a clinical revision pilot",
+        "three original MCQs with rationales and citation slots",
+        "one learning objective",
+        "a distractor review",
+        "మూడు నమూనా ప్రశ్నలు",
+    ),
+    "Instagram brand": (
+        "a vertical product demo",
+        "two original opening shots with timed captions",
+        "one approved product claim",
+        "a second cut for silent viewing",
+        "రెండు ప్రారంభ దృశ్యాలు",
+    ),
+}
+CHANNELS = ("WhatsApp", "Email", "LinkedIn", "Voice")
+SALES_STAGES = ("New", "Contacted", "Sample Sent", "Approved", "Paid")
+
+
+@dataclass(frozen=True)
+class Lead:
+    alias: str
+    segment: str
+    need: str
+    followers: int = 0
+    permission: bool = False
+    budget_known: bool = False
+    decision_maker: bool = False
+    deadline_known: bool = False
+
+    def grade(self):
+        if (
+            any(
+                type(flag) is not bool
+                for flag in (
+                    self.permission,
+                    self.budget_known,
+                    self.decision_maker,
+                    self.deadline_known,
+                )
+            )
+            or type(self.followers) is not int
+            or self.segment not in SEGMENTS
+            or not self.alias.strip()
+            or not self.need.strip()
+        ):
+            raise ValueError("Choose a segment, an alias and a specific need.")
+        if (
+            len(self.alias) > 75
+            or len(self.need) > 220
+            or re.search(r"[\r\n@]|(?:\d[ .+-]*){9}", self.alias + " " + self.need)
+        ):
+            raise ValueError(
+                "Use a short, anonymous reference without contact details."
+            )
+        fit = self.segment != "Instagram brand" or 10_000 <= self.followers <= 60_000
+        factors = {
+            "Audience fit": 25 * fit,
+            "Specific request": 15 * (len(self.need.strip()) >= 12),
+            "Permission": 25 * self.permission,
+            "Budget confirmed": 15 * self.budget_known,
+            "Decision maker": 10 * self.decision_maker,
+            "Deadline confirmed": 10 * self.deadline_known,
+        }
+        return min(100, sum(factors.values())) if fit else 0, factors
+
+
+def rate_creative(note, need):
+    words = lambda s: {w for w in re.findall(r"[\wఀ-౿]+", s.casefold()) if len(w) > 3}
+    if not note.strip() or len(note) > 800:
+        raise ValueError("Supply an ad observation of up to 800 characters.")
+    match = lambda pattern: bool(re.search(pattern, note, re.I))
+    evidence = match(
+        r"sample|example|demonstrat|preview|before.{0,12}after|worked|నమూనా"
+    )
+    cheap = match(r"₹|\$|price|fee|rate|ధర")
+    unsafe = match(r"guarantee|miracle|100\s*%|assured|guaranteed rank|ఖచ్చితం")
+    marks = {
+        "Clarity": 15 * (4 <= len(note.split()) <= 50),
+        "Relevance": min(25, len(words(note) & words(need)) * 15),
+        "Demonstration": 25 * evidence,
+        "Concrete offer": 15
+        * (cheap or match(r"\d+ (min|day|hour|question|slide|cut)")),
+        "Next step": 20 * match(r"book|reply|view|try|join|see|request|comment|చూడండి"),
+        "Unsupported promise": -50 * unsafe,
+    }
+    angle = (
+        "Proof first"
+        if evidence and not unsafe
+        else "Bounded pilot"
+        if cheap and not unsafe
+        else "Question first"
+    )
+    return {"score": max(0, sum(marks.values())), "reason": marks, "angle": angle}
+
+
+def compare_ads(google, meta, need):
+    ratings = {
+        source: rate_creative(notes, need)
+        for source, notes in (("Google", google), ("Meta", meta))
+    }
+    best = max(ratings, key=lambda s: ratings[s]["score"])
+    leader = ratings[best]
+    tie = ratings["Google"]["score"] == ratings["Meta"]["score"]
+    return dict(
+        ratings=ratings,
+        source="Tie" if tie else best,
+        angle=leader["angle"]
+        if not tie and leader["score"] >= 40
+        else "Question first",
+    )
+
+
+def outreach_sequence(lead, angle, channel, day):
+    if channel not in CHANNELS:
+        raise ValueError("Unknown channel.")
+    offer, sample, ask, extra, te = SEGMENTS[lead.segment]
+    opening = {
+        "Proof first": f"I can show {sample} for your review.",
+        "Bounded pilot": f"Could we agree on {ask}, one revision and a fixed fee before starting?",
+        "Question first": f"Would {offer} help with {lead.need}?",
+    }[angle]
+    context = (
+        f"Regarding {lead.need}, I can prepare {sample}."
+        if angle != "Proof first"
+        else f"Would that address {lead.need}?"
+    )
+    end = f"Could we start with {ask}? No confidential data needed."
+    english = f"Hello {lead.alias}, is this a good time? {opening} {context} {end}"
+    telugu = f"నమస్కారం {lead.alias}. ఇప్పుడు మాట్లాడవచ్చా? {lead.need} గురించి {te} చూపించగలను. చూడాలనుకుంటున్నారా? వ్యక్తిగత వివరాలు అవసరం లేదు."
+    first = {
+        "Email": f"Subject · {offer.capitalize()} for {lead.alias}\n\nHello {lead.alias},\n{opening}\n{context}\n{end}",
+        "WhatsApp": f"Hi {lead.alias} 👋 {opening} {context} May I share a small preview here?",
+        "LinkedIn": f"Hello {lead.alias}, thanks for discussing {lead.need}. {opening} Would you review {sample} before agreeing a scope?",
+        "Voice": english + "\n\n" + telugu,
+    }[channel]
+    return [
+        {"day": (day + timedelta(days=delta)).isoformat(), "message": msg}
+        for delta, msg in (
+            (0, first),
+            (
+                3,
+                f"Hello {lead.alias}, would {extra} make the sample more useful for {lead.need}?",
+            ),
+            (
+                7,
+                f"I’ll close the request for {offer} here. If priorities change, reply with {ask}. No further follow-up.",
+            ),
+        )
+    ]
+
+
+class SalesDesk:
+    def __init__(self, lake):
+        self.lake = lake
+
+    def prepare(self, lead, google, meta, channel, day):
+        if channel not in CHANNELS:
+            raise ValueError("Unknown channel.")
+        with Run(self.lake, "Outreach", channel) as run:
+            with run.step(1, "Lead Finder · check fit and permission") as step:
+                score, factors = lead.grade()
+                opted = bool(
+                    self.lake.query(
+                        "SELECT 1 FROM sales_cases WHERE lower(alias)=lower(?) AND opted_out",
+                        (lead.alias.strip(),),
+                    )
+                )
+                step.check(
+                    score > 0 and lead.permission and not opted,
+                    "Missing permission, opt-out or outside target",
+                )
+            with run.step(2, "Creative Rater · compare two ad notes") as step:
+                ads = compare_ads(google, meta, lead.need)
+                step.check(
+                    google.strip().casefold() != meta.strip().casefold(),
+                    "Use two independent observations",
+                )
+            with run.step(3, "Outreach · write three touches") as step:
+                messages = outreach_sequence(lead, ads["angle"], channel, day)
+                step.check(
+                    lead.alias in messages[0]["message"]
+                    and lead.need in messages[0]["message"]
+                )
+            with run.step(4, "CRM · bind channel, lead and schedule") as step:
+                draft = dict(
+                    alias=lead.alias.strip(),
+                    segment=lead.segment,
+                    channel=channel,
+                    score=score,
+                    factors=factors,
+                    ads=ads,
+                    messages=messages,
+                    run=run.id,
+                )
+                payload = json.dumps(draft, ensure_ascii=False, sort_keys=True)
+                case = hashlib.sha256(payload.encode()).hexdigest()
+                step.check(len({row["day"] for row in messages}) == 3)
+            with run.step(5, "Check privacy and unsupported promises") as step:
+                from agents.medvisual_cinema_studio import audit
+
+                step.check(
+                    not audit(" ".join(x["message"] for x in messages)).blocks
+                    and not re.search(
+                        "guarantee|assured rank|ghostwrit|fake data|write my thesis",
+                        lead.need,
+                        re.I,
+                    ),
+                    "Review claims, identifiers and academic integrity",
+                )
+            with run.step(6, "Check readiness for human review") as step:
+                step.check(
+                    all(e[2] for e in run.events), "Hold · resolve failed checks"
+                )
+        if run.passed:
+            self.lake.query(
+                """INSERT INTO sales_cases(case_id,alias,segment,score,channel,run_id,payload)
+              VALUES (?,?,?,?,?,?,?)""",
+                (case, draft["alias"], lead.segment, score, channel, run.id, payload),
+            )
+        return dict(
+            draft,
+            case=case if run.passed else None,
+            issues=[e[1] for e in run.events if not e[2]],
+        )
+
+    def _get(self, case, require=True):
+        result = self.lake.query(
+            """SELECT payload,approved,stage,replied,invoice,amount,fx,opted_out,s.run_id,passed
+          FROM sales_cases s JOIN module_performance USING(run_id) WHERE case_id=?""",
+            (case,),
+        )
+        if not result:
+            raise ValueError("Unknown or blocked case.")
+        payload, approved, stage, replied, ref, amount, fx, stopped, run_id, passed = (
+            result[0]
+        )
+        data = json.loads(payload)
+        if (
+            not passed
+            or hashlib.sha256(payload.encode()).hexdigest() != case
+            or data["run"] != run_id
+            or (require and not approved)
+        ):
+            raise ValueError("Review and approve this exact draft first.")
+        return data, stage, replied, ref, amount, fx, stopped
+
+    def ready(self, case, require=True):
+        data, stage, replied, _, _, _, stopped = self._get(case, require)
+        if (
+            stopped
+            or self.lake.paused("Outreach", data["channel"])
+            or stage in SALES_STAGES[2:]
+            or replied
+        ):
+            raise ValueError("Outreach stopped. Check pause, reply, opt-out or stage.")
+        return data
+
+    def approve(self, case):
+        with self.lake.transaction():
+            self.ready(case, False)
+            self.lake.query(
+                "UPDATE sales_cases SET approved=true WHERE case_id=?", (case,)
+            )
+
+    def release(self, case):
+        data = self.ready(case)
+        return "\n\n".join(
+            [data["channel"] + " · manual draft · stop on reply or opt-out"]
+            + [row["day"] + "\n" + row["message"] for row in data["messages"]]
+        )
+
+    def stop(self, case):
+        self.lake.query(
+            """UPDATE sales_cases SET opted_out=true WHERE lower(alias)=
+                      (SELECT lower(alias) FROM sales_cases WHERE case_id=?)""",
+            (case,),
+        )
+
+    def advance(
+        self, case, stage, *, reply=False, invoice="", currency="INR", amount=0, fx=1
+    ):
+        with self.lake.transaction():
+            data, old, replied, ref, gross, rate, stopped = self._get(case)
+            if stage not in SALES_STAGES or SALES_STAGES.index(
+                stage
+            ) - SALES_STAGES.index(old) not in (
+                0,
+                1,
+            ):
+                raise ValueError("Advance one stage at a time.")
+            if stopped and old not in ("Approved", "Paid"):
+                raise ValueError("Lead opted out.")
+            if reply and stage == "New":
+                raise ValueError("Record contact before a reply.")
+            if stage == "Approved" and old != stage:
+                invoice = invoice.strip().upper()
+                if not re.fullmatch("[A-Z0-9_-]{1,48}", invoice) or currency not in (
+                    "INR",
+                    "USD",
+                ):
+                    raise ValueError("Check invoice reference and currency.")
+                if self.lake.query(
+                    "SELECT 1 FROM sales_cases WHERE invoice=?", (invoice,)
+                ):
+                    raise ValueError("Duplicate invoice.")
+                try:
+                    gross = Decimal(str(amount))
+                    rate = Decimal(str(fx)) if currency == "USD" else Decimal(1)
+                except InvalidOperation as exc:
+                    raise ValueError("Invalid amount or exchange rate.") from exc
+                if (
+                    any(not x.is_finite() or x <= 0 or x > 10**9 for x in (gross, rate))
+                    or rate > 10000
+                    or rate < Decimal(".000001")
+                ):
+                    raise ValueError("Invalid amount or exchange rate.")
+                gross = money(gross)
+                rate = rate.quantize(Decimal(".000001"))
+                if gross <= 0:
+                    raise ValueError("Invoice rounds to zero.")
+                self.lake.query(
+                    "UPDATE sales_cases SET invoice=?,currency=?,amount=?,fx=? WHERE case_id=?",
+                    (invoice, currency, gross, rate, case),
+                )
+            if stage == "Paid" and not ref:
+                raise ValueError("Log an invoice first.")
+            self.lake.query(
+                "UPDATE sales_cases SET stage=?, replied=? WHERE case_id=?",
+                (stage, reply or replied, case),
+            )
+            paid = stage == "Paid"
+            value = money(gross * rate) if gross else 0
+            self.lake.query(
+                """UPDATE module_performance SET measured=?,replies=?,conversions=?,estimated_inr=?,received_inr=?
+                         WHERE run_id=?""",
+                (
+                    stage != "New",
+                    int(reply or replied),
+                    int(paid),
+                    0 if paid else value,
+                    value if paid else 0,
+                    data["run"],
+                ),
+            )
+
+    def set_cost(self, case, amount):
+        """Replace this case's direct INR cost without altering its receipt or status."""
+        try:
+            cost = Decimal(str(amount))
+        except InvalidOperation as exc:
+            raise ValueError("Invalid cost.") from exc
+        if not cost.is_finite() or not 0 <= cost <= 10**9:
+            raise ValueError("Invalid cost.")
+        with self.lake.transaction():
+            draft, stage, *_ = self._get(case)
+            if stage == "New":
+                raise ValueError("Record contact before entering observed costs.")
+            self.lake.query(
+                "UPDATE module_performance SET cost_inr=? WHERE run_id=?",
+                (money(cost), draft["run"]),
+            )
+
+    def rows(self):
+        return self.lake.query("""SELECT case_id,alias,segment,score,channel,approved,stage,replied,invoice,currency,amount,fx,opted_out,cost_inr
+             FROM sales_cases s JOIN module_performance USING(run_id) ORDER BY s.created_at DESC,case_id""")
+
+    def export(self):
+        header = [
+            "Alias",
+            "Segment",
+            "Fit",
+            "Channel",
+            "Human approval",
+            "Stage",
+            "Reply",
+            "Invoice",
+            "Currency",
+            "Gross",
+            "INR rate",
+            "Stop",
+            "Direct costs INR",
+        ]
+        out = io.StringIO()
+        writer = csv.writer(out)
+        table = [
+            '<!doctype html><meta charset="utf-8"><title>Sales review</title><style>body{font:16px system-ui}td,th{padding:9px;border-bottom:1px solid #ccc}</style><h1>Sales review</h1><table>'
+        ]
+        for i, row in enumerate([header] + [r[1:] for r in self.rows()]):
+            cells = [str(v) if v is not None else "" for v in row]
+            writer.writerow(
+                [
+                    "'" + v if v.lstrip().startswith(("=", "+", "-", "@")) else v
+                    for v in cells
+                ]
+            )
+            tag = "td" if i else "th"
+            table.append(
+                "<tr>"
+                + "".join(f"<{tag}>{html.escape(v)}</{tag}>" for v in cells)
+                + "</tr>"
+            )
+        return out.getvalue().encode("utf-8-sig"), (
+            "".join(table) + "</table>"
+        ).encode()

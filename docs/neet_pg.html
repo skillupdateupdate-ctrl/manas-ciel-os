@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEET PG · Recall planner</title>
+<meta name="description" content="Plan NEET PG revision across 19 subjects from your practice results. Keep a local mistake log and print a seven-day study queue.">
+<style>
+*{box-sizing:border-box}body{background:radial-gradient(ellipse 85% 44% at 85% 0,#253d75,transparent),#080f1c;color:#eff5ff;margin:0;font:16px/1.55 system-ui}
+main{max-width:1160px;padding:26px 5% 56px;margin:auto}nav,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+a,small{color:#81efdb}nav a{text-decoration:none;font-weight:bold}small{font-weight:680;letter-spacing:.09em;font-size:12px}
+h1{font-size:clamp(36px,5.4vw,68px);letter-spacing:-.055em;line-height:1.03;margin:42px 0 20px}h1 span{color:#ffe483}p{color:#b8cadd}
+section{padding:22px;border-radius:18px;background:#101e31;border:1px solid #2a435d;min-width:0;margin-top:16px}
+h2{font-size:23px;margin:6px 0 16px;line-height:1.22}
+button,select{border:1px solid #385675;background:#162b44;color:white;font:inherit;font-weight:620;padding:10px 13px;cursor:pointer;border-radius:12px;min-height:46px;max-width:100%}
+button:hover,:focus-visible{outline:2px solid #83ebce}button[aria-pressed=true],#reveal{background:#83ebce;color:#0a2535}
+#subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}#subjects button{text-align:left;font-size:14px}
+#subjects span{display:block;font-size:12px;opacity:.82;font-weight:500;margin-top:4px}
+#review{border-left:3px solid #ffdc70;padding-left:14px}#answer{color:#8bf1cf}#prompt{font-size:20px;margin-top:12px;font-weight:580}
+.layout{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}ol{padding-left:20px}li{padding:6px}
+#plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}article{padding:12px;background:#0b1727;border-radius:10px;font-size:14px}
+article b,article span{display:block}article b{color:#89eed9;margin-bottom:8px}article span{padding:4px 0;overflow-wrap:anywhere}
+#progress{height:11px;accent-color:#78eacf;width:100%;margin-top:10px}#notice{color:#bad0e9;font-size:14px}
+@media(max-width:750px){.layout{grid-template-columns:1fr;gap:0}section{padding:16px}main{padding:18px 4%}#subjects{grid-template-columns:1fr 1fr}#subjects button{padding:10px 6px}}
+@media print{body,section,article{background:white;color:black}nav,button,summary,footer,#subjects,#notice,progress,#record{display:none}p,article b,small,h1 span{color:black}section{break-inside:avoid}#plan{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body><main>
+<nav><a href="https://skillupdateupdate-ctrl.github.io/manas-ciel-os/" target="_top">◈ &nbsp; MANAS-CIEL</a><small>NEET PG / REVISION</small></nav>
+<h1>19 subjects.<br><span>What needs another look?</span></h1>
+<p>Try a recall question or log a practice set. Your misses and review dates decide the order. No assumed exam weights or predicted ranks.</p>
+<div class="line"><label>Daily budget &nbsp;<select id="minutes"><option>30</option><option>60</option><option selected>90</option><option>120</option><option>180</option></select> min</label><b id="total"></b></div>
+<progress id="progress" max="19"></progress>
+<div class="layout"><section id="lesson">
+<small id="subject"></small><h2 id="topic"></h2>
+<div id="review"><div id="prompt"></div><p id="answer" hidden></p></div>
+<p><button id="reveal">Reveal explanation</button></p>
+<div id="record" hidden><div class="line"><button id="miss">Missed it</button><button id="hit">Recalled it</button></div></div>
+<p id="notice" role="status"></p>
+<details><summary>Log a separate practice set</summary><p>Choose your correct count out of ten attempted questions.</p><select id="correct" aria-label="Correct answers out of ten"></select> <button id="log">Save set</button></details>
+</section>
+<section><small>TODAY / 30 MIN PER BLOCK</small><h2 id="session"></h2><ol id="today"></ol>
+<p>Spend 5 min recalling, 15 min on practice and 10 min explaining mistakes. Verify answers against your current texts.</p><button id="next">Start highest priority</button></section></div>
+<section><div class="line"><h2>Subject map</h2><span>Choose a card to review</span></div><div id="subjects"></div></section>
+<section><div class="line"><h2>Next seven days</h2><button onclick="window.print()">Print / Save PDF</button><button id="csv">Download review log</button></div><div id="plan"></div>
+<details><summary>How priorities work</summary><p>Unseen subjects start at 50. An overdue review gets 60 points plus up to 20 for days overdue. Add up to 40 for recent errors. A subject still in its waiting period gets no due points. Misses return tomorrow. A set with at least 80% correct advances through 1, 3, 7 and 14 days. This preview assumes successful future sessions. Your recorded results replace those assumptions.</p></details>
+</section>
+<footer><p>Practice prompts for education only. No patient data. Logs stay in this browser. Check the <a href="https://natboard.edu.in/viewnbeexam?exam=neetpg" target="_blank" rel="noopener">NBEMS exam information</a> for current rules.</p>
+<a href="https://skillupdateupdate-ctrl.github.io/manas-ciel-os/ecg.html#quiz" target="_top">ECG practice ↗</a> &nbsp; · &nbsp; <a href="https://skillupdateupdate-ctrl.github.io/manas-ciel-os/xray.html#quiz" target="_top">Anatomy quiz ↗</a></footer>
+</main>
+<script>
+const subjects=[
+ ['Anatomy','Upper limb','Which nerve supplies the deltoid?','The axillary nerve passes through the quadrangular space and wraps around the surgical neck of the humerus.'],
+ ['Physiology','Cardiac timing','What electrical event does the P wave represent?','Atrial depolarization. Mechanical contraction follows the electrical activation.'],
+ ['Biochemistry','Enzyme kinetics','How does reversible competitive inhibition change apparent Km and Vmax?','Apparent Km increases. Vmax is unchanged because excess substrate can outcompete the inhibitor.'],
+ ['Pathology','Cell injury','What distinguishes apoptosis from classic necrosis?','Cell shrinkage and membrane-bound fragments favour apoptosis. Membrane rupture and inflammation favour necrosis.'],
+ ['Pharmacology','Renin–angiotensin system','Why can ACE inhibitors cause a dry cough?','ACE helps degrade bradykinin. Reduced degradation can increase airway irritation.'],
+ ['Microbiology','Immunoglobulins','Which antibody predominates in mucosal secretions?','Secretory IgA, commonly a dimer with a J chain and secretory component.'],
+ ['Forensic medicine','Evidence handling','What does the chain of custody document?','Each collection, seal, handover and storage event. Traceability helps establish integrity.'],
+ ['Community medicine','Screening tests','How does falling prevalence affect positive predictive value at fixed sensitivity and specificity?','It decreases. False positives form a larger share of positive results.'],
+ ['Medicine','Acid–base balance','What happens to arterial carbon dioxide during respiratory compensation for metabolic acidosis?','Increased alveolar ventilation lowers arterial carbon dioxide. A mismatch may indicate a mixed disorder.'],
+ ['Surgery','Wound healing','Which collagen type predominates early and which replaces it during remodelling?','Type III is prominent early. Increasing type I collagen contributes to tensile strength.'],
+ ['Obstetrics & Gyn.','Placental physiology','What supports the corpus luteum in early pregnancy?','Human chorionic gonadotropin from syncytiotrophoblast supports progesterone production.'],
+ ['Paediatrics','Neonatal adaptation','What happens to pulmonary vascular resistance after lung expansion at birth?','It falls as the lungs expand and oxygenation increases, allowing greater pulmonary blood flow.'],
+ ['Ophthalmology','Light reflex','Name the afferent and efferent limbs of the pupillary light reflex.','The optic nerve carries afferent input. Parasympathetic fibres travel with the oculomotor nerve on the efferent limb.'],
+ ['ENT','Hearing tests','Where does Weber lateralize in unilateral conductive hearing loss?','To the affected ear. In unilateral sensorineural loss it usually lateralizes to the better ear.'],
+ ['Orthopaedics','Hip fractures','Which blood supply is at risk in displaced intracapsular femoral neck fractures in adults?','Retinacular branches of the medial circumflex femoral artery supply much of the femoral head.'],
+ ['Dermatology','Lesion morphology','How does a macule differ from a papule?','A macule is a flat colour change. A papule is a small, solid, elevated lesion.'],
+ ['Psychiatry','Perception','Distinguish an illusion from a hallucination.','An illusion misinterprets an external stimulus. A hallucination occurs without a corresponding stimulus.'],
+ ['Anaesthesia','Ventilation monitoring','What does a capnogram plot over time?','Respiratory carbon dioxide. The end of the alveolar plateau represents the end-tidal value.'],
+ ['Radiology','Image formation','Why does cortical bone appear brighter than air on a conventional radiograph?','Bone attenuates more X-rays. Fewer photons reach the detector behind it.']
+];
+const $=id=>document.getElementById(id),key='manas.neet.recall.v1',intervals=[1,3,7,14];
+function day(){const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000}
+const date=n=>new Date(n*86400000).toISOString().slice(0,10);
+let history=[],current=0,canGrade=false,storage=true;
+try{const saved=JSON.parse(localStorage.getItem(key)||'{}');if(Array.isArray(saved.log))history=saved.log.filter(e=>e&&Number.isInteger(e.i)&&subjects[e.i]&&[1,10].includes(e.n)&&Number.isInteger(e.k)&&e.k>=0&&e.k<=e.n&&Number.isInteger(e.d)&&e.d>0&&e.d<=day());if([30,60,90,120,180].includes(saved.minutes))$('minutes').value=saved.minutes}catch{storage=false}
+function save(){try{localStorage.setItem(key,JSON.stringify({log:history,minutes:+$('minutes').value}));storage=true}catch{storage=false}}
+function apply(log,{i,d,n,k}){const stage=k/n<.8?0:Math.min((log[i]?.stage??-1)+1,3);log[i]={stage,due:d+intervals[stage],error:1-k/n,k,n}}
+function order(log,d){const score=i=>!log[i]?50:40*log[i].error+(log[i].due<=d?60+Math.min(d-log[i].due,20):0);
+ return subjects.map((_,i)=>i).sort((a,b)=>score(b)-score(a)||(log[a]?.due??d)-(log[b]?.due??d)||a-b)}
+function pick(i){current=i;canGrade=false;
+ const [s,t,q,a]=subjects[i];$('subject').textContent=s.toUpperCase();$('topic').textContent=t;$('prompt').textContent=q;$('answer').textContent=a;
+ $('answer').hidden=true;$('record').hidden=true;$('reveal').hidden=false;
+ [...$('subjects').children].forEach((b,k)=>b.setAttribute('aria-pressed',i===k));$('lesson').scrollIntoView({block:'nearest'})}
+function draw(){
+ const log={};history.forEach(e=>apply(log,e));
+ const count=Object.keys(log).length,d=day(),limit=Number($('minutes').value)/30;
+ $('total').textContent=count+' / 19 subjects practised';$('progress').value=count;$('session').textContent=limit+(limit===1?' review block':' review blocks');
+ $('subjects').replaceChildren();
+ subjects.forEach(([name],i)=>{const b=document.createElement('button'),s=document.createElement('span'),r=log[i];b.textContent=name;b.setAttribute('aria-pressed',i===current);
+ s.textContent=r?r.k+'/'+r.n+' · '+(r.due<=d?'Due':date(r.due).slice(5)):'Unseen';b.append(s);b.onclick=()=>pick(i);$('subjects').append(b)});
+ $('plan').replaceChildren();$('today').replaceChildren();
+ const top=order(log,d)[0];$('next').onclick=()=>pick(top);
+ for(let offset=0;offset<7;offset++){
+   const box=document.createElement('article'),label=document.createElement('b');label.textContent=offset?date(d+offset).slice(5):'Today';box.append(label);
+   for(const i of order(log,d+offset).slice(0,limit)){
+     const name=subjects[i][0],span=document.createElement('span');span.textContent=name;box.append(span);
+     if(!offset){const item=document.createElement('li');item.textContent=name+' · '+(!log[i]?'new':log[i].due<=d?'due':'extra practice');$('today').append(item)}
+     apply(log,{i,d:d+offset,n:1,k:1})
+   }
+   $('plan').append(box)
+ }
+ $('notice').textContent=storage?'Saved on this browser.':'Session only. Download the log before leaving.'
+}
+function mark(k,n){history.push({i:current,d:day(),k,n});save();draw();$('record').hidden=true;canGrade=false;
+ const log={};history.forEach(e=>apply(log,e));$('notice').textContent='Recorded '+k+'/'+n+' · Next review '+date(log[current].due)+(storage?'':' · Session only')}
+$('reveal').onclick=()=>{canGrade=true;$('answer').hidden=false;$('record').hidden=false;$('reveal').hidden=true};
+$('hit').onclick=()=>{if(canGrade)mark(1,1)};$('miss').onclick=()=>{if(canGrade)mark(0,1)};
+for(let n=0;n<=10;n++)$('correct').add(new Option(n+' / 10',n));
+$('log').onclick=()=>mark(+$('correct').value,10);$('minutes').onchange=()=>{save();draw()};
+$('csv').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([['Date,Subject,Correct,Attempted',...history.map(e=>[date(e.d),subjects[e.i][0],e.k,e.n].join(','))].join('\n')],{type:'text/csv;charset=utf-8'}));a.download='neet-recall.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
+draw();$('next').click();
+</script></body></html>

@@ -261,10 +261,15 @@ def render(slug: str) -> str:
     )
 
 
+def inline_scores(page):
+    return page.replace('<script src="scorecard.js"></script>',"<script>"+(DOCS/"scorecard.js").read_text("utf8")+"</script>")
+
+
 def embedded_ecg() -> str:
     """Inline the local renderer for Streamlit component iframes with no base URL."""
     page = (DOCS / "ecg.html").read_text(encoding="utf-8")
     js = (DOCS / "vendor/three.ecg.min.js").read_text(encoding="utf-8")
+    page=inline_scores(page)
     return page.replace(
         '<script src="vendor/three.ecg.min.js"></script>',
         "<script>" + js + "</script>",
@@ -275,7 +280,7 @@ def build(root: Path = DOCS) -> None:
     """Regenerate the deterministic static output, including the discovery files."""
     directory = root / "tools"
     directory.mkdir(exist_ok=True, parents=True)
-    pages = ["", "ecg.html", "voice.html", "lead.html"]
+    pages = ["", "ecg.html","xray.html","neet_pg.html", "voice.html", "lead.html"]
     for key in ["index", *TOOLS]:
         (directory / (key + ".html")).write_text(render(key), encoding="utf-8")
         pages.append("tools/" + key + ".html")

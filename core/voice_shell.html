@@ -35,6 +35,17 @@ function choose(c,topic){
 function execute(_,text){
  const s=text.normalize('NFC').replace(/[\u200c\u200d]/g,'').trim().replace(/[.!?।]+$/g,'');
  const low=s.toLowerCase(), key=Object.keys(aliases).sort((a,b)=>b.length-a.length).find(a=>low===a||low.startsWith(a+' '));
+ const action=aliases[key], links={
+   'X-ray lab':'xray.html','NEET PG':'neet_pg.html',
+   'Medical cinema':'https://manas-ciel-os.streamlit.app/?view=media',
+   'Sales desk':'https://manas-ciel-os.streamlit.app/?view=sales',
+   'Specialists':'https://manas-ciel-os.streamlit.app/?view=specialists'
+ };
+ if(Object.hasOwn(links,action)){
+   choose(null,action);el('workspace').href=links[action];
+   el('workspace').textContent='Open '+action+' →';status.textContent=action;
+   return;
+ }
  const card=key?cards.find(c=>c.title===aliases[key]):null;
  const topic=card?s.slice(key.length).trim().replace(/^(?:for|on|about) /i,''):s;
  input.value=topic;choose(card,topic);

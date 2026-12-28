@@ -13,14 +13,15 @@ import streamlit as st
 from dotenv import dotenv_values
 
 from agents import medvisual_cinema_studio, panels
-from core import creator, guided, reading
+from core import creator, guided, reading, performance, specialists
 from core import spatial_org_engine as org
 from core.agent_orchestrator import HybridRAG, Lakehouse, ManasOrchestrator
 from core.config import Settings
-from core.genesis_evolver import daily_gate, hatch, missions, tiles
+from core.execution import WorkflowPaused
+from core.genesis_evolver import daily_gate, missions, tiles
 from core.laptop_export import kit_zip
 from core.llm_router import LLMRouter
-from core.tool_website_factory import BASE, TOOLS, embedded_ecg
+from core.tool_website_factory import BASE, TOOLS, embedded_ecg, inline_scores
 from core.voice_command_brain import (
     CARDS,
     DECKS,
@@ -78,6 +79,7 @@ def home(o: ManasOrchestrator) -> None:
         from core.sheet_review import panel
 
         panel()
+    performance.board(o.lake)
     reading.custom(o)
     with st.expander("Find clients · ఎక్కడ పోస్ట్ చేయాలి?"):
         guided.clients()
@@ -187,9 +189,7 @@ def dispatch(o, cmd):
     state.pop("score", None)
     if action in HATCH:
         start = time.monotonic()
-        asset = hatch(
-            HATCH[action], topic[:180] if action == "Lead page" else topic[:300], o.rag
-        )
+        asset = org.build_asset(o, cmd)
         state.asset = asset
         state.answer = "Created " + asset.path + " · " + topic
         score, _ = org.evaluate(asset.content)
@@ -201,13 +201,9 @@ def dispatch(o, cmd):
     elif action == "Knowledge vault":
         state.query = topic
     elif action == "Thesis report":
-        from agents import autonomous_biostats_scientist as bio
-
         start = time.monotonic()
         state.clinical_sample = True
-        df, log = bio.clean(bio.sample())
-        info, _ = bio.analyze(df, "arm", "response")
-        state.sample_word = bio.chapter(info, log, o.rag, o.lake)
+        info, state.sample_word = org.thesis_sample(o)
         state.answer = f"Synthetic cohort · {info['test']} · n = {info['n']} · p = {info['p']:.5g}. Review assumptions in Thesis lab."
         org.record(o, cmd, 100 if state.sample_word.startswith(b"PK") else 0, 1, start)
     elif action in CARDS and action not in (
@@ -331,7 +327,8 @@ def gate_card(o):
 
 def media(o):
     medvisual_cinema_studio.render(
-        state.get("topic", "") if state.get("action") == "Medical cinema" else ""
+        state.get("topic", "") if state.get("action") == "Medical cinema" else "",
+        o.lake,
     )
     panels.render_media(state.get("topic", ""), o)
 
@@ -347,6 +344,7 @@ def genesis(o):
     )
     for col, action in zip(st.columns(3), HATCH):
         col.button(action, on_click=queue, args=(action, idea), width="stretch")
+    specialists.resources()
     st.subheader("Saved shortcuts")
     for tile in tiles(o.rag):
         st.button(
@@ -369,8 +367,13 @@ def command_center(o):
         col.button(
             action, on_click=queue, args=(action,), width="stretch", key="fast" + action
         )
+    for col, target in zip(
+        st.columns(4), ("Sales desk", "Specialists", "X-ray lab", "NEET PG")
+    ):
+        col.button(target, on_click=queue, args=(target,), width="stretch")
     left, right = st.columns([1.05, 1], gap="large")
     with left:
+        performance.trace(o.lake)
         st.subheader("Agent map")
         st.caption(
             "Click a node to open its workspace. Scores check structure, not factual accuracy."
@@ -439,6 +442,16 @@ def tools(o):
         )
         or "abg"
     )
+    if o.lake.paused("Micro-tools", "Calculator · " + slug):
+        st.info("Paused · resume from the Command center.")
+        return
+    if st.button("Verify and track this calculator"):
+        if org.review_tool(o.lake, slug):
+            st.success(
+                "Packaged file and language labels verified. Calculations stay in your browser."
+            )
+        else:
+            st.warning("Review file integrity before use.")
     embed(f"tools/{slug}.html", 850)
 
 
@@ -447,8 +460,7 @@ def embed(path, height):
     st.iframe(
         embedded_ecg()
         if path == "ecg.html"
-        else (ROOT / "docs" / path)
-        .read_text("utf8")
+        else inline_scores((ROOT / "docs" / path).read_text("utf8"))
         .replace('href="../ai.html#', 'href="' + BASE + "ai.html#"),
         height=height,
         alt=path,
@@ -491,7 +503,7 @@ def authenticate():
 
 def main():
     st.set_page_config(
-        page_title="MANAS-CIEL · Genesis Apex", layout="wide", page_icon="◈"
+        page_title="MANAS-CIEL · Genesis Apex 5.2", layout="wide", page_icon="◈"
     )
     st.markdown(
         """<style>
@@ -532,22 +544,37 @@ def main():
         "Voice shortcuts": deck,
         "Heart & ECG": lambda _: embed("ecg.html", 1130),
         "Micro tools": tools,
+        "Sales desk": panels.sales_desk,
         "Thesis lab": lambda o: panels.render_clinical(state.get("topic", ""), o),
         "Shorts factory": media,
         "Online services & ops": lambda o: panels.render_ops(state.get("topic", ""), o),
         "Genesis": genesis,
         "Knowledge vault": vault,
         "Laptop": laptop,
+        "Specialists": specialists.screen,
+        "X-ray lab": lambda _: embed("xray.html", 1150),
+        "NEET PG": lambda _: embed("neet_pg.html", 1180),
         "Creator Studio": lambda _: render_earning_command_hub(),
         "Video editor": lambda _: creator.studio(),
     }
+    # A public route may select a workspace once. It cannot execute or approve anything.
+    route = st.query_params.get("view", "")
+    links = {
+        "sales": "Sales desk",
+        "specialists": "Specialists",
+        "media": "Shorts factory",
+        "trace": "Command center",
+    }
+    if route in links and state.get("opened_view") != route and not tile_id:
+        state.workspace = links[route]
+        state.opened_view = route
     view = st.sidebar.radio(
         "Workspace", list(views), key="workspace", on_change=clear_answer
     )
     st.sidebar.link_button("Public hub ↗", BASE)
     brand, kit = st.columns([1.2, 1])
     brand.markdown(
-        "**◈ &nbsp; MANAS-CIEL OS** &nbsp; / &nbsp; v5.0 &nbsp; · &nbsp; GENESIS APEX"
+        "**◈ &nbsp; MANAS-CIEL OS** &nbsp; / &nbsp; v5.2 &nbsp; · &nbsp; GENESIS APEX"
     )
     kit.download_button(
         "📥 Download Laptop Voice & Autopilot Kit (ZIP)",
@@ -603,7 +630,10 @@ def main():
     st.title(view)
     if view in ("Command center", "Shorts factory") or "feed_stamp" not in state:
         feeds(engine)
-    views[view](engine)
+    try:
+        views[view](engine)
+    except WorkflowPaused as err:
+        st.warning(str(err))
 
 
 if __name__ == "__main__":

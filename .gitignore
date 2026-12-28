@@ -24,3 +24,6 @@ outputs/daily/*
 
 !/data/shortcuts_100.json
 !outputs/daily_suggestions.html
+
+!/data/specialists_129.json
+!/data/builder_resources.json

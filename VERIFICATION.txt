@@ -1,15 +1,22 @@
-MANAS-CIEL OS v5.0 · GENESIS APEX
+MANAS-CIEL OS v5.2 · GENESIS APEX
 Release checks on Linux with Python 3.12 and Streamlit 1.69
 
-• pytest -v completed with 235 passing tests, zero failures and zero skips.
+• pytest -v completed with 273 passing tests, zero failures and zero skips.
   The local anyio pytest plugin emitted a deprecation warning.
 • Python compileall and pip check passed. Headless Streamlit returned ok.
 • Chromium exercised Telugu and English routing with simulated recognition
-  events, a single mouse pad on reruns, the offline editor and six MedVisual modes.
-• Public files were built from templates. The kit contains only the ten
+  events, a single mouse pad on reruns, the offline editor and seven MedVisual modes.
+• Both quizzes kept best scores and correct-answer streaks across reloads.
+  Tests covered sharing, blocked storage, offline operation, camera fallback
+  and a phone-width NEET PG study plan. Live tracking was exercised with
+  simulated video input and the published MediaPipe models.
+• Tests covered interrupted runs, retries, replay, gate vetoes, approval
+  of specific drafts, opt-outs, INR and USD receipts and cost corrections.
+  No messages were sent. Score inputs and invoices were synthetic.
+• Public calculators were rebuilt from templates. The kit contains only the ten
   allowlisted source, configuration, launcher and documentation files.
 • The automated network tests use controlled responses, including 429 and
-  timeout failover. A separate public feed refresh returned 27 signals.
+  timeout failover. Live feed counts vary.
 
 Scope of the checks
 

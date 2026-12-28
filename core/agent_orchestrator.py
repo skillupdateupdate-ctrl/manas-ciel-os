@@ -6,7 +6,7 @@ import statistics
 import time
 from collections.abc import Callable
 from copy import copy
-from graphlib import TopologicalSorter
+from core.execution import Run, WorkflowPaused
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -234,29 +234,52 @@ class ManasOrchestrator:
             if notify:
                 notify(event)
 
-        PlannerNode().run(s)
-        log("Planner → " + s.tool)
-        order = TopologicalSorter({t.name: t.depends for t in s.plan}).static_order()
-        for task in order:
-            if task == "search":
+        with Run(
+            self.lake if record else None, "Content", "Workspace synthesis"
+        ) as run:
+            with run.step(1, "Plan task dependencies") as check:
+                PlannerNode().run(s)
+                run.module = "Workspace · " + s.tool
+                if s.tool in ("stats", "etl"):
+                    run.category = "Analysis"
+                if record and self.lake.paused(run.category, run.module):
+                    raise WorkflowPaused("Workflow paused. Resume on the leaderboard.")
+                check.check(s.plan and s.plan[-1].depends == [s.tool])
+                log("Planner → " + s.tool)
+            with run.step(2, "Search vault and public signals") as check:
                 RetrieverNode().run(s, self.rag, self.lake)
                 log(f"Retriever · {len(s.evidence)} citations")
-            elif task == "signals":
                 RetrieverNode().signals(s, self.lake)
                 log(f"Lakehouse · {len(s.signals)} matching signals")
-            elif task == s.tool:
-                await ExecutorNode().run(s, router)
-                log("Executor · 1")
-            elif task == "verify":
-                s.score = self.critic.run(s)
-                log(f"Six Hats · {s.score}/100 " + ", ".join(s.feedback))
-        while s.score < 80 and s.iteration < 3 and s.tool != "article":
-            await ExecutorNode().run(s, router)
-            log(f"Executor · {s.iteration}")
-            s.score = self.critic.run(s)
-            log(f"Six Hats · {s.score}/100 " + ", ".join(s.feedback))
-            if s.score >= 80:
-                break
+                check.check(
+                    s.tool not in ("article", "synthesis") or s.evidence or s.signals,
+                    "No supporting material",
+                )
+            while s.iteration < 3:
+                with run.step(
+                    3, f"Execute {s.tool} · attempt {s.iteration + 1}"
+                ) as check:
+                    await ExecutorNode().run(s, router)
+                    log(f"Executor · {s.iteration}")
+                    check.check(s.output.strip())
+                with run.step(4, "Validate output format and source links") as check:
+                    if s.tool == "synthesis":
+                        Analysis.model_validate_json(s.output)
+                    check.check(
+                        s.tool != "article"
+                        or any(c.source_id in s.output for c in s.evidence)
+                    )
+                with run.step(5, "Check evidence and structure") as check:
+                    s.score = self.critic.run(s)
+                    log(f"Six Hats · {s.score}/100 " + ", ".join(s.feedback))
+                    check.check(s.score >= 80, f"Critic {s.score}/100")
+                if s.score >= 80 or s.tool == "article":
+                    break
+            with run.step(6, "Review unsupported claims and citations") as check:
+                check.check(
+                    s.score >= 80
+                    and not any("unsupported" in x or "cite" in x for x in s.feedback)
+                )
         if not record:
             return s
         self.lake.add(

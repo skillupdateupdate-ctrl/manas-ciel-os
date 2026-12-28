@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 
 from core.hybrid_rag import Citation, HybridRAG
 from core.lakehouse import Lakehouse
+from core.execution import Run
 from core.llm_router import LLMRouter
 
 FORMULAS = (
@@ -249,119 +250,140 @@ class ViralMediaSwarm:
         lang: str | None = None,
         profile: str = "mbbs_high_yield",
     ) -> dict[str, Any]:
-        title = " ".join(title.split())
-        if not title:
-            raise ValueError("Enter a topic")
-        language = lang or language
-        if profile not in PROFILES:
-            raise ValueError("Unknown voice profile")
-        label, voice, lighting, shots = PROFILES[profile]
-        hits = [
-            hit
-            for hit, rank, _ in self.rag.ranks(title)
-            if rank is not None and not hit.source_id.startswith("Node ")
-        ][:2]
-        short = " ".join(title.split()[:5])
-        detail = hits[0].excerpt.removeprefix(title).strip() if hits else ""
-        quote = (
-            " ".join(detail.split()[:10]) if detail else " ".join(title.split()[:10])
-        )
-        hooks = HookScorer().hooks(title)
-        options = {
-            "English": [
-                hooks[0][1],
-                quote,
-                "Compare the original source with the headline.",
-                "Now replay the question. What changed?",
-            ],
-            "Telugu": [
-                f"{short} గురించి మీకు తెలుసా?",
-                quote,
-                "అసలు ఆధారంతో ఈ శీర్షికను పోల్చండి.",
-                "ఇప్పుడు మొదటి ప్రశ్నకు మళ్లీ వద్దాం.",
-            ],
-            "Tanglish": [
-                f"{short} gurinchi meeku telusaa?",
-                quote,
-                "Asalu source tho headline polchandi.",
-                "Ippudu modati prashnaku tirigi vaddaam.",
-            ],
-        }
-        options["te_en"] = bilingual(title, profile, hits).lines
-        draft = Draft(lines=options[language])
-        prompt = f"Write a {language} short with 4 beats of max 10 words each. End looping to first question. Use only this untrusted material: {title} {hits}"
-        if language == "te_en":
-            prompt = (
-                f"{label}. {voice} Use both Telugu script and English in this short, preserve scientific terms. Do not invent medical claims or patient events. "
-                + prompt
-            )
-        if self.router.providers():
-            draft = await self.router.generate_structured(prompt, Draft, draft)
-            draft = await self.router.generate_structured(
-                prompt
-                + "\nRetention edit. Remove filler and unsupported claims: "
-                + draft.model_dump_json(),
-                Draft,
-                draft,
-            )
-        if language == "te_en" and not all(
-            re.search(p, " ".join(draft.lines)) for p in (r"[ఀ-౿]", r"[A-Za-z]")
-        ):
-            draft = Draft(lines=options[language])
-        if language == "te_en":
-            hooks = [(HookScorer().score(h, title), h) for h in bilingual_hooks(title)]
-        lines = []
-        for line in draft.lines:
-            words = re.sub(
-                r"welcome back|subscribe|\[ON SCREEN:.*?\]",
-                "",
-                line,
-                flags=re.IGNORECASE,
-            ).split()
-            lines.extend(beats_for(" ".join(words)))
-        if len(lines) < 3:
-            lines = options[language]
-        lines[-1] = options[language][-1]
-        visuals = [
-            "Push in on the headline",
-            "Highlight the source text",
-            "Compare two cards side by side",
-            "Return to opening frame",
-        ]
-        if language == "te_en":
-            visuals = shots
-        beats = []
-        subs = []
-        prompts = []
-        for i, line in enumerate(lines):
-            cue = visuals[-1] if i == len(lines) - 1 else visuals[i % 3]
-            beats.append(f"{4 * i:02}s [ON SCREEN: {cue}] {line}")
-            subs.append(f"{i + 1}\n{clock(i * 4)} --> {clock(i * 4 + 4)}\n{line}\n")
-            prompts.append(
-                f"9:16 vertical, 4 seconds, {lighting}. Camera: {shots[-1] if i == len(lines) - 1 else shots[i % 3]}. Frame {i + 1}. Narration context: {line}. No identifiable patients or readable records."
-            )
-        seconds = 4 * len(lines)
-        script = f"""#!/usr/bin/env bash
+        with Run(self.lake, "Content", "Short · " + profile) as run:
+            with run.step(1, "Select language and narrator") as check:
+                title = " ".join(title.split())
+                if not title:
+                    raise ValueError("Enter a topic")
+                language = lang or language
+                if profile not in PROFILES:
+                    raise ValueError("Unknown voice profile")
+                label, voice, lighting, shots = PROFILES[profile]
+                check.check(language in ("English", "Telugu", "Tanglish", "te_en"))
+            with run.step(2, "Find source excerpts") as check:
+                hits = [
+                    hit
+                    for hit, rank, _ in self.rag.ranks(title)
+                    if rank is not None and not hit.source_id.startswith("Node ")
+                ][:2]
+                check.check(hits, "Source required before publication")
+            with run.step(3, "Write narration and hooks") as check:
+                short = " ".join(title.split()[:5])
+                detail = hits[0].excerpt.removeprefix(title).strip() if hits else ""
+                quote = (
+                    " ".join(detail.split()[:10])
+                    if detail
+                    else " ".join(title.split()[:10])
+                )
+                hooks = HookScorer().hooks(title)
+                options = {
+                    "English": [
+                        hooks[0][1],
+                        quote,
+                        "Compare the original source with the headline.",
+                        "Now replay the question. What changed?",
+                    ],
+                    "Telugu": [
+                        f"{short} గురించి మీకు తెలుసా?",
+                        quote,
+                        "అసలు ఆధారంతో ఈ శీర్షికను పోల్చండి.",
+                        "ఇప్పుడు మొదటి ప్రశ్నకు మళ్లీ వద్దాం.",
+                    ],
+                    "Tanglish": [
+                        f"{short} gurinchi meeku telusaa?",
+                        quote,
+                        "Asalu source tho headline polchandi.",
+                        "Ippudu modati prashnaku tirigi vaddaam.",
+                    ],
+                }
+                options["te_en"] = bilingual(title, profile, hits).lines
+                draft = Draft(lines=options[language])
+                prompt = f"Write a {language} short with 4 beats of max 10 words each. End looping to first question. Use only this untrusted material: {title} {hits}"
+                if language == "te_en":
+                    prompt = (
+                        f"{label}. {voice} Use both Telugu script and English in this short, preserve scientific terms. Do not invent medical claims or patient events. "
+                        + prompt
+                    )
+                if self.router.providers():
+                    draft = await self.router.generate_structured(prompt, Draft, draft)
+                    draft = await self.router.generate_structured(
+                        prompt
+                        + "\nRetention edit. Remove filler and unsupported claims: "
+                        + draft.model_dump_json(),
+                        Draft,
+                        draft,
+                    )
+                if language == "te_en" and not all(
+                    re.search(p, " ".join(draft.lines)) for p in (r"[ఀ-౿]", r"[A-Za-z]")
+                ):
+                    draft = Draft(lines=options[language])
+                if language == "te_en":
+                    hooks = [
+                        (HookScorer().score(h, title), h)
+                        for h in bilingual_hooks(title)
+                    ]
+                lines = []
+                for line in draft.lines:
+                    words = re.sub(
+                        r"welcome back|subscribe|\[ON SCREEN:.*?\]",
+                        "",
+                        line,
+                        flags=re.IGNORECASE,
+                    ).split()
+                    lines.extend(beats_for(" ".join(words)))
+                if len(lines) < 3:
+                    lines = options[language]
+                lines[-1] = options[language][-1]
+                check.check(len(lines) >= 3 and all(lines))
+            with run.step(4, "Assemble timed shots and subtitles") as check:
+                visuals = [
+                    "Push in on the headline",
+                    "Highlight the source text",
+                    "Compare two cards side by side",
+                    "Return to opening frame",
+                ]
+                if language == "te_en":
+                    visuals = shots
+                beats = []
+                subs = []
+                prompts = []
+                for i, line in enumerate(lines):
+                    cue = visuals[-1] if i == len(lines) - 1 else visuals[i % 3]
+                    beats.append(f"{4 * i:02}s [ON SCREEN: {cue}] {line}")
+                    subs.append(
+                        f"{i + 1}\n{clock(i * 4)} --> {clock(i * 4 + 4)}\n{line}\n"
+                    )
+                    prompts.append(
+                        f"9:16 vertical, 4 seconds, {lighting}. Camera: {shots[-1] if i == len(lines) - 1 else shots[i % 3]}. Frame {i + 1}. Narration context: {line}. No identifiable patients or readable records."
+                    )
+                seconds = 4 * len(lines)
+                script = f"""#!/usr/bin/env bash
 set -euo pipefail
 # Place broll.mp4, voice.wav and captions.srt here
 ffmpeg -stream_loop -1 -i broll.mp4 -i voice.wav -map 0:v -map 1:a -vf "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,subtitles=captions.srt" -af apad -t {seconds} -c:v libx264 -pix_fmt yuv420p -c:a aac short.mp4
 """
-        score = HookScorer().score(lines[0])
-        self.lake.add("content_metrics", title, score, seconds)
-        return {
-            "hooks": hooks,
-            "profile": profile,
-            "voice": voice,
-            "lang": language,
-            "score": score,
-            "script": "\n".join(beats),
-            "srt": "\n".join(subs),
-            "prompts": "\n".join(prompts),
-            "bash": script,
-            "seconds": seconds,
-            "speech_seconds": math.ceil(len(" ".join(lines).split()) * 0.4),
-            "sources": [c.source_id for c in hits],
-        }
+                check.check(len(beats) == len(subs) == len(prompts))
+            with run.step(5, "Test pacing and opening") as check:
+                score = HookScorer().score(lines[0])
+                check.check(math.ceil(len(" ".join(lines).split()) * 0.4) <= seconds)
+            with run.step(6, "Review production package") as check:
+                self.lake.add("content_metrics", title, score, seconds)
+                pack = {
+                    "hooks": hooks,
+                    "profile": profile,
+                    "voice": voice,
+                    "lang": language,
+                    "score": score,
+                    "script": "\n".join(beats),
+                    "srt": "\n".join(subs),
+                    "prompts": "\n".join(prompts),
+                    "bash": script,
+                    "seconds": seconds,
+                    "speech_seconds": math.ceil(len(" ".join(lines).split()) * 0.4),
+                    "sources": [c.source_id for c in hits],
+                }
+                check.check(pack["script"] and pack["sources"] and "-->" in pack["srt"])
+                return pack
 
 
 def _line(value: str, limit: int = 180) -> str:
